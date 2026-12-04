@@ -23,15 +23,16 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url)); // decodes %20 in folder names
 const SITE = path.resolve(HERE, '../..');
 const APP = path.resolve(process.argv[2] || path.join(process.env.HOME, 'Desktop/Claude/worktrees/jsonfit-tf-1044'));
 const OUT = path.join(HERE, 'out');
 mkdirSync(OUT, { recursive: true });
 const S = path.join(SITE, 'scripts/app-meals/stubs');
 writeFileSync(path.join(OUT, 'parity-app.ts'), readFileSync(path.join(HERE, 'parity-app.ts'), 'utf8').replaceAll('APP_DIR', APP));
-execFileSync('npx', ['esbuild', path.join(OUT, 'parity-app.ts'), '--bundle', '--log-level=error', '--platform=node', '--format=cjs',
+execFileSync('npx', ['esbuild', path.join(OUT, 'parity-app.ts'), '--bundle', '--log-level=error', '--loader:.webp=empty', '--loader:.png=empty', '--loader:.jpg=empty', '--platform=node', '--format=cjs',
   `--alias:react-native=${S}/rn.js`, `--alias:@react-native-async-storage/async-storage=${S}/asyncstorage.js`,
   `--alias:expo-notifications=${S}/empty.js`, `--alias:expo-file-system=${S}/fs`, `--alias:react=${S}/react.js`, `--alias:@react-navigation/native=${S}/nav.js`,
   '--define:process.env.EXPO_PUBLIC_BATCH_PLANNER="1"', '--define:process.env.EXPO_PUBLIC_BATCH_LIBRARY="1"',

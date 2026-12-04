@@ -4,7 +4,8 @@
 import { offeredMeals, isBreakfastMeal, isDessertMeal, isQuickOrMadeAhead, needsBlender } from 'APP_DIR/src/utils/offeredMeals';
 import { INGREDIENTS } from 'APP_DIR/src/data/ingredients';
 
-const meals: any[] = (offeredMeals as any)(true, null, true, false);
+// offeredMeals(dietPattern, noBlender) since app 1.0.48; before: (batchLibrary, dietPattern, batchPlanner, noBlender).
+const meals: any[] = (offeredMeals as any).length >= 1 ? (offeredMeals as any)(null, false) : (offeredMeals as any)(true, null, true, false);
 const out = meals.map((m: any) => ({
   ...m,
   _flags: { breakfast: isBreakfastMeal(m), dessert: isDessertMeal(m), quick: isQuickOrMadeAhead(m), blender: needsBlender(m) },

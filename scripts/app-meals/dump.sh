@@ -14,11 +14,11 @@ APP=$(cd "$APP" && pwd)
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$HERE/out"
 sed "s#APP_DIR#$APP#g" "$HERE/entry.ts" > "$HERE/out/entry.ts"
-S=$HERE/stubs
+S="$HERE/stubs"
 (cd "$APP" && npx esbuild "$HERE/out/entry.ts" --bundle --platform=node --format=cjs --outfile="$HERE/out/dump.cjs" --log-level=warning \
-  --alias:react-native=$S/rn.js --alias:@react-native-async-storage/async-storage=$S/asyncstorage.js \
-  --alias:expo-notifications=$S/empty.js --alias:expo-file-system=$S/fs \
-  --alias:react=$S/react.js --alias:@react-navigation/native=$S/nav.js \
+  --alias:react-native="$S/rn.js" --alias:@react-native-async-storage/async-storage="$S/asyncstorage.js" \
+  --alias:expo-notifications="$S/empty.js" --alias:expo-file-system="$S/fs" \
+  --alias:react="$S/react.js" --alias:@react-navigation/native="$S/nav.js" \
   --define:process.env.EXPO_PUBLIC_BATCH_PLANNER='"1"' --define:process.env.EXPO_PUBLIC_BATCH_LIBRARY='"1"' \
   --define:process.env.EXPO_PUBLIC_MEAL_GENERATOR='"1"' --define:process.env.EXPO_PUBLIC_WORKOUT_GENERATOR='"1"' --define:__DEV__=false)
 node "$HERE/out/dump.cjs" > "$HERE/out/offered.json"

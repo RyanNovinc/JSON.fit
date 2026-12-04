@@ -2,9 +2,10 @@
 //   node scripts/try-engines/smoke.mjs     (after build.sh)
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readFileSync, existsSync } from 'node:fs';
 const require = createRequire(import.meta.url);
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.resolve(HERE, '../..');
 const quiet = process.argv.includes('-v') ? null : console.log;
 if (quiet) console.log = () => {};

@@ -17,15 +17,16 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url)); // decodes %20 in folder names
 const SITE = path.resolve(HERE, '../..');
 const APP = path.resolve(process.argv[2] || '');
 if (!process.argv[2]) { console.error('usage: parity-training.mjs <app dir>'); process.exit(2); }
 const S = path.join(SITE, 'scripts/app-meals/stubs');
 const OUT = path.join(HERE, 'out');
 writeFileSync(path.join(OUT, 'parity-app-training.ts'), readFileSync(path.join(HERE, 'parity-app-training.ts'), 'utf8').replace(/APP_DIR/g, APP));
-execFileSync('npx', ['esbuild', path.join(OUT, 'parity-app-training.ts'), '--bundle', '--log-level=warning', '--platform=node', '--format=cjs', `--outfile=${path.join(OUT, 'parity-app-training.cjs')}`,
+execFileSync('npx', ['esbuild', path.join(OUT, 'parity-app-training.ts'), '--bundle', '--log-level=warning', '--loader:.webp=empty', '--loader:.png=empty', '--loader:.jpg=empty', '--platform=node', '--format=cjs', `--outfile=${path.join(OUT, 'parity-app-training.cjs')}`,
   `--alias:react-native=${S}/rn.js`, `--alias:@react-native-async-storage/async-storage=${S}/asyncstorage.js`, `--alias:expo-notifications=${S}/empty.js`,
   `--alias:expo-file-system=${S}/fs`, `--alias:react=${S}/react.js`, `--alias:@react-navigation/native=${S}/nav.js`,
   '--define:process.env.EXPO_PUBLIC_WORKOUT_GENERATOR="1"', '--define:__DEV__=false'], { cwd: APP, stdio: 'inherit' });

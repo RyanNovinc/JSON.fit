@@ -17,6 +17,7 @@
  */
 import { readdirSync, mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 
 const ROOT = process.cwd();
@@ -104,7 +105,8 @@ export async function cutOut(file, outFile) {
   return { keptShare, pieces: sizes.filter((s) => s >= big * 0.02).length };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// pathToFileURL, not `file://${argv[1]}`: a path with spaces is %20-encoded in import.meta.url.
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const only = process.argv.slice(2);
   const files = (only.length ? only : readdirSync(SRC).filter((f) => f.endsWith('.jpg')));
   for (const f of files) {
