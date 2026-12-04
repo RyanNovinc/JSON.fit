@@ -24,7 +24,7 @@ const SITE = 'https://getcoast.fit';
 
 const SLOW_COOKER_FAQ = {
   q: 'Do I need a slow cooker?',
-  a: 'For 29 of the 37 batch meals, yes. The other 8 are oven bakes. Any 5.5 L slow cooker works: <a href="https://www.bigw.com.au/product/contempo-slow-cooker-5-5l/p/263539" rel="nofollow noopener" target="_blank">this one is $24 at Big W</a>. Not sponsored, no commission.',
+  a: 'For 33 of the 44 batch meals, yes. The other 11 are oven bakes. Any 5.5 L slow cooker works: <a href="https://www.bigw.com.au/product/contempo-slow-cooker-5-5l/p/263539" rel="nofollow noopener" target="_blank">this one is $24 at Big W</a>. Not sponsored, no commission.',
 };
 const SAME_THING_FAQ = {
   q: "Won't I get sick of eating the same thing?",
@@ -55,7 +55,7 @@ const PAGES = [
       ['1-year program', 'included'],
     ],
     perksSub: 'One cook replaces a week of deciding, shopping and cooking. That\'s about <a class="six" href="/time/" title="See how we worked it out">6 hours a week</a> back.',
-    mealsP: 'Built for slow cooker meal prep: 29 slow cooker meals and 8 oven bakes, each cooked once for 8 tubs, most with 10 minutes or less of hands-on work. The app picks which ones, writes one shopping list and plans each day around them, so every day adds up to your macros and your protein.',
+    mealsP: 'Built for slow cooker meal prep: 33 slow cooker meals and 11 oven bakes, each cooked once for 8 tubs, most with 10 minutes or less of hands-on work. The app picks which ones, writes one shopping list and plans each day around them, so every day adds up to your macros and your protein.',
     faq: [
       { q: 'I already train. Why is my food the problem?', a: 'Training is a few sessions a week. Food is every day: deciding, shopping, cooking and guessing the macros. Coast plans it once. One shopping list, one cook, and each day already adds up to your calories and protein.' },
       { q: 'Is this high protein meal prep?', a: 'Yes. Your protein target comes from the research (see the <a href="/research/">42 sources</a>), and every day is planned to hit it. The batch meals are built around chicken, beef, pork, lamb, fish or plant protein.' },
