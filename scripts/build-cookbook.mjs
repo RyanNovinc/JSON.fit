@@ -115,7 +115,7 @@ const imgFor = (m) => {
 // Photos the automatic cut-out can't do cleanly (glass stems, mug handles, dark pans and plates
 // that are part of the dish): shown as a framed photo on black, until a photo shot on white is saved
 // as images/cookbook/white/<stem>.jpg.
-const KEEP_BLACK = new Set(['batch-massaman-beef', 'chocolate-protein-mousse', 'chocolate-protein-mug-cake', 'cottage-cheese-ice-cream', 'fudgy-protein-brownies', 'raspberry-rip', 'smoked-salmon-bagel']);
+const KEEP_BLACK = new Set(['batch-massaman-beef', 'batch-beef-and-barley-soup', 'batch-pea-and-ham-soup', 'batch-white-chicken-chilli', 'chocolate-protein-mousse', 'chocolate-protein-mug-cake', 'cottage-cheese-ice-cream', 'fudgy-protein-brownies', 'raspberry-rip', 'smoked-salmon-bagel']);
 // The photo for a white page: { src, cut } (cut = the cut-out on white with its shadow baked in, else the black original).
 const photoFor = (m) => {
   const cands = [m.image_filename, (m.plates[0] || {}).image_filename, m.slug].map(stem).filter(Boolean);

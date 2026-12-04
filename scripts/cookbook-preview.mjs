@@ -9,9 +9,10 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); // fileURLToPath: decodes %20 in the folder names
 const SRC = path.join(ROOT, 'cookbook/build/cookbook.html');
 const OUT = path.join(ROOT, 'images/cookbook/preview');
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -26,7 +27,7 @@ const PICKS = [
   ['06-bolognese', (t, c) => /recipe/.test(c) && /Spaghetti Bolognese/.test(t)],
   ['07-pulled-pork', (t, c) => /recipe/.test(c) && /BBQ Pulled Pork/.test(t)],
   ['08-massaman', (t, c) => /recipe/.test(c) && /Massaman Beef/.test(t)],
-  ['09-teriyaki', (t, c) => /recipe/.test(c) && /Teriyaki Chicken &(amp;)? Rice/.test(t)],
+  ['09-teriyaki', (t, c) => /recipe/.test(c) && /Honey Soy Chicken &(amp;)? Rice/.test(t)],
   ['10-oven-bakes', (t, c) => /divider/.test(c) && /Oven bakes/.test(t)],
   ['11-garlic-butter', (t, c) => /recipe/.test(c) && /Garlic Butter Chicken/.test(t)],
 ];
