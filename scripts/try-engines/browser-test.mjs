@@ -41,9 +41,9 @@ const stepIsOld = (n) => until(`document.getElementById('barLbl') && document.ge
 
 const PROFILES = [
   { name: 'default man, meals first from the finish line (no plan, training yes)', mealsFirst: true, sex: 'male', lift: 'consistent', route: 'lean', active: 'light', training: 'yes', meat: 'any', allergies: [], skip: [], meals: '3', snacks: 'ai_decide', dessert: 'ai_decide', picks: 0, days: '4', length: '8_weeks', volume: '12-16', rep: 'classic' },
-  { name: 'woman cut vegetarian home 2, training edited at the summary', editTraining: 'no', sex: 'female', lift: 'new', gw: -6, route: 'lean', active: 'sedentary', diet: 'high_protein', meat: 'vegetarian', allergies: ['Nuts'], typedAllergy: 'Kiwi', skip: [], search: 'cinnamon', keepLower: 'salt', meals: '4', snacks: '1', dessert: 'once_per_week', cooker: 'none', freezer: 8, picks: 0, days: '2', length: '12_weeks', volume: '4-8', rep: 'higher', variety: 'fewer', preset: 1, estimate: true, editSummary: true },
-  { name: 'man gain 6 days bodyweight, picks', sex: 'male', lift: 'returning', gw: +8, route: 'bulk', active: 'moderate', diet: 'custom', meat: 'any', allergies: [], skip: ['mushrooms'], meals: '5', snacks: '2', dessert: '0', freezer: 60, picks: 3, days: '6', length: '1_year', volume: '16-20', rep: 'mix', variety: 'variety', imperial: true },
-  { name: 'vegan, capped, basic', sex: 'female', lift: 'advanced', gw: +25, route: 'capped', active: 'heavy', meat: 'vegan', allergies: ['Soy'], skip: [], meals: '2', snacks: '0', sleepSkip: true, dessert: 'ai_decide', picks: 1, days: '3', length: '4_weeks', volume: '12-16', custom: 14, rep: 'heavier', preset: 3, weekSheet: true },
+  { name: 'woman cut vegetarian home 2, training edited at the summary', editTraining: 'no', sex: 'female', lift: 'new', gw: -6, route: 'lean', active: 'sedentary', diet: 'high_protein', meat: 'vegetarian', allergies: ['Nuts'], typedAllergy: 'Kiwi', skip: [], search: 'cinnamon', keepLower: 'salt', meals: '4', snacks: '1', dessert: 'once_per_week', cooker: 'none', freezer: 8, country: 'us', bfReady: 'grab', picks: 0, days: '2', length: '12_weeks', volume: '4-8', rep: 'higher', variety: 'fewer', preset: 1, estimate: true, editSummary: true },
+  { name: 'man gain 6 days bodyweight, picks', sex: 'male', lift: 'returning', gw: +8, route: 'bulk', active: 'moderate', diet: 'custom', meat: 'any', allergies: [], skip: ['mushrooms'], meals: '5', snacks: '2', dessert: '0', progress: 'reps', cooker: '7l_plus', cookers: 2, freezer: 60, pots: 'fortnight', store: 'aldi', bfReady: 'prep', chips: true, picks: 3, days: '6', length: '1_year', volume: '16-20', rep: 'mix', variety: 'variety', imperial: true },
+  { name: 'vegan, capped, basic', sex: 'female', lift: 'advanced', gw: +25, route: 'capped', active: 'heavy', meat: 'vegan', allergies: ['Soy'], skip: [], meals: '2', snacks: '0', sleepSkip: true, dessert: 'ai_decide', store: 'woolworths', forMe: true, picks: 1, days: '3', length: '4_weeks', volume: '12-16', custom: 14, rep: 'heavier', preset: 3, weekSheet: true },
 ];
 let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
 (async () => {
@@ -209,6 +209,11 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
         await overflow('days');
         const days = await ev(`document.getElementById('wtot').textContent + ' | ' + document.querySelector('.dt[aria-pressed="true"]').textContent + ': ' + document.querySelector('#dsh b').textContent + ', ' + document.getElementById('dsl').textContent`);
         await go(); await scr('length'); await click(`.qc[data-v="${P.length}"]`); await overflow('length');
+        // ProgressStyleScreen: Add weight is picked; one profile takes Add reps.
+        await go(); await scr('progress'); await overflow('progress');
+        const pg = await ev(`document.querySelector('.screen .qh').textContent + ' | ' + [...document.querySelectorAll('.pgc')].map(x=>(x.getAttribute('aria-checked')==='true'?'*':'')+x.querySelector('.pgh b').textContent).join(' / ')`);
+        if (!/^How do you want to progress each week\? \| \*Add weight \/ Add reps$/.test(pg)) bad('progress: ' + pg);
+        if (P.progress) await click(`.pgc[data-v="${P.progress}"]`);
         await go(); await scr('refine');
         if (P.preset) await click(`.presets .preset:nth-child(${P.preset}) .pmain`);
         await click(`.rep[data-rep="${P.rep}"]`); await sleep(300);
@@ -307,26 +312,108 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
           else if (id === 'keeplower') { if (P.keepLower) await click(`[data-k="${P.keepLower}"]`); }
           else if (id === 'sleep') { if (P.sleepSkip) { await click('#slSkip'); continue; } await click('[data-t="bed"][data-d="15"]'); await click('.mtap'); await sleep(200); await click('[data-m="15"]'); await sleep(200); }
           else if (id === 'eat') { await click(`[data-n="${P.meals}"]`); await click(`#sk [data-s="${P.snacks}"]`); }
-          else if (id === 'snacks') { await images('snacks'); }
+          else if (id === 'snacks') {
+            await images('snacks');
+            // Photo tiles: tap ticks, the count is on the button; hold shows the serve.
+            const n0 = await ev(`document.getElementById('nextBtn').textContent`);
+            await click('.sgrid .stile:not([aria-pressed="true"])'); await sleep(100);
+            const n1 = await ev(`document.getElementById('nextBtn').textContent`);
+            if (n0 === n1 || !/^Continue · \d+ of \d+$/.test(n1)) bad(`snacks: count ${n0} -> ${n1}`);
+            await click('.sgrid .stile[aria-pressed="true"]'); await sleep(100);
+            console.log(`  snacks: ${await ev(`[...document.querySelectorAll('.sgt')].map(x=>x.textContent).join(' / ')`)} | ${await ev(`document.querySelectorAll('.stile').length`)} tiles | ${n0}`);
+          }
           else if (id === 'appetite') await opt('yes');
           else if (id === 'dessert') await opt(P.dessert);
-          else if (id === 'cooker') { await click(`[data-sz="${P.cooker || '5_6l'}"]`); await click('[data-bl="yes"]'); }
-          else if (id === 'freezer') await click(`[data-fz="${P.freezer || 16}"]`);
-          else if (id === 'cadence') await click('[data-cd="weekly"]');
-          else if (id === 'stockup') await click('[data-su="false"]');
+          else if (id === 'kitchen') {
+            if ((await ev(`document.getElementById('nextBtn').disabled`)) !== true) bad('kitchen: Continue before a freezer');
+            if (P.cooker === 'none') {
+              await click('[data-kt="slow"]'); await sleep(100);
+              // No slow cooker: the oven stays on.
+              await click('[data-kt="oven"]'); await sleep(100);
+              if ((await ev(`document.querySelector('[data-kt="oven"]').getAttribute('aria-pressed')`)) !== 'true') bad('kitchen: oven turned off with no slow cooker');
+            } else if (P.cooker) {
+              // Off, then on again: "How big is it?" opens.
+              await click('[data-kt="slow"]'); await sleep(100); await click('[data-kt="slow"]');
+              await until(`!!document.querySelector('.sheet.on [data-ksz]')`); await overflow('cooker sheet');
+              await click(`.sheet [data-ksz="${P.cooker}"]`); if (P.cookers) await click(`.sheet [data-kct="${P.cookers}"]`);
+              await ev(`document.querySelector('.sheet [data-close]').click()`); await sleep(400);
+            }
+            await click('[data-kt="blender"]');
+            await click(`[data-kfz="${P.freezer || 16}"]`); await sleep(100);
+            const kc = await ev(`[...document.querySelectorAll('.ktile')].map(x=>x.getAttribute('aria-pressed')==='true'?x.textContent:'').filter(Boolean).join(', ') + ' | ' + document.getElementById('nextBtn').textContent`);
+            if (!/Continue · \d+ meals$/.test(kc)) bad('kitchen CTA: ' + kc);
+            console.log(`  kitchen: ${kc}`);
+          }
+          else if (id === 'cooking') {
+            if (P.pots) await click(`[data-pc="${P.pots}"]:not([disabled])`);
+            console.log(`  cooking: ${await ev(`[...document.querySelectorAll('[data-pc]')].map(x=>(x.getAttribute('aria-checked')==='true'?'*':'')+x.textContent+(x.disabled?' (off)':'')).join(' / ')`)}`);
+          }
+          else if (id === 'shopstore') {
+            await click(`[data-sc="${P.country || 'au'}"]`); await sleep(100);
+            if (!P.country || P.country === 'au') {
+              await click(`[data-ss="${P.store || 'coles'}"]`);
+            }
+            if ((await ev(`document.getElementById('nextBtn').textContent`)) !== 'Done') bad('shop: CTA');
+          }
+          else if (id === 'breakfast') {
+            if (Number(P.meals) < 3) bad('breakfast asked with ' + P.meals + ' meals');
+            await images('breakfast');
+            if (P.bfReady) await click(`[data-br="${P.bfReady}"]`);
+            if ((await ev(`document.getElementById('nextBtn').textContent`)) !== 'Next') bad('breakfast: CTA');
+          }
           else if (id === 'picks') {
             await images('picks');
-            if (!P.picks) { await click('#chooseMe'); continue; }
+            if (!P.picks) {
+              // Back from "Foods you like" opened by the questions goes to the summary (the app's reset stack).
+              await click('#backBtn'); await scr('mealsummary'); continue;
+            }
+            if (P.forMe) {
+              await click('#forMe');
+              await until(`document.querySelectorAll('.mcard.on').length>0`, 30000);
+              await until(`!!document.querySelector('.tbadge')`, 30000);
+              const fm = await ev(`[...document.querySelectorAll('.mcard.on .tbadge')].map(x=>x.textContent).join(', ') + ' | ' + document.getElementById('nextBtn').textContent`);
+              if (!/OUR PICK/.test(fm)) bad('Pick for me: no OUR PICK badge: ' + fm);
+              console.log(`  pick for me: ${fm}`);
+              await images('picks');
+              await go(); await until(`!!document.querySelector('.sheet.on #cfOk')`); await click('#cfOk'); continue;
+            }
             await click('[data-tab$=":lunch"],[data-tab$=":dinner"]'); await sleep(200);
+            if (P.chips) {
+              // Chips re-list from the engine; a heart adds Saved N.
+              const n0 = await ev(`document.querySelectorAll('.mgrid2 .mcard').length`);
+              await click('[data-qf="chicken"]'); await until(`document.querySelector('[data-qf="chicken"]').getAttribute('aria-pressed')==='true' && document.querySelectorAll('.mgrid2 .mcard').length!==${n0}`, 30000);
+              const n1 = await ev(`document.querySelectorAll('.mgrid2 .mcard').length`);
+              await click('[data-qf="protein"]'); await sleep(1500);
+              await click('.mheart'); await sleep(150);
+              const saved = await ev(`(document.querySelector('[data-qf="saved"]')||{}).textContent||''`);
+              if (saved !== '♥Saved 1') bad('hearts: ' + saved);
+              await click('[data-qf="chicken"]'); await click('[data-qf="protein"]'); await sleep(1500);
+              console.log(`  chips: all ${n0}, chicken ${n1}, ${saved}`);
+            }
             for (let i = 0; i < P.picks; i++) { await ev(`(function(){var c=[...document.querySelectorAll('.mgrid2 .mcard:not(.on) .mtp')][0]; c.click(); return 1})()`); await sleep(150); if (await ev(`!!document.querySelector('.sheet.on [data-a="anyway"]')`)) { await click('.sheet [data-a="anyway"]'); await sleep(300); } }
+            await until(`!!document.querySelector('.pstrip .pth img')`, 30000);
+            const strip = await ev(`[...document.querySelectorAll('.pstrip p')].map(x=>x.textContent.trim()).join(' / ') + ' | ' + [...document.querySelectorAll('.mcard.on .tbadge')].map(x=>x.textContent).join(', ') + ' | ' + ((document.querySelector('.fitl')||{}).textContent||'no fit line')`);
+            console.log(`  picks: ${strip}`);
+            if (!/^THIS WEEK · \d+ POTS?/.test(strip)) bad('pick strip: ' + strip);
             await go(); await until(`!!document.querySelector('.sheet.on #cfOk')`); await click('#cfOk'); continue;
           }
           else if (id === 'mealbuild') { await until(`!document.querySelector('.screen[data-screen="mealbuild"]')`, 60000); continue; }
           else if (id === 'mealnote') { await click('#nKeep'); continue; }
-          else if (id === 'mealweek') { await click('#wUse'); continue; }
+          else if (id === 'mealweek') {
+            await images('mealweek');
+            const wk = await ev(`(document.querySelector('.wfv')||{}).textContent + ' | ' + document.querySelectorAll('.wbars > div').length + ' bars | ' + document.querySelectorAll('.wpr').length + ' rows | ' + document.getElementById('wCh').textContent`);
+            if (!/\| \d+ bars \| \d+ rows \| Make changes$/.test(wk) || /\| 0 rows/.test(wk)) bad('week panel: ' + wk);
+            console.log(`  week panel: ${wk}`);
+            await click('#wUse'); continue;
+          }
           else if (id === 'mealgap') { await until(`!!document.querySelector('#gKeep')`, 60000); await click('#gKeep'); continue; }
           if (id === 'mealsummary') {
             const trRow = () => ev(`[...document.querySelectorAll('.srow2')].find(x=>x.textContent.indexOf('Training')===0).querySelector('b').textContent`);
+            const prep = await ev(`[...document.querySelectorAll('.srow2')].filter(x=>/^(Kitchen|Cooking|Where you shop)/.test(x.textContent)).map(x=>x.querySelector('small').textContent+': '+x.querySelector('b').textContent).join(', ') + ' | ' + document.querySelectorAll('.favk').length + ' favourites ' + [...document.querySelectorAll('.favt')].map(x=>x.textContent).join(', ')`);
+            if (!/^Kitchen: .+, Cooking: .+, Where you shop: .+/.test(prep)) bad('summary rows: ' + prep);
+            if (P.picks && !/[1-9]\d* favourites/.test(prep)) bad('summary carousel: ' + prep);
+            console.log(`  summary: ${prep}`);
+            await images('mealsummary');
             const tr = await trRow();
             if (P.editTraining && !edited) {
               // The Training row opens the question in edit mode; Save writes it at the summary.
