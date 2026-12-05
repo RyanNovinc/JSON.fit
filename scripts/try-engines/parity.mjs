@@ -60,28 +60,33 @@ const APPRUN = globalThis.AppMealPath;
 
 const base = (o) => ({ dietType: 'balanced', customMacros: null, dietPattern: 'any', allergies: [], skip: [], keepLower: [], sleep: { bed: 1350, wake: 390, strictness: 'moderate', overrides: {} },
   mealsPerDay: 3, snackFrequency: 'ai_decide', mealVariety: 'balanced', snacks: { ticked: ['sn_banana', 'sn_greek_yog', 'sn_almonds', 'sn_whey_milk', 'sn_toast_pb'], own: [] },
-  lowAppetite: false, dessertFrequency: '0', dessertDays: [], slowCooker: '5_6l', slowCookerCount: 1, blender: null, freezerTubs: 16, shopCadence: 'weekly', stockUp: false,
-  startDate: 'tomorrow', picks: { saved: false, keys: [], allergenOk: {}, versionChoices: {}, useUp: [] }, ...o });
+  lowAppetite: false, dessertFrequency: '0', dessertDays: [],
+  // The kitchen (N6kKitchen opens on a medium slow cooker, an oven, a big pot and a frying pan), How much cooking (null: the one shown), where you shop, breakfast.
+  slowCooker: '5_6l', slowCookerCount: 1, oven: true, bigPot: true, fryingPan: true, blender: false, freezerTubs: 16, potsChoice: null,
+  shopCountry: 'au', shopStore: 'coles', breakfastReady: null,
+  picks: { saved: false, keys: [], ours: [], allergenOk: {}, versionChoices: {}, useUp: [] }, ...o });
 const man = { sex: 'male', ageYears: 34, heightCm: 180, weightKg: 92, bodyFatPct: 25, goalWeightKg: 82, goalBodyFatPct: 13, trainingState: 'consistent', activityLevel: 'light', route: 'lean' };
 const woman = { sex: 'female', ageYears: 41, heightCm: 165, weightKg: 74, bodyFatPct: 34, goalWeightKg: 64, goalBodyFatPct: 26, trainingState: 'new', activityLevel: 'sedentary', trainingChoice: 'yes', route: 'lean' };
 const gainer = { sex: 'male', ageYears: 22, heightCm: 183, weightKg: 66, bodyFatPct: 12, goalWeightKg: 80, goalBodyFatPct: 13, trainingState: 'new', activityLevel: 'moderate', route: 'bulk' };
 const SETS = [
-  { name: 'man cut, 4-day plan first, defaults, choose for me', about: man, train: { days: 4, length: '8_weeks', volume: '12-16' }, food: base({}) },
+  { name: 'man cut, 4-day plan first, defaults, back to the summary without picking', about: man, train: { days: 4, length: '8_weeks', volume: '12-16' }, food: base({}) },
   { name: 'man cut, 6-day plan first (same answers otherwise)', about: man, train: { days: 6, length: '8_weeks', volume: '12-16' }, food: base({}) },
-  { name: '3-day plan first, then "Not right now" from the summary\'s Training row', about: { ...man, trainingEdit: 'no' }, train: { days: 3, length: '8_weeks', volume: '12-16' }, food: base({ freezerTubs: 30 }) },
-  { name: 'no plan, training yes, then "Not right now" from the summary', about: { ...woman, trainingEdit: 'no' }, food: base({ freezerTubs: 30, shopCadence: 'shop2_cook1' }) },
+  { name: '3-day plan first, then "Not right now" from the summary\'s Training row', about: { ...man, trainingEdit: 'no' }, train: { days: 3, length: '8_weeks', volume: '12-16' }, food: base({ freezerTubs: 30, potsChoice: 'fortnight', shopStore: 'aldi' }) },
+  { name: 'no plan, training yes, then "Not right now" from the summary; 1 pot a week, Woolworths, Prep it', about: { ...woman, trainingEdit: 'no' }, food: base({ freezerTubs: 30, potsChoice: 'one', shopStore: 'woolworths', breakfastReady: 'prep' }) },
   { name: 'no plan, training yes: woman cut, vegetarian, nuts, skip mushroom, sleep moved, 4 meals, dessert 3 nights, no slow cooker', about: woman,
     food: base({ dietType: 'high_protein', dietPattern: 'vegetarian', allergies: ['Nuts', 'Kiwi'], skip: ['mushrooms', 'coriander'], keepLower: ['salt'], sleep: { bed: 1380, wake: 360, strictness: 'maximum', overrides: { lunch: '1:00 PM' } },
       mealsPerDay: 4, snackFrequency: '1', mealVariety: 'variety', snacks: { ticked: ['sn_banana', 'sn_greek_yog'], own: [{ name: 'Protein bar', kcal: 210, protein: 20, serve: '1 bar' }] },
-      dessertFrequency: 'few_per_week', dessertDays: [1, 3, 5], slowCooker: 'none', blender: 'no', freezerTubs: 8 }) },
+      dessertFrequency: 'few_per_week', dessertDays: [1, 3, 5], slowCooker: 'none', blender: false, freezerTubs: 8, shopCountry: 'us', shopStore: null, breakfastReady: 'grab' }) },
+  { name: 'man cut, 4-day plan first, Pick for me (OUR PICK), Aldi, small slow cooker and no oven', about: man, train: { days: 4, length: '8_weeks', volume: '12-16' },
+    food: base({ slowCooker: '5l', oven: false, bigPot: false, blender: true, shopStore: 'aldi', picks: { saved: true, forMe: true, keys: [], ours: [], allergenOk: {}, versionChoices: {}, useUp: [] } }) },
   { name: 'man cut, 4-day plan first with Fewer exercises (Exercises, 6 Nov 2026)', about: man, train: { days: 4, length: '8_weeks', volume: '12-16', variety: 'fewer' }, food: base({}) },
   { name: 'man cut, 4-day plan first with More variety', about: man, train: { days: 4, length: '8_weeks', volume: '12-16', variety: 'variety' }, food: base({}) },
   { name: '5-day plan first: gainer, low appetite, picks + use-up, chest freezer, cook2, stock up', about: gainer, train: { days: 5, length: '12_weeks', volume: '8-12' },
     food: base({ dietType: 'custom', customMacros: { protein: 30, carbs: 45, fat: 25 }, mealsPerDay: 5, snackFrequency: '2', lowAppetite: true, dessertFrequency: 'every_night', dessertDays: [0, 1, 2, 3, 4, 5, 6],
-      slowCooker: '7l_plus', slowCookerCount: 2, blender: 'yes', freezerTubs: 60, shopCadence: 'cook2', stockUp: true, startDate: 'today',
-      picks: { saved: true, keys: [], allergenOk: {}, versionChoices: {}, useUp: ['chicken', 'rice'] } }) },
+      slowCooker: '7l_plus', slowCookerCount: 2, blender: true, freezerTubs: 60, potsChoice: 'fortnight', shopStore: 'other', breakfastReady: 'prep',
+      picks: { saved: true, keys: [], ours: [], allergenOk: {}, versionChoices: {}, useUp: ['chicken', 'rice'] } }) },
   { name: 'no plan, not training: man, no snacks, skip sleep, pescatarian, weekly', about: { ...man, trainingChoice: 'no' },
-    food: base({ dietType: 'low_carb', dietPattern: 'pescatarian', allergies: ['Shellfish'], sleep: { skipped: true }, mealsPerDay: 2, snackFrequency: '0', dessertFrequency: 'once_per_week', dessertDays: [6], freezerTubs: 30, shopCadence: 'shop2_cook1' }) },
+    food: base({ dietType: 'low_carb', dietPattern: 'pescatarian', allergies: ['Shellfish'], sleep: { skipped: true }, mealsPerDay: 2, snackFrequency: '0', dessertFrequency: 'once_per_week', dessertDays: [6], freezerTubs: 30, potsChoice: 'two', shopCountry: 'uk', shopStore: null }) },
 ];
 
 /** The workout plan built first: the page's answers through Days, How long, Volume and Refinements (defaults), then the build. */
@@ -89,19 +94,30 @@ const trainFirst = async (S) => {
   if (!S.train) return;
   const st = await WEB.trainingStart(S.about);
   const saved = { totalTrainingDays: S.train.days, programDuration: S.train.length, selectedEquipment: st.defaultEquipment, volumePreference: S.train.volume,
-    refinementPresets: [], priorityMuscleGroups: [], auxiliaryMuscles: [], movementLimitations: [], ...(st.sex ? { gender: st.sex } : {}), includeDirectCore: true, repStyle: 'classic', exerciseVariety: S.train.variety || 'balanced' };
+    refinementPresets: [], priorityMuscleGroups: [], auxiliaryMuscles: [], movementLimitations: [], ...(st.sex ? { gender: st.sex } : {}), includeDirectCore: true, repStyle: 'classic', exerciseVariety: S.train.variety || 'balanced', repProgression: S.train.progress || 'weight' };
   const w = await WEB.buildProgramFrom(S.about, saved, { daysTouched: false, timeTouched: false, hadWeek: false, varies: false, days: null, selected: S.train.days, time: null });
   S.food.plan = { program: w.program, totalTrainingDays: S.train.days };
 };
 
 const pick3 = async (S) => {
-  // The third set picks the first three mains and the first breakfast the picker shows.
+  // The picks sets: the first three mains and the first breakfast the picker shows, or "Pick for me"
+  // (the recommended number of mains, ticked on the dinner tab, OUR PICK) and the first breakfast.
   if (!S.food.picks.saved) return;
   const v = await WEB.mealView(S.about, S.food, 'picks');
-  const mains = v.picker.tabs.find((t) => t.shelf === 'lunch') || v.picker.tabs.find((t) => t.shelf === 'dinner');
+  const mainsTabs = v.picker.tabs.filter((t) => t.shelf === 'lunch' || t.shelf === 'dinner');
   const bf = v.picker.tabs.find((t) => t.shelf === 'breakfast');
-  const keys = [...mains.lists.all.top.slice(0, 3).map((s) => `${mains.planSlot}|${s}`), ...(bf ? [`breakfast|${bf.lists.all.top[0]}`] : [])];
-  S.food.picks.keys = keys;
+  const bfKeys = bf ? [`breakfast|${bf.lists.top[0]}`] : [];
+  if (S.food.picks.forMe) {
+    resetClock();
+    const chosen = await WEB.pickForMeView(S.about, S.food, v.picker.mainsRec);
+    const home = mainsTabs.find((t) => t.shelf === 'dinner') || mainsTabs[0];
+    S.food.picks.keys = [...chosen.map((s) => `${home ? home.planSlot : 'dinner'}|${s}`), ...bfKeys];
+    S.food.picks.ours = chosen;
+    if (!chosen.length) throw new Error('Pick for me chose nothing');
+    return;
+  }
+  const mains = mainsTabs[0];
+  S.food.picks.keys = [...mains.lists.top.slice(0, 3).map((s) => `${mains.planSlot}|${s}`), ...bfKeys];
 };
 
 const dayView = (plan) => Object.keys(plan.dailyMeals).sort().map((d) => ({ d, meals: plan.dailyMeals[d].meals.map((m) => [m.type, m.time, m.curated_meal_slug, m.plate_id ?? null, m.name, Math.round(m.calories), Math.round(m.macros.protein), Math.round(m.macros.carbs), Math.round(m.macros.fat)].join('|')) }));
@@ -126,11 +142,14 @@ for (const S of SETS) {
     const webSteps = (await WEB.mealView(S.about, S.food, 'active')).trainingKnown;
     cmp('training question skipped', webSteps, !a.steps.includes('N4bTraining'));
     cmp('days', dayView(w.plan), dayView(a.plan));
+    // The summary's favourites carousel: the real look-ahead (pickTurns), each main's turn and OUR PICK.
+    cmp('summary look-ahead', sm.turns && { pots: sm.turns.potsThisWeek, turns: sm.turns.turns.map((t) => [t.slug, t.week, t.ours]) }, a.turns && { pots: a.turns.potsThisWeek, turns: a.turns.turns.map((t) => [t.slug, t.week, t.ours]) });
+    cmp('start waits for the cook', w.plan.startPending, a.plan.startPending ?? null);
     cmp('totals', totals(w.report), totals(a.report));
     cmp('targets', w.report.targets, a.report.targets);
     cmp('cooks', w.cooks.map((c) => [c.date, c.pots.map((p) => p.name + ' x' + p.tubs)]), (a.plan.batch?.cookDays ?? []).filter((c) => (c.pots ?? []).length).sort((x, y) => (x.date < y.date ? -1 : 1)).map((c) => [c.date, c.pots.map((p) => p.name + ' x' + p.tubs)]));
     cmp('shopping', w.grocery.rows.map((r) => [r.key, r.name, r.amount, r.category]), a.grocery.map((r) => [r.key, r.name, r.amount, r.category]));
-    say(`${lines.length ? 'DIFF' : 'same'}  ${S.name}: training ${sm.labels.training} (${a.training.minutes ?? '-'} min, ${a.training.sessions ?? '-'} sessions), ${w.report.targets.kcal} kcal; ${w.report.counts.meals} meals, ${w.cooks.length} cook(s), ${w.grocery.rows.length} shopping rows, app steps ${a.steps.length}${a.steps.includes('N4bTraining') ? '' : ' (no N4bTraining)'}`);
+    say(`${lines.length ? 'DIFF' : 'same'}  ${S.name}: training ${sm.labels.training} (${a.training.minutes ?? '-'} min, ${a.training.sessions ?? '-'} sessions), ${w.report.targets.kcal} kcal; ${w.report.counts.meals} meals, ${w.cooks.length} cook(s), ${w.grocery.rows.length} shopping rows, ${sm.turns ? sm.turns.turns.length + ' favourites (' + sm.turns.turns.filter((t) => t.ours).length + ' ours)' : 'no look-ahead'}, app steps ${a.steps.length}${a.steps.includes('N4bTraining') ? '' : ' (no N4bTraining)'}`);
   } catch (e) {
     lines.push('threw ' + (e?.stack || e));
   }

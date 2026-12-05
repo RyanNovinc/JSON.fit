@@ -48,7 +48,7 @@ for (const P of PROFILES) {
     say(`  program: ${w.program.routine_name}, ${w.program.blocks.length} blocks, ${b0.days.filter((x) => x.exercises.length).length} days, ${exs.length} exercises; ${w.views.landingMeta}; hero ${w.views.hero.label}; rest ${logs[0].exercises.slice(0, 3).map((e) => e.rest.moderate).join('/')}s; paces ${JSON.stringify(logs[0].paces)}`);
     if (!exs.length) bad('no exercises');
     if (logs.some((l) => l.exercises.some((e) => !(e.rest?.moderate > 0)))) bad('rest missing');
-    const food = { dietType: 'balanced', dietPattern: 'any', allergies: [], skip: [], keepLower: [], sleep: { bed: 1350, wake: 390, strictness: 'moderate', overrides: {} }, mealsPerDay: 3, snackFrequency: 'ai_decide', mealVariety: 'balanced', snacks: { ticked: ['sn_banana', 'sn_greek_yog'], own: [] }, dessertFrequency: '0', dessertDays: [], slowCooker: '5_6l', slowCookerCount: 1, blender: 'yes', freezerTubs: 16, shopCadence: 'weekly', stockUp: false, startDate: 'tomorrow', picks: { saved: false, keys: [], allergenOk: {}, versionChoices: {}, useUp: [] }, ...P.food,
+    const food = { dietType: 'balanced', dietPattern: 'any', allergies: [], skip: [], keepLower: [], sleep: { bed: 1350, wake: 390, strictness: 'moderate', overrides: {} }, mealsPerDay: 3, snackFrequency: 'ai_decide', mealVariety: 'balanced', snacks: { ticked: ['sn_banana', 'sn_greek_yog'], own: [] }, dessertFrequency: '0', dessertDays: [], slowCooker: '5_6l', slowCookerCount: 1, oven: true, bigPot: true, fryingPan: true, blender: true, freezerTubs: 16, potsChoice: null, shopCountry: 'au', shopStore: 'coles', breakfastReady: null, picks: { saved: false, keys: [], ours: [], allergenOk: {}, versionChoices: {}, useUp: [] }, ...P.food,
       plan: P.training.mealsFirst ? null : { program: w.program, totalTrainingDays: P.training.days } };
     const sm = (await E.mealView(about, food, 'summary')).summary;
     const known = (await E.mealView(about, food, 'active')).trainingKnown;
@@ -57,9 +57,11 @@ for (const P of PROFILES) {
     if (typeof sm.answers.trainingMinutesPerWeek !== 'number') bad('no training minutes');
     const pv = (await E.mealView(about, food, 'picks')).picker;
     const mainsTab = pv.tabs.find((t) => t.shelf === 'lunch') || pv.tabs.find((t) => t.shelf === 'dinner');
-    const grid = { meals: mainsTab.lists.all.top, recommend: pv.mainsRec };
+    const grid = { meals: mainsTab.lists.top, recommend: pv.mainsRec };
     if (P.name === 'vegan man picks') food.picks = { ...food.picks, saved: true, keys: grid.meals.slice(0, 3).map((s) => mainsTab.planSlot + '|' + s) };
     const meals = await E.buildMeals(about, food);
+    if (!meals.fit || !meals.plates?.weeks?.length) bad('no week panel');
+    if (!meals.plan.startPending) bad('plan does not wait for its start');
     const days = Object.values(meals.plan.dailyMeals);
     const t = meals.report.targets;
     const inBand = meals.report.days.filter((x) => x.kcal >= t.kcalLo && x.kcal <= t.kcalHi && x.protein >= t.proteinLo).length;

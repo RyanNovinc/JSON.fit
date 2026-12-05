@@ -16,11 +16,12 @@
 //     sessions and minutes a week saved; N4bTraining left out when known)
 //   N4Activity, N4bTraining (no plan only), N5DietType, N5aDietPattern, N5bAllergies,
 //   N5dSkipFoods, N5eKeepLower, N5cSleep, N6MealsSnacking, N6gSnacks (My
-//   foods), N6eAppetite, N6aDessert, N6bSlowCooker, N6cFreezer,
-//   N6dShopCadence, N6fStockUp (each one's handleNext, with useTubsPerDay and
-//   useSaveBatchSettings as the screens run them), N9PlanLength
-//   (finalizeNutrition), CuratedFavorites (Save, or "Choose for me"; use-up
-//   ticks are saved as they are tapped), NutritionSummary
+//   foods), N6eAppetite, N6aDessert, the meal prep part (picking flow, 4 Dec
+//   2026): N6kKitchen, N6jCooking, N6hShopStore, then N6iBreakfastReady (each
+//   one's handleNext, with useTubsPerDay and useSaveBatchSettings as the
+//   screens run them), the flow's end (nutritionFlowEnd: planDuration 7,
+//   finalizeNutrition), CuratedFavorites (Save, with "Pick for me" mains
+//   saved as OUR PICK; use-up ticks are saved as they are tapped), NutritionSummary
 //   ("Build my meal plan": finalizeNutrition again), then MealBuildScreen's
 //   generateMealPlanFromStorage with the arguments a first build passes.
 //
@@ -35,14 +36,26 @@ import { mealsForSlots, emptyFilter } from 'APP_DIR/src/utils/curatedShelves';
 import { buildTabs, slotsForTab, tabId, tabLabel, tabSlot, scopeKey, unscopeKey } from 'APP_DIR/src/utils/basketCheck';
 import {
   batchMainsOnly, recommendedMainPicks, recommendMainsLine, mainPicksWhy, DIET_PATTERN_OPTIONS, KEEP_LOWER_OPTIONS, KEEP_LOWER_HELP,
-  asksAppetite, withLowAppetite, COOKER_OPTIONS, COOKER_COUNTS, COOKER_COUNT_NOTE, BLENDER_TITLE, BLENDER_OPTIONS, BLENDER_NOTE,
-  FREEZER_OPTIONS, CADENCE_OPTIONS, cadenceBlockedReason, tubsPerDayForKcal, STOCK_UP_TITLE, STOCK_UP_INTRO, STOCK_UP_OPTIONS,
-  STOCK_UP_FOOTNOTE, stockUpHint, showsStockUp, stockUpCard, toBatchSettings, withSlowCookerEquipment, planDaysFor,
-  dietPatternLabel, keepLowerLabel, cookerLabel, blenderLabel, freezerLabel, cadenceLabel, stockUpLabel, hasLowAppetite,
+  asksAppetite, withLowAppetite, COOKER_COUNTS, tubsPerDayForKcal, toBatchSettings, withSlowCookerEquipment,
+  dietPatternLabel, keepLowerLabel, hasLowAppetite,
+  KITCHEN_TOOLS, KITCHEN_COOKER_SIZES, KITCHEN_FREEZERS, kitchenCookerLine, kitchenLabel,
+  POTS_OPTIONS, potsChoiceBlockedReason, potsChoiceOf, potsChoiceSub, potsForChoice, recommendedPotsChoice, withPotsChoice, potsChoiceLabel,
 } from 'APP_DIR/src/utils/batchSetup';
-import { generateMealPlanFromStorage, checkFixes, gapToShow, fixTitle, saveMealFixes, slotNoteWord } from 'APP_DIR/src/utils/mealGenerator';
+import { DEFAULT_BATCH_SETTINGS } from 'APP_DIR/src/utils/tubInventory';
+import { mealsCookable } from 'APP_DIR/src/utils/mealGenerator/tubPlanner';
+import { pickTurns, pickForMe, turnTag } from 'APP_DIR/src/utils/mealGenerator/pickTurns';
+import { loadMealPromptInputs } from 'APP_DIR/src/utils/mealPlanPromptV2';
+import { SHOP_COUNTRIES, SHOP_STORE_ANSWERS, setShopChoice, shopPickSeed, hydrateShopStore, shopChoiceText, mealStoreNote, getShopStore } from 'APP_DIR/src/utils/shopStore';
+import { hydrateRegionChoice, deviceRegionChoice } from 'APP_DIR/src/data/storeHints';
+import { BREAKFAST_READY_OPTIONS, setBreakfastReady, hydrateBreakfastReady, getBreakfastReady, orderCuratedBreakfasts } from 'APP_DIR/src/utils/breakfastReady';
+import { hydrateRiceChoice } from 'APP_DIR/src/utils/riceChoice';
+import { withoutPotTag } from 'APP_DIR/src/utils/tubMealName';
+import { weekFitData } from 'APP_DIR/src/components/nutrition/WeekFit';
+import { weekPlates } from 'APP_DIR/src/utils/weekPlates';
+import { pendingDayLabel } from 'APP_DIR/src/utils/startWhenReady';
+import { generateMealPlanFromStorage, checkFixes, gapToShow, fixTitle, saveMealFixes, slotNoteWord, checkPicks, gapWhyLine, gapNoOptionsLine } from 'APP_DIR/src/utils/mealGenerator';
 import { weekGrid, wallImages, batchBuildNote } from 'APP_DIR/src/utils/mealGenerator/display';
-import { batchFoodViews, batchActive } from 'APP_DIR/src/utils/mealGenerator/batchPlan';
+import { batchFoodViews, batchActive, cookableMainsOnly } from 'APP_DIR/src/utils/mealGenerator/batchPlan';
 import { saveCuratedFavoritesV2, loadCuratedFavoritesV2 } from 'APP_DIR/src/utils/curatedFavoritesStorage';
 import { updateFoodPrefs, loadFoodPrefs } from 'APP_DIR/src/utils/foodPrefs';
 import { buildFoodCatalogue, popularFoods, browseFoods, searchFoods, skipVerdict, foodList, foodById } from 'APP_DIR/src/utils/foodSkip';
@@ -64,13 +77,14 @@ import { WorkoutStorage } from 'APP_DIR/src/utils/storage';
 import { SNACK_SEEDS, SNACK_GROUP_LABELS, DEFAULT_TICKED_SNACKS } from 'APP_DIR/src/data/snackChecklist';
 import {
   myFoodAllergenHit, myFoodFromSnackSeed, recommendedSnackPicks, snackPicksWhy, snacksPerDayFromAnswer, pickCountLine,
-  tickSeed, untick, newCustomFood, sanitizeMyFoods,
+  tickSeed, untick, newCustomFood, sanitizeMyFoods, checklistSnackSeeds,
 } from 'APP_DIR/src/utils/myFoods';
+import { snackTileGroups, snackTileNumber, snackTilePhotoFile } from 'APP_DIR/src/utils/snackTiles';
 import { snackSeed } from 'APP_DIR/src/data/snackChecklist';
 import { allergenCatch, checkableAllergies, versionClashes, allergenList } from 'APP_DIR/src/utils/allergenCatch';
 import { unlabelledAllergies } from 'APP_DIR/src/utils/allergenMatch';
 import { getVariantChoices, setVariantChoice } from 'APP_DIR/src/utils/variantChoices';
-import { goalShelf, goalShelfCopy, goalShelfKind, withoutShelf } from 'APP_DIR/src/utils/mainsShelves';
+import { goalShelf, goalShelfCopy, goalShelfKind, withoutShelf, tubMacros, isSoup, hasOvenVersion } from 'APP_DIR/src/utils/mainsShelves';
 import { lowSaltShelf, wantsLowSalt, withPlanSwaps } from 'APP_DIR/src/utils/lowSalt';
 import { quickFoods, rankUseUp, usesLabel, fillFromUseUp, AISLES, aisleOf, saveUseUp, clearUseUp, recordPicks } from 'APP_DIR/src/utils/useUp';
 import { orderBySkips } from 'APP_DIR/src/utils/foodSkip';
@@ -93,7 +107,7 @@ function initMeals(route: any) {
 /** The meal flow, in the app's order (nutritionSteps.NUTRITION_STEPS with the flags on), then the picker, the summary and the build. */
 const ORDER = [
   'active', 'sessions', 'diettype', 'meat', 'allergies', 'skip', 'keeplower', 'sleep', 'eat', 'snacks', 'appetite',
-  'dessert', 'cooker', 'freezer', 'cadence', 'stockup', 'planlength', 'picks', 'summary', 'build',
+  'dessert', 'kitchen', 'cooking', 'shop', 'breakfast', 'picks', 'summary', 'build',
 ];
 const before = (a: string, b: string) => ORDER.indexOf(a) < ORDER.indexOf(b);
 
@@ -161,6 +175,47 @@ async function tubsPerDayNow(): Promise<number> {
   return batchSettings?.tubsPerDayPick ?? tpd;
 }
 
+/** useTubsPerDay(answersSoFar, false): the calories rule only, a number picked on Profile ignored. */
+async function kcalTubsPerDay(): Promise<number> {
+  const draft = await loadNutritionAnswers();
+  const profile = await loadGoalsProfile();
+  return tubsPerDayForKcal(resolvePlanMacros({ ...draft } as any, profile)?.calories);
+}
+
+/** The in-memory settings the planner reads (shopStore, storeHints region, breakfastReady, riceChoice) as on a fresh install. */
+function resetMemory() {
+  hydrateShopStore('cw');
+  hydrateRegionChoice(deviceRegionChoice());
+  hydrateBreakfastReady(null);
+  hydrateRiceChoice(null);
+}
+
+/** The kitchen answers (N6kKitchen's state): no slow cooker means the oven stays on. */
+function kitchenOf(f: any) {
+  const slow = !!f.slowCooker && f.slowCooker !== 'none';
+  return { slow, cookerSize: f.slowCooker, n: slow ? f.slowCookerCount ?? 1 : 1, oven: f.oven !== false || !slow, pot: f.bigPot !== false, pan: f.fryingPan !== false, blender: f.blender === true };
+}
+
+/** N6jCookingScreen's state from storage as it reads it: the calories rule, the kitchen and the choice shown. */
+async function cookingState(f: any) {
+  const kcalTpd = await kcalTubsPerDay();
+  const tpdRule = kcalTpd ?? DEFAULT_BATCH_SETTINGS.tubsPerDay;
+  const settings = batchSettings;
+  const draft: any = (await loadNutritionAnswers()) ?? {};
+  const cookerSize = draft.slowCooker ?? settings?.cookerSize ?? DEFAULT_BATCH_SETTINGS.cookerSize;
+  const kitchen = {
+    freezerTubs: draft.freezerTubs ?? settings?.freezerTubs ?? DEFAULT_BATCH_SETTINGS.freezerTubs,
+    cookerCount: cookerSize === 'none' ? 0 : draft.slowCookerCount ?? (settings?.cookerCount || 1),
+    kcalTpd: tpdRule,
+  };
+  const blocked = (c: string) => potsChoiceBlockedReason(c as any, kitchen);
+  const recommended = recommendedPotsChoice(tpdRule);
+  const saved = draft.potsChoice ?? settings?.potsChoice ?? (settings && draft.slowCooker ? potsChoiceOf(settings, tpdRule) : null);
+  const choice = f.potsChoice ?? saved;
+  const shown = choice && !blocked(choice) ? choice : kcalTpd != null ? recommended : null;
+  return { kcalTpd, tpdRule, kitchen, blocked, recommended, shown, settings, draft };
+}
+
 /** useSaveBatchSettings. */
 async function saveBatch(answers: any, tubsPerDay: number | null) {
   const next = toBatchSettings(answers, batchSettings, tubsPerDay ?? undefined);
@@ -178,15 +233,6 @@ async function commitMyFoods(next: any[]) {
   await WorkoutStorage.saveMyFoods(next);
 }
 
-/** The cooker / freezer / cadence screen state the stock up step reads. */
-function setupOf(f: any, tpd: number | null) {
-  return {
-    freezerTubs: f.freezerTubs ?? 16,
-    tubsPerDay: tpd ?? 2,
-    cookerCount: f.slowCooker === 'none' ? 0 : f.slowCookerCount ?? 1,
-  };
-}
-
 /** The picks the confirm sheet's Save keeps (handleConfirm's filter) as SlotPicks. */
 function savedPicks(f: any, allMeals: any[]) {
   const p = f.picks || {};
@@ -194,17 +240,24 @@ function savedPicks(f: any, allMeals: any[]) {
   const ok = p.allergenOk || {};
   const vc = p.versionChoices || {};
   return (p.keys || [])
-    .map((scoped: string) => {
-      const { slot, key } = unscopeKey(scoped);
-      const ci = key.indexOf(':');
-      return ci === -1 ? { slot, slug: key } : { slot, slug: key.slice(0, ci), plate_id: key.slice(ci + 1) };
-    })
+    .map((scoped: string) => scopedPick(scoped, p.ours || []))
     .filter((pk: any) => {
       const meal = allMeals.find((m) => m.slug === pk.slug);
       if (!meal) return true;
       if (ok[pk.slug]?.mode === 'anyway') return true;
       return plateClashesOf(meal, pk.plate_id ?? heroPlateId(meal), allergies, ok, vc).length === 0;
     });
+}
+
+/** The slots a batch main is picked under (CuratedFavoritesScreen MAINS_PICK_SLOTS). */
+const MAINS_PICK_SLOTS = new Set<string>(['lunch', 'second_lunch', 'dinner', 'early_dinner']);
+/** CuratedFavoritesScreen scopedPicks: a scoped key as a SlotPick; mains "Pick for me" chose carry ours: true. */
+function scopedPick(scoped: string, ours: string[]) {
+  const { slot, key } = unscopeKey(scoped);
+  const ci = key.indexOf(':');
+  const slug = ci === -1 ? key : key.slice(0, ci);
+  const own = ours.includes(slug) && MAINS_PICK_SLOTS.has(slot) ? { ours: true as const } : {};
+  return ci === -1 ? { slot, slug, ...own } : { slot, slug, plate_id: key.slice(ci + 1), ...own };
 }
 
 /** CuratedFavoritesScreen plateClashes: the person's allergies in one plate, as cooked. */
@@ -227,7 +280,11 @@ async function pickerMeals(answers: any) {
   // offeredMeals(dietPattern, noBlender) since app 1.0.48 (18 Nov 2026); before:
   // offeredMeals(batchLibrary, dietPattern, batchPlanner, noBlender). Its first
   // parameter has no default only in the new form.
-  return (offeredMeals as any).length >= 1 ? (offeredMeals as any)(dietPattern, noBlender) : (offeredMeals as any)(undefined, dietPattern, undefined, noBlender);
+  const offered = (offeredMeals as any).length >= 1 ? (offeredMeals as any)(dietPattern, noBlender) : (offeredMeals as any)(undefined, dietPattern, undefined, noBlender);
+  // Picking flow (4 Dec 2026): mains this kitchen can't cook are not offered (the saved kitchen, or the answers).
+  const kitchen = batchActive(answers, { batch: {} }) && BATCH_LIBRARY ? batchSettings ?? toBatchSettings(answers, null) : null;
+  const kcal = resolvePlanMacros(answers, await loadGoalsProfile())?.calories ?? null;
+  return kitchen ? cookableMainsOnly(offered, kitchen, kcal) : offered;
 }
 
 /** N4bTrainingScreen.handleNext: 'yes' counts the plan's minutes (else the no-plan default), 'no' counts none. */
@@ -250,6 +307,7 @@ async function saveTrainingAnswer(choice: any) {
  */
 async function replay(about: any, f: any, upto: string) {
   await R.wipe();
+  resetMemory();
   batchSettings = null;
   myFoods = [];
   const reach = (s: string) => before(s, upto);
@@ -338,9 +396,10 @@ async function replay(about: any, f: any, upto: string) {
       const food = newCustomFood(own);
       if (food) await commitMyFoods([...myFoods, food]);
     }
-    // SnackChecklist.done: the ticked seeds in checklist order.
+    // SnackChecklist.done: the ticked seeds among those offered (diet and allergies), in checklist order.
     const ticked = new Set<string>(f.snacks?.ticked || []);
-    const want = new Set<string>(SNACK_SEEDS.map((s: any) => s.id).filter((id: string) => ticked.has(id)));
+    const offered = checklistSnackSeeds(activeDietPattern(await loadNutritionAnswers()), f.allergies || []);
+    const want = new Set<string>(offered.map((s: any) => s.id).filter((id: string) => ticked.has(id)));
     let next = myFoods;
     for (const x of next) if (x.source !== 'custom' && x.kind !== 'breakfast' && snackSeed(x.seedId) && x.active && !want.has(x.id)) next = untick(next, x.id);
     for (const id of want) {
@@ -360,54 +419,61 @@ async function replay(about: any, f: any, upto: string) {
   // N6aDessert
   await updateNutritionField('dessertFrequency', f.dessertFrequency);
   await updateNutritionField('dessertDays', f.dessertFrequency && f.dessertFrequency !== 'ai_decide' && f.dessertFrequency !== '0' ? f.dessertDays || [] : []);
-  if (!reach('cooker')) return ctx;
-  // N6bSlowCooker
+  if (!reach('kitchen')) return ctx;
+  // N6kKitchen ("What's in your kitchen?"): the five tiles, the freezer pill.
   {
     const tpd = await tubsPerDayNow();
-    const size = f.slowCooker;
-    const n = size === 'none' ? 1 : f.slowCookerCount ?? 1;
-    await updateNutritionField('slowCooker', size);
-    await updateNutritionField('slowCookerCount', n);
-    const hasBlender = f.blender == null ? undefined : f.blender === 'yes';
-    if (hasBlender != null) await updateNutritionField('blender', hasBlender);
-    const draft = await loadNutritionAnswers();
-    await updateNutritionField('cookingEquipment', withSlowCookerEquipment(draft.cookingEquipment, size));
-    await saveBatch({ ...draft, slowCooker: size, slowCookerCount: n, ...(hasBlender != null ? { blender: hasBlender } : {}) }, tpd);
-  }
-  if (!reach('freezer')) return ctx;
-  // N6cFreezer
-  {
-    const tpd = await tubsPerDayNow();
+    const k = kitchenOf(f);
+    await updateNutritionField('slowCooker', k.cookerSize);
+    await updateNutritionField('slowCookerCount', k.n);
+    await updateNutritionField('oven', k.oven);
+    await updateNutritionField('bigPot', k.pot);
+    await updateNutritionField('fryingPan', k.pan);
+    await updateNutritionField('blender', k.blender);
     await updateNutritionField('freezerTubs', f.freezerTubs);
     const draft = await loadNutritionAnswers();
-    await saveBatch({ ...draft, freezerTubs: f.freezerTubs }, tpd);
+    await updateNutritionField('cookingEquipment', withSlowCookerEquipment(draft.cookingEquipment, k.cookerSize));
+    const kitchen = { slowCooker: k.cookerSize, slowCookerCount: k.n, oven: k.oven, bigPot: k.pot, fryingPan: k.pan, blender: k.blender, freezerTubs: f.freezerTubs };
+    await saveBatch({ ...draft, ...kitchen }, tpd);
   }
-  if (!reach('cadence')) return ctx;
-  // N6dShopCadence
+  if (!reach('cooking')) return ctx;
+  // N6jCooking ("How much cooking?"): writes pots, never picks (batchSetup.withPotsChoice).
   {
-    const tpd = await tubsPerDayNow();
-    const setup = setupOf(f, tpd);
-    const picked = f.shopCadence && !cadenceBlockedReason(f.shopCadence, setup) ? f.shopCadence : null;
-    await updateNutritionField('shopCadence', picked);
-    if (!showsStockUp(setup.freezerTubs, setup.tubsPerDay)) await updateNutritionField('stockUp', false);
-    const draft = await loadNutritionAnswers();
-    await saveBatch({ ...draft, shopCadence: picked }, tpd);
-    ctx.stockUpShown = showsStockUp(setup.freezerTubs, setup.tubsPerDay);
+    const c = await cookingState(f);
+    if (!c.shown || c.kcalTpd == null) throw new Error('Some required answers are missing.');
+    const base = c.settings ?? toBatchSettings(c.draft, null, c.kcalTpd);
+    const next = withPotsChoice(base, c.shown, c.kcalTpd);
+    const ok = await WorkoutStorage.saveBatchSettings(next);
+    if (ok) batchSettings = await WorkoutStorage.loadBatchSettings();
+    await updateNutritionField('potsChoice', c.shown);
+    await updateNutritionField('shopCadence', next.cadence);
+    if (c.draft.stockUp && !next.stockUp) await updateNutritionField('stockUp', false);
   }
-  if (!reach('stockup')) return ctx;
-  // N6fStockUp (only when the freezer holds a week)
-  if (ctx.stockUpShown) {
-    const tpd = await tubsPerDayNow();
-    const card = stockUpCard(f.freezerTubs ?? 16, tpd ?? 2);
-    const value = card ? !!f.stockUp : false;
-    await updateNutritionField('stockUp', value);
-    const draft = await loadNutritionAnswers();
-    await saveBatch({ ...draft, stockUp: value }, tpd);
+  if (!reach('shop')) return ctx;
+  // N6hShopStore ("Where do you shop?"): the country, and in Australia the store.
+  {
+    const seed = shopPickSeed(await loadNutritionAnswers(), false);
+    const country = f.shopCountry ?? seed.country;
+    const store = f.shopStore ?? seed.store;
+    if (country === 'au' && !store) throw new Error('Some required answers are missing.');
+    const answer = country === 'au' ? store : null;
+    await updateNutritionField('shopCountry', country);
+    await updateNutritionField('shopStore', answer);
+    setShopChoice(country, answer);
   }
-  if (!reach('planlength')) return ctx;
-  // N9PlanLength: then finalize, and the picker opens with these answers.
+  if (!reach('breakfast')) return ctx;
+  // N6iBreakfastReady: skipped with no breakfast in the day (1 or 2 meals); starts on the live choice.
+  {
+    const meals = Number(f.mealsPerDay);
+    const noBreakfast = Number.isFinite(meals) && meals > 0 && meals < 3;
+    if (!noBreakfast) {
+      const choice = f.breakfastReady ?? getBreakfastReady();
+      await updateNutritionField('breakfastReady', choice);
+      setBreakfastReady(choice);
+    }
+  }
+  // The flow's end (nutritionFlowEnd.finishNutritionQuestionnaire): plans are one week; finalize, then the picks.
   await updateNutritionField('planDuration', 7);
-  await updateNutritionField('startDate', f.startDate || 'tomorrow');
   const finalAnswers = await loadNutritionAnswers();
   const macros = await finalizeNutrition(finalAnswers);
   if (!macros) throw new Error('Some required answers are missing.');
@@ -448,10 +514,15 @@ async function replay(about: any, f: any, upto: string) {
 function mealCopy() {
   return {
     dietPatterns: DIET_PATTERN_OPTIONS, keepLower: KEEP_LOWER_OPTIONS, keepLowerHelp: KEEP_LOWER_HELP,
-    cookers: COOKER_OPTIONS, cookerCounts: COOKER_COUNTS, cookerCountNote: COOKER_COUNT_NOTE,
-    blender: { title: BLENDER_TITLE, options: BLENDER_OPTIONS, note: BLENDER_NOTE },
-    freezers: FREEZER_OPTIONS, cadences: CADENCE_OPTIONS,
-    stockUp: { title: STOCK_UP_TITLE, intro: STOCK_UP_INTRO, options: STOCK_UP_OPTIONS, foot: STOCK_UP_FOOTNOTE },
+    // N6kKitchen
+    tools: KITCHEN_TOOLS, cookerSizes: KITCHEN_COOKER_SIZES, cookerCounts: COOKER_COUNTS, freezers: KITCHEN_FREEZERS,
+    cookerLines: Object.fromEntries(KITCHEN_COOKER_SIZES.flatMap((o: any) => COOKER_COUNTS.map((c: any) => [`${o.value}|${c.value}`, kitchenCookerLine(o.value, c.value)]))),
+    // N6jCooking
+    pots: POTS_OPTIONS,
+    // N6hShopStore (WhereYouShopPicker)
+    countries: SHOP_COUNTRIES, stores: SHOP_STORE_ANSWERS,
+    // N6iBreakfastReady (photos: BREAKFAST_READY_PHOTOS in the screen)
+    breakfast: BREAKFAST_READY_OPTIONS.map((o: any) => ({ ...o, photo: ({ grab: 'protein_bar.png', quick: 'myfood_bf_weetbix.png', prep: 'egg_muffins.png' } as any)[o.value] })),
   };
 }
 
@@ -540,42 +611,102 @@ async function mealView(about: any, f: any, screen: string) {
     out.savedSleep = (await WorkoutStorage.loadSleepOptimizationResults())?.formData ?? null;
   }
   if (screen === 'snacks') {
+    // SnackChecklist (photo tiles, 22 Nov 2026): only the seeds that fit the diet and allergies, in three display groups.
     const allergies: string[] = f.allergies || [];
     const per = snacksPerDayFromAnswer(f.snackFrequency);
     const rec = recommendedSnackPicks(per);
+    const offered = checklistSnackSeeds(activeDietPattern(await loadNutritionAnswers()), allergies);
+    const ids = new Set(offered.map((s: any) => s.id));
     out.snacks = {
       per, recommended: rec, why: snackPicksWhy(per),
-      groups: Object.keys(SNACK_GROUP_LABELS).map((g) => ({
-        id: g, label: SNACK_GROUP_LABELS[g],
-        items: SNACK_SEEDS.filter((s: any) => s.group === g).map((s: any) => ({
-          id: s.id, name: s.name, serve: s.serve, kcal: s.kcal, protein: s.protein, canDouble: s.canDouble, needsPrep: s.needsPrep,
-          allergens: s.allergens, clash: myFoodAllergenHit(myFoodFromSnackSeed(s), allergies),
-        })),
+      groups: snackTileGroups(offered).map((g: any) => ({
+        key: g.key, title: g.title, hint: g.hint,
+        items: g.seeds.map((s: any) => ({ id: s.id, name: s.name, serve: s.serve, kcal: s.kcal, protein: s.protein, canDouble: s.canDouble, needsPrep: s.needsPrep, number: snackTileNumber(s, g.key), photo: snackTilePhotoFile(s.id) })),
       })),
-      initial: DEFAULT_TICKED_SNACKS.filter((id: string) => {
-        const s = SNACK_SEEDS.find((x: any) => x.id === id);
-        return s && !myFoodAllergenHit(myFoodFromSnackSeed(s), allergies);
-      }).slice(0, rec),
+      initial: DEFAULT_TICKED_SNACKS.filter((id: string) => ids.has(id)).slice(0, rec),
     };
   }
-  if (['cooker', 'freezer', 'cadence', 'stockup'].includes(screen)) {
-    const tpd = await tubsPerDayNow();
-    const setup = setupOf(f, tpd);
-    out.tubsPerDay = tpd;
-    out.blocked = Object.fromEntries(CADENCE_OPTIONS.map((o: any) => [o.value, cadenceBlockedReason(o.value, setup)]));
-    out.stockUpShows = showsStockUp(setup.freezerTubs, setup.tubsPerDay);
-    out.stockUpCard = stockUpCard(f.freezerTubs ?? 16, tpd ?? 2);
-    out.stockUpHint = stockUpHint(f.slowCooker, f.slowCookerCount);
+  if (screen === 'kitchen') {
+    // The button's live count: mealsCookable for every state the tiles can be in.
+    const cookable: any = {};
+    for (const o of [...KITCHEN_COOKER_SIZES.map((x: any) => x.value), 'none']) {
+      for (const c of o === 'none' ? [0] : COOKER_COUNTS.map((x: any) => x.value)) {
+        for (const oven of o === 'none' ? [true] : [true, false]) cookable[`${o}|${c}|${oven}`] = mealsCookable({ cookerSize: o, oven, cookerCount: c } as any).n;
+      }
+    }
+    out.cookable = cookable;
   }
-  if (screen === 'planlength') {
-    out.planDays = planDaysFor(f, BATCH_PLANNER && BATCH_LIBRARY);
+  if (screen === 'cooking') {
+    const c = await cookingState(f);
+    out.cooking = {
+      kcalTpd: c.kcalTpd, recommended: c.recommended, shown: c.shown,
+      options: POTS_OPTIONS.map((o: any) => ({ value: o.value, label: o.label, blocked: c.blocked(o.value), sub: potsChoiceSub(o.value, c.tpdRule), pots: potsForChoice(o.value, c.tpdRule) })),
+    };
   }
+  if (screen === 'shop') {
+    // WhereYouShopPicker opens on the live setting (the device's country on a first run); the store waits for a tap.
+    out.shop = shopPickSeed(await loadNutritionAnswers(), false);
+  }
+  if (screen === 'breakfast') out.breakfastReady = getBreakfastReady();
   if (screen === 'picks') out.picker = await pickerView(f, ctx.pickerAnswers);
   if (screen === 'summary') out.summary = await summaryView();
   return out;
 }
 
-/** CuratedFavoritesScreen's data for every tab: meals in grid order with all they need, shelves per filter, mains count. */
+/** What the last pickerView worked from, so a chip change re-lists without replaying (pickerLists). */
+let pickerState: any = null;
+
+/**
+ * CuratedFavoritesScreen's grid for one tab and a set of filter chips (21 Nov 2026): applyChips,
+ * the sort (Most protein / Most calories, else easiest first), the breakfast order (How ready),
+ * then orderBySkips, the goal shelf and Lower in salt on the mains tabs.
+ */
+function listsFor(st: any, tab: any, chips: string[], saved: string[]) {
+  const slots = slotsForTab(tab);
+  let out = batchMainsOnly(mealsForSlots(slots, st.allMeals, emptyFilter(), 'default'), slots as string[], st.batchPlanOn);
+  if (chips.includes('saved')) out = out.filter((m: any) => saved.includes(m.slug));
+  const kinds = ['chicken', 'beef', 'veggie'].filter((c) => chips.includes(c));
+  if (kinds.length) out = out.filter((m: any) => { const p = String(m.primary_protein ?? ''); return kinds.some((k) => (k === 'veggie' ? p === 'plant' || p === 'eggs' : p === k)); });
+  const ways = ['slow', 'oven'].filter((c) => chips.includes(c));
+  if (ways.length) out = out.filter((m: any) => { const id = String(m.methods?.[0]?.id ?? ''); return ways.some((w) => (w === 'slow' ? id === 'slow_cooker' : id === 'oven' || hasOvenVersion(m))); });
+  if (chips.includes('soup')) out = out.filter((m: any) => isSoup(m));
+  if (chips.includes('quick')) out = out.filter((m: any) => { const e = effortMinutes(m); return e > 0 && e <= 10; });
+  if (chips.includes('no_cook')) out = out.filter((m: any) => !((m.methods?.[0]?.equipment_required ?? []) as string[]).some((e) => HEAT.includes(e)));
+  const macro = (m: any, k: string) => {
+    const t = tubMacros(m);
+    if (t) return k === 'protein' ? t.protein : t.kcal;
+    const pm: any = m.plates?.[0]?.plate_macros;
+    return Number(k === 'protein' ? pm?.protein_g : pm?.kcal) || 0;
+  };
+  const by = chips.includes('protein') ? 'protein' : chips.includes('kcal') ? 'kcal' : null;
+  let sorted = out
+    .map((m: any, i: number) => ({ m, i, e: effortMinutes(m), n: ingredientCount(m), v: by ? macro(m, by) : 0 }))
+    .sort((a: any, b: any) => (by ? b.v - a.v : 0) || a.e - b.e || a.n - b.n || a.i - b.i)
+    .map((x: any) => x.m);
+  if (!by && tabSlot(tab) === 'breakfast') sorted = orderCuratedBreakfasts(sorted, st.bfReady);
+  const { top, bottom } = orderBySkips(sorted, (m: any) => (st.skip.length ? skipVerdict(m, st.skip, { variantChoice: st.stored[m.slug] }) : { kind: 'clear' }));
+  const mainsTab = (slots as string[]).some((x) => x === 'lunch' || x === 'dinner');
+  const goal = st.shelfKind && mainsTab ? goalShelf(st.shelfKind, top) : [];
+  const salt = st.keepSaltLower && mainsTab ? lowSaltShelf(withoutShelf(top, goal)) : [];
+  [...top, ...bottom].forEach(st.card);
+  return {
+    top: top.map((m: any) => m.slug), low: bottom.map((m: any) => m.slug),
+    goal: goal.map((x: any) => ({ slug: x.meal.slug, reason: x.reason })),
+    salt: salt.map((x: any) => ({ slug: x.meal.slug, mg: x.sodiumMg })),
+  };
+}
+
+/** A chip change: the active tab's grid again from the last picker view (no replay). */
+function pickerLists(tabKey: string, chips: string[], saved: string[]) {
+  const st = pickerState;
+  if (!st) throw new Error('no picker');
+  const tab = st.tabs.find((t: any) => tabId(t) === tabKey);
+  if (!tab) throw new Error('no tab');
+  const lists = listsFor(st, tab, chips, saved || []);
+  return { lists, meals: st.meals };
+}
+
+/** CuratedFavoritesScreen's data for every tab: meals in grid order with all they need, shelves, mains count. */
 async function pickerView(f: any, answers: any) {
   const allMeals = await pickerMeals(answers);
   const allergies: string[] = Array.isArray(answers.allergies) ? answers.allergies : [];
@@ -587,6 +718,7 @@ async function pickerView(f: any, answers: any) {
   const stored = await getVariantChoices();
   const cat = buildFoodCatalogue();
   const have = (f.picks?.useUp || []).map((id: string) => cat.find((x: any) => x.id === id)).filter(Boolean);
+  const store = getShopStore();
   const meals: any = {};
   const card = (m: any) => {
     if (meals[m.slug]) return;
@@ -598,7 +730,10 @@ async function pickerView(f: any, answers: any) {
       bigBatch: (m.produces_servings ?? 1) > 1,
       quick: splitQuickOrMadeAhead([m]).quick.length > 0,
       full: m?.batch?.size === 'full',
+      soup: isSoup(m),
       hero: heroPlateId(m),
+      // Aldi shoppers (21 Nov 2026): "1 item not at Aldi" on the card.
+      store: mealStoreNote(m, store),
       plates: (m.plates ?? []).map((p: any) => ({
         id: p.id, name: p.display_name, image: p.image_filename ?? null, stunt: !!p.is_stunt_plate, kcal: p.plate_macros?.kcal ?? 0, protein: p.plate_macros?.protein_g ?? 0,
         clash: c ? versionClashes(m, { plateId: p.id, variantId: cookingVariantId(m, vc[m.slug]) }, allergies, ok[m.slug]?.mode === 'leave_out' ? ok[m.slug].leaveOut ?? [] : []) : [],
@@ -614,37 +749,21 @@ async function pickerView(f: any, answers: any) {
   };
   const shelfKind = BATCH_LIBRARY ? goalShelfKind(answers) : null;
   const keepSaltLower = BATCH_LIBRARY && wantsLowSalt(answers.keepLower);
-  const FILTERS: any = {
-    all: (x: any[]) => x,
-    quick: (x: any[]) => x.filter((m) => { const e = effortMinutes(m); return e > 0 && e <= 10; }),
-    no_cook: (x: any[]) => x.filter((m) => !((m.methods?.[0]?.equipment_required ?? []) as string[]).some((e) => HEAT.includes(e))),
-    batch: (x: any[]) => x.filter((m) => (m.produces_servings ?? 1) > 1),
-  };
+  const st = { tabs, allMeals, batchPlanOn, skip, stored, shelfKind, keepSaltLower, bfReady: getBreakfastReady(), card, meals };
+  pickerState = st;
   const tabsOut = tabs.map((tab: any) => {
     const slots = slotsForTab(tab);
     const base = batchMainsOnly(mealsForSlots(slots, allMeals, emptyFilter(), 'default'), slots as string[], batchPlanOn);
     const mainsTab = (slots as string[]).some((x) => x === 'lunch' || x === 'dinner');
-    const byFilter: any = {};
-    for (const k of Object.keys(FILTERS)) {
-      const sorted = FILTERS[k](base)
-        .map((m: any, i: number) => ({ m, i, e: effortMinutes(m), n: ingredientCount(m) }))
-        .sort((a: any, b: any) => a.e - b.e || a.n - b.n || a.i - b.i)
-        .map((x: any) => x.m);
-      const { top, bottom } = orderBySkips(sorted, (m: any) => (skip.length ? skipVerdict(m, skip, { variantChoice: stored[m.slug] }) : { kind: 'clear' }));
-      const goal = shelfKind && mainsTab ? goalShelf(shelfKind, top) : [];
-      const salt = keepSaltLower && mainsTab ? lowSaltShelf(withoutShelf(top, goal)) : [];
-      [...top, ...bottom].forEach(card);
-      byFilter[k] = {
-        top: top.map((m: any) => m.slug), low: bottom.map((m: any) => m.slug),
-        goal: goal.map((x: any) => ({ slug: x.meal.slug, reason: x.reason })),
-        salt: salt.map((x: any) => ({ slug: x.meal.slug, mg: x.sodiumMg })),
-      };
-    }
     const tabAll = mealsForSlots(slots, allMeals, emptyFilter(), 'default');
     const useUp = have.length ? rankUseUp(tabAll, have).slice(0, 10).map(({ meal, hits }: any) => { card(meal); return { slug: meal.slug, sub: usesLabel(hits) }; }) : [];
     // unitsForTab's eligibility (which picks count in this tab), in shelf order.
     const eligible = base.map((m: any) => { card(m); return m.slug; });
-    return { id: tabId(tab), kind: tab.kind, shelf: tab.shelf || null, slot: tab.slot || null, label: tabLabel(tab), planSlot: tabSlot(tab), lists: byFilter, useUp, eligible };
+    // The chips this tab offers (Saved and Most calories are the page's to add: hearts, the goal).
+    return {
+      id: tabId(tab), kind: tab.kind, shelf: tab.shelf || null, slot: tab.slot || null, label: tabLabel(tab), planSlot: tabSlot(tab), mainsTab,
+      lists: listsFor(st, tab, [], []), useUp, eligible, hasSoup: base.some((m: any) => isSoup(m)),
+    };
   });
   const mainsSettings = BATCH_LIBRARY && BATCH_PLANNER ? batchSettings ?? toBatchSettings(answers, null) : null;
   const rec = mainsSettings ? recommendedMainPicks(mainsSettings) : null;
@@ -652,10 +771,61 @@ async function pickerView(f: any, answers: any) {
     tabs: tabsOut, meals, batchPlanOn,
     mainsRec: rec, mainsLine: rec != null ? recommendMainsLine(rec) : null, mainsWhy: mainsSettings ? mainPicksWhy(mainsSettings) : null,
     shelf: shelfKind ? goalShelfCopy(shelfKind) : null,
+    // Most calories (a chip) only when bulking or eating enough is hard.
+    wantsMore: shelfKind === 'easy' || answers?.goal === 'gain_weight' || answers?.goal === 'gain_strength',
     avoid: Array.from(checkableAllergies(allergies)).length ? allergenList(allergies.filter((a) => checkableAllergies([a]).size)) : '',
     unlabelled: unlabelledAllergies(allergies),
     mealVariety: answers.mealVariety, dessertFrequency: answers.dessertFrequency,
   };
+}
+
+/** The picks as the generator's favourites (CuratedFavoritesScreen scopedPicks over the selection). */
+function picksOf(f: any) {
+  return (f.picks?.keys || []).map((k: string) => scopedPick(k, f.picks?.ours || []));
+}
+
+/**
+ * The picker's live lines, from the real generator (21 Nov / 4 Dec 2026): the fit line (checkPicks),
+ * and the This week / Later strip and the week badges (pickTurns). Both read loadMealPromptInputs
+ * with the screen's answers and the selection, as the screen does.
+ */
+async function pickerLive(about: any, f: any) {
+  const ctx = await replay(about, f, 'picks');
+  if ((f.picks?.useUp || []).length) await saveUseUp(f.picks.useUp);
+  const base: any = await loadMealPromptInputs();
+  const answers = { ...base.answers, ...ctx.pickerAnswers };
+  const picks = picksOf(f);
+  let fit: string | null = null;
+  if (picks.length) {
+    try {
+      const res = checkPicks({ ...base, answers, favorites: { ...base.favorites, picks } });
+      fit = res.proteinShort ? 'short' : res.fits ? 'fits' : null;
+    } catch (e) { fit = null; }
+  }
+  const batchPlanOn = batchActive(ctx.pickerAnswers, { batch: {} });
+  const turns = batchPlanOn ? pickTurns({ ...base, answers, favorites: { ...base.favorites, picks, slugs: [] } }) : null;
+  return { fit, turns: turnsView(turns) };
+}
+
+/** A look-ahead with each main's name and photo, and its tag. */
+function turnsView(t: any) {
+  if (!t) return null;
+  const lookup = mealLookup();
+  return {
+    potsThisWeek: t.potsThisWeek,
+    turns: t.turns.map((x: any) => {
+      const m: any = lookup[x.slug];
+      return { slug: x.slug, week: x.week, ours: x.ours, tag: turnTag(x.week), name: withoutPotTag(String(m?.display_name ?? x.slug)), image: m?.image_filename ?? m?.plates?.[0]?.image_filename ?? null };
+    }),
+  };
+}
+
+/** "Pick for me": the mains the build would choose with nothing picked, the recommended number of them. */
+async function pickForMeView(about: any, f: any, n: number) {
+  const ctx = await replay(about, f, 'picks');
+  if ((f.picks?.useUp || []).length) await saveUseUp(f.picks.useUp);
+  const base: any = await loadMealPromptInputs();
+  return pickForMe({ ...base, answers: { ...base.answers, ...ctx.pickerAnswers } }, n);
 }
 
 /** "Fill my week": the best use-up meals for every tab that has no picks yet (CuratedFavoritesScreen.fillWeek). */
@@ -701,9 +871,13 @@ async function summaryView() {
   const skipNames = prefs.skip.map((id: string) => foodById(id)?.name).filter(Boolean);
   const phase = profile && profile.goalWeightKg != null ? derivePhase(profile) : null;
   const seed = profile ? routeNutritionSeed(profile) : null;
+  // Picking flow (4 Dec 2026): the favourite mains as a carousel, tagged from the real look-ahead.
+  let turns: any = null;
+  try { turns = turnsView(pickTurns((await loadMealPromptInputs()) as any)); } catch (e) { turns = null; }
   return {
     answers: a,
     macros,
+    turns,
     favCount: (favs.picks ?? []).length || (favs.slugs ?? []).length,
     sleep: sleep?.bedtime && sleep?.wakeTime ? { bedtime: sleep.bedtime, wakeTime: sleep.wakeTime, level: sleep.optimizationLevel } : null,
     skip: skipNames.length ? skipNames.join(', ') : null,
@@ -711,9 +885,10 @@ async function summaryView() {
     labels: {
       training: trainingTimeLabel(a.trainingMinutesPerWeek, a.trainingSessionsPerWeek), meat: dietPatternLabel(a.dietPattern), keepLower: keepLowerLabel(a.keepLower),
       appetite: BATCH_PLANNER && asksAppetite(a.goal) ? (Array.isArray(a.eatingChallenges) ? (hasLowAppetite(a.eatingChallenges) ? 'Yes' : 'No') : 'Not set') : null,
-      cooker: cookerLabel(a.slowCooker, a.slowCookerCount), blender: blenderLabel(a.blender), freezer: freezerLabel(a.freezerTubs), cadence: cadenceLabel(a.shopCadence),
-      stockUp: BATCH_PLANNER && (a.stockUp === true || showsStockUp(a.freezerTubs, 1)) ? stockUpLabel(a.stockUp) : null,
-      planDays: planDaysFor(a, BATCH_PLANNER && BATCH_LIBRARY).days === 14 ? 14 : a.planDuration,
+      // Picking flow (4 Dec 2026): Kitchen, Cooking and Where you shop replace the slow cooker, blender, freezer, shop, stock up and plan length rows.
+      kitchen: kitchenLabel({ slowCooker: a.slowCooker, oven: a.oven, bigPot: a.bigPot, fryingPan: a.fryingPan, blender: a.blender }),
+      cooking: potsChoiceLabel(a.potsChoice ?? (a.slowCooker ? potsChoiceOf({ ...(batchSettings ?? {}), ...(a.shopCadence ? { cadence: a.shopCadence } : {}) }, tubsPerDayForKcal(macros?.calories)) : null)),
+      shop: shopChoiceText(),
     },
   };
 }
@@ -783,7 +958,12 @@ async function resultView(r: any) {
   const grid = weekGrid(plan, report.frozen);
   const gap = gapToShow(report);
   return {
-    plan: { startDate: plan.startDate, endDate: plan.endDate, dailyMeals: plan.dailyMeals, targets: plan.targets, name: plan.name, cookDayCount: (plan.batch?.cookDays ?? []).length },
+    plan: {
+      startDate: plan.startDate, endDate: plan.endDate, dailyMeals: plan.dailyMeals, targets: plan.targets, name: plan.name, cookDayCount: (plan.batch?.cookDays ?? []).length,
+      // Start when you're ready (22 Nov 2026): a new batch plan waits for its start; its days read "Day 2", its cook "Cook day".
+      startPending: plan.startPending ?? null,
+      dayLabels: Object.fromEntries([...Object.keys(plan.dailyMeals ?? {}), ...(plan.batch?.cookDays ?? []).map((c: any) => c.date)].map((d) => [d, pendingDayLabel(plan, d)])),
+    },
     report: {
       days: report.days, targets: report.targets, misses: report.misses, counts: report.counts, avg: report.avg, kept: report.kept,
       dropped: (report.dropped ?? []).map((slot: string) => ({ slot, word: slotNoteWord(slot) })),
@@ -793,9 +973,15 @@ async function resultView(r: any) {
     favourites: favs.picks?.length ?? report.counts.favourites,
     grid: { days: grid.days, cells: grid.rows.flat().map((c: any) => ({ key: c.key, slug: c.slug ?? null, image: c.image ?? null, batch: !!c.batch, frozen: !!c.frozen })) },
     wall: wallImages(favs, plan),
-    note: batchBuildNote((report as any).batch),
+    note: batchBuildNote((report as any).batch, { pending: !!plan.startPending }),
     week: batchWeekList(plan),
+    // WeekListPanel (13 Nov 2026): the ring and bars, then the week as plate rows.
+    fit: weekFitData(report, (plan as any).batch),
+    dayKcal: Object.fromEntries(((report as any).days ?? []).map((d: any) => [d.date, d.kcal])),
+    plates: weekPlates(plan),
     gap,
+    // GapPanel's plain-fact lines (fixes.ts gapWhyLine / gapNoOptionsLine).
+    gapLines: gap ? { why: gapWhyLine(report, gap === 'kcal' && report.kcalGap ? 'kcal' : 'protein', !!plan.batch), none: gapNoOptionsLine(report, gap === 'kcal' && report.kcalGap ? 'kcal' : 'protein') } : null,
     cooks,
     grocery: { rows, sections: (inputs.batchShop?.sections ?? []).map((s: any) => ({ key: s.key, title: s.title })), freezerLine: inputs.batchShop?.freezerLine ?? null, categoryOrder: CATEGORY_ORDER, categoryNames: CATEGORY_NAMES },
   };
@@ -831,4 +1017,4 @@ async function batchSettingsNow() {
   return WorkoutStorage.loadBatchSettings();
 }
 
-export default { batchSettingsNow, lockProfileFor, dayTimes, mealCopy, foodCatalogueView, foodSearch, skipImpact, mealView, fillWeek, allMeals, buildMeals, gapOptions, useGapOption, handoff, initMeals, replay };
+export default { batchSettingsNow, lockProfileFor, dayTimes, mealCopy, foodCatalogueView, foodSearch, skipImpact, mealView, fillWeek, pickerLists, pickerLive, pickForMeView, allMeals, buildMeals, gapOptions, useGapOption, handoff, initMeals, replay };

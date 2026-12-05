@@ -27,7 +27,7 @@ esb() {
   npx esbuild "$@" --bundle --log-level=warning --loader:.webp=empty --loader:.png=empty --loader:.jpg=empty \
     --alias:react-native="$S/rn.js" --alias:@react-native-async-storage/async-storage="$S/asyncstorage.js" \
     --alias:expo-notifications="$S/empty.js" --alias:expo-file-system="$S/fs" \
-    --alias:react="$S/react.js" --alias:@react-navigation/native="$S/nav.js" \
+    --alias:react="$S/react.js" --alias:@react-navigation/native="$S/nav.js" --alias:react-native-svg="$S/empty.js" \
     --define:process.env.EXPO_PUBLIC_BATCH_PLANNER=\"1\" --define:process.env.EXPO_PUBLIC_BATCH_LIBRARY=\"1\" \
     --define:process.env.EXPO_PUBLIC_MEAL_GENERATOR=\"1\" --define:process.env.EXPO_PUBLIC_WORKOUT_GENERATOR=\"1\" \
     --define:__DEV__=false --define:__APP_VERSION__=\"$VER\" --define:__APP_REV__=\"$REV\"

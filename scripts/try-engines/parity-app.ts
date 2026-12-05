@@ -10,7 +10,10 @@
 // them, components/questionnaire/BatchQuestion's useTubsPerDay and
 // useSaveBatchSettings, components/nutrition/SnackChecklist + MyFoodsContext,
 // CuratedFavoritesScreen.handleConfirm, NutritionSummaryScreen.proceedToPrompt,
-// MealBuildScreen's first build), NOT from the web's meals-part.ts. parity.mjs
+// MealBuildScreen's first build), NOT from the web's meals-part.ts. The meal
+// prep part is the picking flow's (4 Dec 2026): N6kKitchen, N6jCooking,
+// N6hShopStore, then N6iBreakfastReady, and the flow ends through
+// utils/nutritionFlowEnd (no plan length step since 22 Nov 2026). parity.mjs
 // runs the same taps through both and diffs the week they build.
 //
 // The taps are the page's food state (try.js S.food). Built by parity.mjs with
@@ -24,7 +27,15 @@ import {
   loadNutritionAnswers, mergeNutritionAnswers, updateNutritionField, resolveNutritionAnswers, saveMealTimesAnswer, trainingDaysFromProgram,
 } from 'APP_DIR/src/utils/nutritionQuestionnaireStorage';
 import { nutritionStepsFor, withoutStep } from 'APP_DIR/src/utils/nutritionSteps';
-import { asksAppetite, withLowAppetite, toBatchSettings, tubsPerDayForKcal, withSlowCookerEquipment, cadenceBlockedReason, showsStockUp, stockUpCard } from 'APP_DIR/src/utils/batchSetup';
+import { asksAppetite, withLowAppetite, toBatchSettings, tubsPerDayForKcal, withSlowCookerEquipment, potsChoiceBlockedReason, potsChoiceOf, recommendedPotsChoice, withPotsChoice } from 'APP_DIR/src/utils/batchSetup';
+import { setShopChoice, shopPickSeed, hydrateShopStore } from 'APP_DIR/src/utils/shopStore';
+import { hydrateRegionChoice, deviceRegionChoice } from 'APP_DIR/src/data/storeHints';
+import { setBreakfastReady, getBreakfastReady, hydrateBreakfastReady } from 'APP_DIR/src/utils/breakfastReady';
+import { hydrateRiceChoice } from 'APP_DIR/src/utils/riceChoice';
+import { checklistSnackSeeds } from 'APP_DIR/src/utils/myFoods';
+import { NUTRITION_FLOW_END } from 'APP_DIR/src/utils/nutritionSteps';
+import { pickTurns } from 'APP_DIR/src/utils/mealGenerator/pickTurns';
+import { loadMealPromptInputs } from 'APP_DIR/src/utils/mealPlanPromptV2';
 import { DEFAULT_BATCH_SETTINGS } from 'APP_DIR/src/utils/tubInventory';
 import { resolvePlanMacros, finalizeNutrition, DEFAULT_TRAINING_MINUTES } from 'APP_DIR/src/utils/nutritionMacros';
 import { syncCaloriesToTrainingDays, loadPlanMinutesPerWeek, loadPlanSessionsPerWeek } from 'APP_DIR/src/utils/trainingDaysSync';
@@ -44,7 +55,7 @@ import { generateMealPlanFromStorage } from 'APP_DIR/src/utils/mealGenerator';
 import { resolveGroceryInputs } from 'APP_DIR/src/utils/groceryState';
 import { withPlanSwaps } from 'APP_DIR/src/utils/lowSalt';
 import { CURATED_MEALS } from 'APP_DIR/src/data/curated_meals';
-import { batchFoodViews } from 'APP_DIR/src/utils/mealGenerator/batchPlan';
+import { batchFoodViews, batchActive, cookableMainsOnly } from 'APP_DIR/src/utils/mealGenerator/batchPlan';
 import { sanitizeMyFoods } from 'APP_DIR/src/utils/myFoods';
 
 /** FreezerContext: settings as loaded at app start (none for a new user), then each saved value read back. */
@@ -52,11 +63,11 @@ const freezer = { settings: null as any };
 /** MyFoodsContext listRef. */
 let myFoodsList: any[] = [];
 
-async function useTubsPerDay(answersSoFar: any) {
+async function useTubsPerDay(answersSoFar: any, honourPick = true) {
   const draft = await loadNutritionAnswers();
   const profile = await loadGoalsProfile();
   const macros = resolvePlanMacros({ ...answersSoFar, ...draft } as any, profile);
-  return freezer.settings?.tubsPerDayPick ?? tubsPerDayForKcal(macros?.calories);
+  return (honourPick ? freezer.settings?.tubsPerDayPick : null) ?? tubsPerDayForKcal(macros?.calories);
 }
 async function saveBatch(answers: any, tubsPerDay: any) {
   const next = toBatchSettings(answers, freezer.settings, tubsPerDay ?? undefined);
@@ -77,6 +88,11 @@ const commit = async (next: any[]) => {
  */
 export async function appMealPath(lockProfile: any, about: any, taps: any) {
   await AsyncStorage.clear();
+  // A fresh install's in-memory settings (App.tsx hydrates them from empty storage).
+  hydrateShopStore('cw');
+  hydrateRegionChoice(deviceRegionChoice());
+  hydrateBreakfastReady(null);
+  hydrateRiceChoice(null);
   freezer.settings = null;
   myFoodsList = [];
   // RouteScreen lock-in.
@@ -199,9 +215,10 @@ export async function appMealPath(lockProfile: any, about: any, taps: any) {
           const food = newCustomFood(own);
           if (food) await commit([...myFoodsList, food]);
         }
-        // "Continue · N of M" -> setTickedSnackSeeds(ids in SNACK_SEEDS order).
+        // "Continue · N of M" -> setTickedSnackSeeds(offered ids, ticked): checklistSnackSeeds(activeDietPattern(answersSoFar), allergies).
         const ticked = new Set(taps.snacks?.ticked ?? []);
-        const ids = SNACK_SEEDS.map((s: any) => s.id).filter((id: string) => ticked.has(id));
+        const offered = checklistSnackSeeds(activeDietPattern(p), Array.isArray(p.allergies) ? p.allergies : []);
+        const ids = offered.map((s: any) => s.id).filter((id: string) => ticked.has(id));
         const want = new Set(ids);
         let next = myFoodsList;
         for (const f of next) if (f.source !== 'custom' && f.kind !== 'breakfast' && snackSeed(f.seedId) && f.active && !want.has(f.id)) next = untick(next, f.id);
@@ -227,67 +244,75 @@ export async function appMealPath(lockProfile: any, about: any, taps: any) {
         p = { ...p, dessertFrequency: sel, dessertDays: nights };
         break;
       }
-      case 'N6bSlowCooker': {
+      case 'N6kKitchen': {
+        // "What's in your kitchen?": the tiles as tapped (slow cooker off = no cooker, the oven then stays on).
         const tubsPerDay = await useTubsPerDay(p);
-        const size = taps.slowCooker;
-        const n = size === 'none' ? 1 : taps.slowCookerCount ?? 1;
-        await updateNutritionField('slowCooker', size);
+        const on = { slow: taps.slowCooker !== 'none', oven: taps.oven !== false, pot: taps.bigPot !== false, pan: taps.fryingPan !== false, blender: taps.blender === true };
+        const cookerSize = on.slow ? taps.slowCooker : 'none';
+        const freezerTubs = taps.freezerTubs;
+        if (!freezerTubs) throw new Error('freezer not answered');
+        const n = on.slow ? taps.slowCookerCount ?? 1 : 1;
+        const oven = on.oven || !on.slow;
+        await updateNutritionField('slowCooker', cookerSize);
         await updateNutritionField('slowCookerCount', n);
-        const hasBlender = taps.blender == null ? undefined : taps.blender === 'yes';
-        if (hasBlender != null) await updateNutritionField('blender', hasBlender);
+        await updateNutritionField('oven', oven);
+        await updateNutritionField('bigPot', on.pot);
+        await updateNutritionField('fryingPan', on.pan);
+        await updateNutritionField('blender', on.blender);
+        await updateNutritionField('freezerTubs', freezerTubs);
         const draft = await loadNutritionAnswers();
-        await updateNutritionField('cookingEquipment', withSlowCookerEquipment(draft.cookingEquipment ?? p.cookingEquipment, size));
-        await saveBatch({ ...p, ...draft, slowCooker: size, slowCookerCount: n, ...(hasBlender != null ? { blender: hasBlender } : {}) }, tubsPerDay);
-        p = { ...p, slowCooker: size, slowCookerCount: n, ...(hasBlender != null ? { blender: hasBlender } : {}) };
+        await updateNutritionField('cookingEquipment', withSlowCookerEquipment(draft.cookingEquipment ?? p.cookingEquipment, cookerSize));
+        const kitchen = { slowCooker: cookerSize, slowCookerCount: n, oven, bigPot: on.pot, fryingPan: on.pan, blender: on.blender, freezerTubs };
+        const saved = await saveBatch({ ...p, ...draft, ...kitchen }, tubsPerDay);
+        p = { ...p, ...kitchen, ...(p.shopCadence != null ? { shopCadence: saved.cadence } : {}) };
         break;
       }
-      case 'N6cFreezer': {
-        const tubsPerDay = await useTubsPerDay(p);
-        await updateNutritionField('freezerTubs', taps.freezerTubs);
-        const draft = await loadNutritionAnswers();
-        const settings = await saveBatch({ ...p, ...draft, freezerTubs: taps.freezerTubs }, tubsPerDay);
-        p = { ...p, freezerTubs: taps.freezerTubs, ...(p.shopCadence != null ? { shopCadence: settings.cadence } : {}) };
-        break;
-      }
-      case 'N6dShopCadence': {
-        const tubsPerDay = await useTubsPerDay(p);
-        const setup = {
-          freezerTubs: p.freezerTubs ?? DEFAULT_BATCH_SETTINGS.freezerTubs,
-          tubsPerDay: tubsPerDay ?? DEFAULT_BATCH_SETTINGS.tubsPerDay,
-          cookerCount: p.slowCooker === 'none' ? 0 : p.slowCookerCount ?? 1,
+      case 'N6jCooking': {
+        // "How much cooking?": pots, from the calories rule only.
+        const kcalTpd = await useTubsPerDay(p, false);
+        const tpdRule = kcalTpd ?? DEFAULT_BATCH_SETTINGS.tubsPerDay;
+        const settings = freezer.settings;
+        const cookerSize = p.slowCooker ?? settings?.cookerSize ?? DEFAULT_BATCH_SETTINGS.cookerSize;
+        const kitchen = {
+          freezerTubs: p.freezerTubs ?? settings?.freezerTubs ?? DEFAULT_BATCH_SETTINGS.freezerTubs,
+          cookerCount: cookerSize === 'none' ? 0 : p.slowCookerCount ?? (settings?.cookerCount || 1),
+          kcalTpd: tpdRule,
         };
-        const cadence = taps.shopCadence ?? null;
-        const picked = cadence && !cadenceBlockedReason(cadence, setup) ? cadence : null;
-        await updateNutritionField('shopCadence', picked);
-        if (!showsStockUp(setup.freezerTubs, setup.tubsPerDay)) await updateNutritionField('stockUp', false);
-        const draft = await loadNutritionAnswers();
-        await saveBatch({ ...p, ...draft, shopCadence: picked }, tubsPerDay);
-        p = { ...p, shopCadence: picked };
-        if (!showsStockUp(setup.freezerTubs, setup.tubsPerDay)) {
-          steps = withoutStep(route('N6dShopCadence'), 'N6fStockUp').steps!;
-          p = { ...p, stockUp: false };
-        }
+        const blocked = (c: any) => potsChoiceBlockedReason(c, kitchen);
+        const saved = p.potsChoice ?? settings?.potsChoice ?? (settings && p.slowCooker ? potsChoiceOf(settings, tpdRule) : null);
+        const choice = taps.potsChoice ?? saved;
+        const shown = choice && !blocked(choice) ? choice : kcalTpd != null ? recommendedPotsChoice(tpdRule) : null;
+        if (!shown || kcalTpd == null) throw new Error('cooking not answered');
+        const base = settings ?? toBatchSettings(p, null, kcalTpd);
+        const next = withPotsChoice(base, shown, kcalTpd);
+        if (await WorkoutStorage.saveBatchSettings(next)) freezer.settings = await WorkoutStorage.loadBatchSettings();
+        await updateNutritionField('potsChoice', shown);
+        await updateNutritionField('shopCadence', next.cadence);
+        if (p.stockUp && !next.stockUp) await updateNutritionField('stockUp', false);
+        p = { ...p, potsChoice: shown, shopCadence: next.cadence, stockUp: next.stockUp };
         break;
       }
-      case 'N6fStockUp': {
-        const tubsPerDay = await useTubsPerDay(p);
-        const freezerTubs = p.freezerTubs ?? DEFAULT_BATCH_SETTINGS.freezerTubs;
-        const card = stockUpCard(freezerTubs, tubsPerDay ?? DEFAULT_BATCH_SETTINGS.tubsPerDay);
-        const value = card ? taps.stockUp ?? null : false;
-        if (value == null) throw new Error('stock up not answered');
-        await updateNutritionField('stockUp', value);
-        const draft = await loadNutritionAnswers();
-        await saveBatch({ ...p, ...draft, stockUp: value }, tubsPerDay);
-        p = { ...p, stockUp: value };
+      case 'N6hShopStore': {
+        // "Where do you shop?": shopPickSeed, then the taps; Done needs a store in Australia.
+        const seed = shopPickSeed(p, false);
+        const country = taps.shopCountry ?? seed.country;
+        const store = taps.shopStore ?? seed.store;
+        if (country === 'au' && !store) throw new Error('store not answered');
+        const answer = country === 'au' ? store : null;
+        await updateNutritionField('shopCountry', country);
+        await updateNutritionField('shopStore', answer);
+        setShopChoice(country, answer);
+        p = { ...p, shopCountry: country, shopStore: answer };
         break;
       }
-      case 'N9PlanLength': {
-        await updateNutritionField('planDuration', 7);
-        await updateNutritionField('startDate', taps.startDate ?? 'tomorrow');
-        const finalAnswers = await loadNutritionAnswers();
-        const macros = await finalizeNutrition(finalAnswers);
-        if (!macros) throw new Error('finalize failed');
-        p = finalAnswers;
+      case 'N6iBreakfastReady': {
+        // No breakfast in the day (1 or 2 meals): the screen moves on without a write.
+        const meals = Number(p.mealsPerDay);
+        if (Number.isFinite(meals) && meals > 0 && meals < 3) break;
+        const choice = taps.breakfastReady ?? getBreakfastReady();
+        await updateNutritionField('breakfastReady', choice);
+        setBreakfastReady(choice);
+        p = { ...p, breakfastReady: choice };
         break;
       }
       default:
@@ -295,12 +320,24 @@ export async function appMealPath(lockProfile: any, about: any, taps: any) {
     }
   }
 
+  // nutritionFlowEnd.finishNutritionQuestionnaire (the last step's advanceNutritionFlow reaches NUTRITION_FLOW_END).
+  void NUTRITION_FLOW_END;
+  await updateNutritionField('planDuration', 7);
+  {
+    const finalAnswers = await loadNutritionAnswers();
+    if (!(await finalizeNutrition(finalAnswers))) throw new Error('finalize failed');
+    p = finalAnswers;
+  }
+
   // CuratedFavorites (fromQuestionnaire): use-up taps save as they happen.
   const pk = taps.picks ?? {};
   if ((pk.useUp ?? []).length) await saveUseUp(pk.useUp);
   if (pk.saved) {
     const fav0 = await loadCuratedFavoritesV2();
-    const allMeals = (offeredMeals as any).length >= 1 ? (offeredMeals as any)(activeDietPattern(p), hidesBlenderMeals(p, fav0, freezer.settings)) : (offeredMeals as any)(undefined, activeDietPattern(p), undefined, hidesBlenderMeals(p, fav0, freezer.settings));
+    const offered = (offeredMeals as any).length >= 1 ? (offeredMeals as any)(activeDietPattern(p), hidesBlenderMeals(p, fav0, freezer.settings)) : (offeredMeals as any)(undefined, activeDietPattern(p), undefined, hidesBlenderMeals(p, fav0, freezer.settings));
+    // The mains this kitchen can't cook are not offered (picking flow): the saved kitchen, the plan's calories.
+    const kitchen = batchActive(p, { batch: {} }) ? freezer.settings ?? toBatchSettings(p, null) : null;
+    const allMeals = kitchen ? cookableMainsOnly(offered, kitchen, resolvePlanMacros(p, await loadGoalsProfile())?.calories ?? null) : offered;
     const myAllergies: string[] = Array.isArray(p.allergies) ? p.allergies : [];
     const versionChoices = pk.versionChoices ?? {};
     const allergenOk = pk.allergenOk ?? {};
@@ -309,10 +346,15 @@ export async function appMealPath(lockProfile: any, about: any, taps: any) {
       const ok = allergenOk[meal.slug];
       return versionClashes(meal, { plateId, variantId: cookingVariantId(meal, versionChoices[meal.slug]) }, myAllergies, ok?.mode === 'leave_out' ? ok.leaveOut ?? [] : []);
     };
+    // scopedPicks: mains "Pick for me" chose (still ticked) carry ours: true.
+    const MAINS = new Set(['lunch', 'second_lunch', 'dinner', 'early_dinner']);
+    const ours = new Set<string>(pk.ours ?? []);
     const picks = (pk.keys ?? []).map((scoped: string) => {
       const { slot, key } = unscopeKey(scoped);
       const ci = key.indexOf(':');
-      return ci === -1 ? { slot, slug: key } : { slot, slug: key.slice(0, ci), plate_id: key.slice(ci + 1) };
+      const slug = ci === -1 ? key : key.slice(0, ci);
+      const own = ours.has(slug) && MAINS.has(slot) ? { ours: true } : {};
+      return ci === -1 ? { slot, slug, ...own } : { slot, slug, plate_id: key.slice(ci + 1), ...own };
     }).filter((x: any) => {
       const meal = allMeals.find((m: any) => m.slug === x.slug);
       if (!meal) return true;
@@ -342,6 +384,8 @@ export async function appMealPath(lockProfile: any, about: any, taps: any) {
   }
 
   const batchAtSummary = await WorkoutStorage.loadBatchSettings();
+  // NutritionSummary's favourites carousel: pickTurns on loadMealPromptInputs, after the rows.
+  const turns = pickTurns((await loadMealPromptInputs()) as any);
 
   // NutritionSummary "Build my meal plan".
   const answers = await resolveNutritionAnswers();
@@ -353,7 +397,7 @@ export async function appMealPath(lockProfile: any, about: any, taps: any) {
   for (const v of batchFoodViews() as any[]) if (v?.slug) lookup[v.slug] = v;
   const inputs = resolveGroceryInputs({ plan: r.plan, choices: {} as any, mealLookup: withPlanSwaps(lookup, r.plan), batch: true, myFoods: sanitizeMyFoods(await WorkoutStorage.loadMyFoods()) });
   const prof = await loadGoalsProfile();
-  return { batch: batchAtSummary, training: { minutes: prof?.trainingMinutesPerWeek ?? null, sessions: prof?.trainingSessionsPerWeek ?? null }, plan: r.plan, report: r.report, grocery: (inputs.view?.rows ?? []).map((x: any) => ({ key: x.key, name: x.name, amount: x.amount, category: x.category })), steps };
+  return { turns, batch: batchAtSummary, training: { minutes: prof?.trainingMinutesPerWeek ?? null, sessions: prof?.trainingSessionsPerWeek ?? null }, plan: r.plan, report: r.report, grocery: (inputs.view?.rows ?? []).map((x: any) => ({ key: x.key, name: x.name, amount: x.amount, category: x.category })), steps };
 }
 
 (globalThis as any).AppMealPath = appMealPath;
