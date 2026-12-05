@@ -22,7 +22,7 @@ Busy working adults, men and women, who want to eat right and train with the lea
 - [6 hours a week](https://getcoast.fit/time/): How the figure of about 6 hours a week saved on food was worked out, from Australian time-use data, a food-logging study and the app's own meal plans.
 - [How we know](https://getcoast.fit/research/): The 25 decisions the app makes, what the studies found, the confidence level and the sources, plus the full reference files.
 - [The Lab](https://getcoast.fit/lab/): The founder's own route on the app, with DEXA scans, the planned route and progress photos as they happen.
-- [Free cookbook](https://getcoast.fit/cookbook/free-cookbook): "The One Cook Cookbook: batch meals that cover your week", 93 pages: the 44 batch meals plus the breakfasts, desserts and backup meals as a printable PDF, free in exchange for an email.
+- [Free cookbook](https://getcoast.fit/cookbook/free-cookbook): "The One Cook Cookbook: batch meals that cover your week", 96 pages: the 46 batch meals plus the breakfasts, desserts and backup meals as a printable PDF, free in exchange for an email.
 
 ## Guides
 

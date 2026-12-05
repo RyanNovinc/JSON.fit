@@ -12,7 +12,7 @@
  * cookbook/build/ is git-ignored; the PDF is the artefact.
  *
  * Built from r/meals.json (scripts/refresh-offered-meals.mjs), the meals the app offers:
- * the batch mains (slow cooker, then oven bakes), the breakfasts, the desserts and a short
+ * the batch mains (slow cooker, then oven bakes, then big pot), the breakfasts, the desserts and a short
  * backup meals section (the smoothies) at the end. One A4 page per meal: the photo, the
  * macros per tub or serve, the ingredients, the method and how it keeps.
  *
@@ -152,13 +152,14 @@ const kcalFmt = (n) => Math.round(n).toLocaleString('en-AU');
 // Sections: the batch mains split by how they cook, then breakfasts, desserts, backup meals.
 const SECTION = (m) => {
   const s = (m.site || {}).section;
-  if (s === 'batch') return m.batch.method === 'oven' ? 'Oven bakes' : 'Slow cooker';
+  if (s === 'batch') return m.batch.method === 'oven' ? 'Oven bakes' : m.batch.method === 'stove' ? 'Big pot' : 'Slow cooker';
   return { breakfast: 'Breakfast', dessert: 'Desserts', backup: 'Backup meals' }[s] || 'Desserts';
 };
-const ORDER = ['Slow cooker', 'Oven bakes', 'Breakfast', 'Desserts', 'Backup meals'];
+const ORDER = ['Slow cooker', 'Oven bakes', 'Big pot', 'Breakfast', 'Desserts', 'Backup meals'];
 const BLURB = {
   'Slow cooker': 'About ten minutes of work, then the pot does the rest. One cook makes 8 tubs: the next 3 days in the fridge, the rest in the freezer. Any 5.5 L slow cooker works. Not sponsored, no commission: the Contempo 5.5 L is $24 at Big W (bigw.com.au), cheaper than one week of prepared meals.',
   'Oven bakes': 'One dish or tray into the oven, then cut into 8 and into tubs. The same week of food, no pot to watch.',
+  'Big pot': 'A big pot with a lid, 6 L or more, on one burner. One cook makes 8 tubs: the next 3 days in the fridge, the rest in the freezer.',
   Breakfast: 'Most take five minutes or are made once and kept. The rest are cooked fresh when you have the time.',
   Desserts: 'Protein in the one place you were going to have something sweet anyway. Several are made once for the week.',
   'Backup meals': 'Didn\'t get to a meal? Blend one of these in about 4 minutes instead.',
@@ -369,7 +370,8 @@ const skimHalf = (secs, p, first) => `<section class="page text">
   <div class="skim">${secs.map((s) => `<h3>${s.name}</h3>${s.meals.map((m) => `<div class="r"><span>${esc(m.display_name)}</span><span>${activeMin(m)}m / ${shortTime(totalMin(m))} · ${kcalFmt(macros(m).kcal)}${prepFlags(m) ? ' · ' + prepFlags(m) : ''} · p${m.page}</span></div>`).join('')}`).join('')}</div>
   ${foot(p)}
 </section>`;
-const skim = skimHalf(sections.slice(0, 2), 3 + OFF, true) + skimHalf(sections.slice(2), 4 + OFF, false);
+// Page 3: the batch mains (slow cooker, oven bakes, big pot); page 4: the rest.
+const skim = skimHalf(sections.slice(0, 3), 3 + OFF, true) + skimHalf(sections.slice(3), 4 + OFF, false);
 
 const startHere = `<section class="page text">
   <p class="mono g">Start here</p>
@@ -647,7 +649,7 @@ const back = `<div class="board back"><div class="in">
   <h2>Every meal here is<br>in the <span class="g">Coast app.</span></h2>
   <p>One cook on the weekend fills 8 tubs: the next 3 days in the fridge, the rest in the freezer. About 10 minutes of hands-on work, then the slow cooker or the oven does the rest. Every recipe gives the macros per tub or serve.</p>
   <div class="sys"><div><b>1 cook</b><span>covers the week</span></div><div><b>8 tubs</b><span>fridge and freezer</span></div><div><b>~10 min</b><span>hands-on</span></div><div><b>Macros</b><span>per serve</span></div></div>
-  <p>${meals.length} recipes: ${batchMeals.length} big-batch meals for the slow cooker and the oven, plus ${sections_.filter((s) => !/Slow|Oven/.test(s.name)).map((s) => s.name.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
+  <p>${meals.length} recipes: ${batchMeals.length} big-batch meals for the slow cooker, the oven and the big pot, plus ${sections_.filter((s) => !/Slow|Oven|Big pot/.test(s.name)).map((s) => s.name.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
   <p>Pick the meals you like from this book. Coast builds them into a week that hits your macros, with one shopping list and a prep guide.</p>
   <div class="qr"><img src="file://${path.join(ROOT, 'images/qr-cookbook.svg')}" alt="QR code"><span><b>Scan to get Coast</b>getcoast.fit/app<br>On the App Store and Google Play</span></div>
 </div>
