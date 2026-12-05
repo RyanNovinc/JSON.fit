@@ -154,6 +154,7 @@
     { id: 'volume', sec: 'train', r: rVolume },
     { id: 'days', sec: 'train', r: rDays },
     { id: 'length', sec: 'train', r: rLength },
+    { id: 'progress', sec: 'train', r: rProgress },
     { id: 'refine', sec: 'train', r: rRefine },
     { id: 'trainsummary', sec: 'train', r: rTrainSummary },
     { id: 'progbuild', sec: 'train', r: rProgBuild, build: true },
@@ -2751,7 +2752,7 @@
     // customWeeklySets is what Volume last saved: a lower tier picked on Days saves only volumePreference, so the number stays stored.
     if (step >= 1) { q.volumePreference = T.volume; if (T.customStored != null) q.customWeeklySets = T.customStored; }
     if (step >= 2) q.totalTrainingDays = T.days;
-    if (step >= 3) { q.programDuration = T.length; q.selectedEquipment = T.start.defaultEquipment; }
+    if (step >= 3) { q.programDuration = T.length; q.selectedEquipment = T.start.defaultEquipment; if (T.progress) q.repProgression = T.progress; }
     if (step >= 4) {
       var r = T.refine || (T.refine = { priority: [], aux: [], avoid: [], core: true, rep: 'classic', variety: 'balanced', active: [], open: {} });
       q.refinementPresets = r.active; q.priorityMuscleGroups = r.priority; q.auxiliaryMuscles = r.aux; q.movementLimitations = r.avoid;
@@ -3373,7 +3374,27 @@
         $('#lnote', el).hidden = !(v === '6_months' || v === '1_year');
       });
       el.insertAdjacentHTML('beforeend', '<p class="tnote" id="lnote"' + (T.length === '6_months' || T.length === '1_year' ? '' : ' hidden') + '><span>' + IC.info + '</span>Long plans run as a series of training blocks, each one building on the last.</p>');
-      primary(T.edit ? 'Save' : 'Continue', function () { if (!T.length) return; if (T.edit) { T.edit = false; go('trainsummary'); return; } go('refine'); }, !T.length);
+      primary(T.edit ? 'Save' : 'Continue', function () { if (!T.length) return; if (T.edit) { T.edit = false; go('trainsummary'); return; } go('progress'); }, !T.length);
+    });
+  }
+
+  /* ---------- ProgressStyleScreen: How do you want to progress each week? ---------- */
+  function rProgress(el, my) {
+    withTrain(el, my, function (st) {
+      // A new questionnaire shows Add weight picked (repProgression NEW_ANSWER); Continue saves what is shown.
+      var pick = T.progress || st.newProgression;
+      head(el, trainStepLine(3), 'How do you want to progress each week?');
+      el.insertAdjacentHTML('beforeend', '<div class="pgs" role="radiogroup">' + st.progressions.map(function (o, i) {
+        return '<button type="button" class="pgc rise" style="--i:' + (i + 1) + '" role="radio" data-v="' + o.value + '" aria-checked="' + (pick === o.value) + '" aria-label="' + esc(o.label + '. ' + o.exampleReps.join(', ') + ' reps. Weight ' + o.tag.replace('↑', 'up').toLowerCase()) + '">' +
+          '<span class="pgh"><b>' + esc(o.label) + '</b><i class="pgr"></i></span>' +
+          '<span class="pgw">' + o.exampleReps.map(function (r, k) { return '<span><small>WK' + (k + 1) + '</small><span class="pgx"><b>' + r + '</b><i>reps</i></span></span>'; }).join('') + '</span>' +
+          '<span class="pgb">' + o.bars.map(function (h) { return '<i style="height:' + Math.round(h * 100) + '%"></i>'; }).join('') + '</span>' +
+          '<span class="pgt"><span>WEIGHT</span><span>' + esc(o.tag) + '</span></span></button>';
+      }).join('') + '</div>');
+      $$('.pgc', el).forEach(function (b) {
+        b.onclick = function () { pick = b.getAttribute('data-v'); $$('.pgc', el).forEach(function (x) { x.setAttribute('aria-checked', x === b); }); };
+      });
+      primary(T.edit ? 'Save' : 'Continue', function () { T.progress = pick; if (T.edit) { T.edit = false; go('trainsummary'); return; } go('refine'); });
     });
   }
   function redrawTrain(el, my) { if (my === token) { el.innerHTML = ''; SCREENS[cur].r(el, my); } }
@@ -3596,6 +3617,8 @@
           ['Volume', 'volume', volName()],
           ['Days per week', 'days', T.days + ' ' + (T.days === 1 ? 'day' : 'days') + ' a week'],
           ['Program length', 'length', DURATION_LABELS[T.length] || T.length || 'Not set'],
+          // Absent reads as Add reps (repProgressionOption).
+          ['Progress', 'progress', (st.progressions.filter(function (o) { return o.value === (T.progress === 'weight' ? 'weight' : 'reps'); })[0] || {}).label],
           ['Equipment', null, equip],
         ];
         el.innerHTML = '<p class="ov rise" style="--i:0">Your plan</p><h1 class="qh rise" style="--i:0">Here’s your <em>week</em></h1><p class="sub rise" style="--i:1">Tap anything to change it.</p>' +
@@ -3631,7 +3654,7 @@
         $('#wkRow', el).onclick = function () { weekSheet(st, my, wr, function () { if (my === token) redrawTrain(el, my); }); };
         $('#restartT', el).onclick = function () {
           openSheet('<h2 class="sh-t">Restart questionnaire?</h2><p class="sh-b">This clears all your answers and starts the questionnaire from the beginning.</p><button type="button" class="sh-go danger" id="rsT">Restart</button><button type="button" class="sh-sec" data-close="1">Cancel</button>', function (sh) {
-            $('#rsT', sh).onclick = function () { closeSheet(); T.volume = null; T.customSets = null; T.customStored = null; T.length = null; T.refine = null; T.sumKeep = null; T.edit = false; go('volume'); };
+            $('#rsT', sh).onclick = function () { closeSheet(); T.volume = null; T.customSets = null; T.customStored = null; T.length = null; T.progress = null; T.refine = null; T.sumKeep = null; T.edit = false; go('volume'); };
             $('[data-close]', sh).onclick = function () { closeSheet(); };
           });
         };

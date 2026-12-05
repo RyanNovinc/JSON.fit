@@ -42,7 +42,7 @@ const man = { sex: 'male', ageYears: 34, heightCm: 180, weightKg: 92, bodyFatPct
 const woman = { sex: 'female', ageYears: 41, heightCm: 165, weightKg: 74, bodyFatPct: 34, goalWeightKg: 64, goalBodyFatPct: 26, trainingState: 'new', activityLevel: 'sedentary', route: 'lean' };
 const lifter = { sex: 'male', ageYears: 22, heightCm: 183, weightKg: 66, bodyFatPct: 12, goalWeightKg: 80, goalBodyFatPct: 13, trainingState: 'advanced', activityLevel: 'moderate', route: 'bulk' };
 const back = { sex: 'female', ageYears: 29, heightCm: 170, weightKg: 58, bodyFatPct: 24, goalWeightKg: 63, goalBodyFatPct: 24, trainingState: 'returning', activityLevel: 'moderate', route: 'capped' };
-const base = { priority: [], aux: [], avoid: [], core: true, rep: 'classic', variety: 'balanced' };
+const base = { priority: [], aux: [], avoid: [], core: true, rep: 'classic', variety: 'balanced', progress: 'weight' };
 const SETS = [
   { name: 'man 4 days 8 weeks moderate', about: man, a: { ...base, days: 4, length: '8_weeks', volume: '12-16' } },
   { name: 'new woman 3 days 12 weeks conservative, glutes', about: woman, a: { ...base, days: 3, length: '12_weeks', volume: '8-12', priority: ['Glutes', 'Hamstrings'], rep: 'higher' } },
@@ -51,6 +51,9 @@ const SETS = [
   { name: '5 days 6 months, injury prevention, own weekdays', about: man, a: { ...base, days: 5, week: [0, 1, 3, 4, 6], length: '6_months', volume: '12-16', aux: ['hip_abductors', 'hip_adductors', 'shins'] } },
   { name: '4 days 8 weeks (opened on), High lowered to Moderate on Days', about: lifter, a: { ...base, days: 4, length: '8_weeks', volume: '16-20', lowerTo: '12-16' } },
   { name: 'Minimum, 3 days 8 weeks', about: man, a: { ...base, days: 3, length: '8_weeks', volume: '4-8' } },
+  // Progress (1 Dec 2026): Add reps picked instead of the new default, Add weight.
+  { name: 'Add reps: man 4 days 8 weeks moderate', about: man, a: { ...base, days: 4, length: '8_weeks', volume: '12-16', progress: 'reps' } },
+  { name: 'Add reps: advanced 6 days 1 year high, mix', about: lifter, a: { ...base, days: 6, length: '1_year', volume: '16-20', rep: 'mix', progress: 'reps' } },
   { name: 'new woman Minimum, 2 days, glutes', about: woman, a: { ...base, days: 2, length: '4_weeks', volume: '4-8', priority: ['Glutes'] } },
   { name: 'Set my own 14, 4 days 12 weeks, 3 priorities', about: man, a: { ...base, days: 4, length: '12_weeks', volume: 'custom', custom: 14, priority: ['Chest', 'Lats', 'Glutes'] } },
   { name: 'Set my own 20 on 2 days, lowered to High on Days', about: lifter, a: { ...base, days: 2, length: '8_weeks', volume: 'custom', custom: 20, lowerTo: '16-20' } },
@@ -142,12 +145,12 @@ for (const T of SETS) {
   const state = { priorityMuscles: T.a.priority, auxiliaryMuscles: T.a.aux, includeDirectCore: T.a.core };
   const saved = {
     // savedThrough: the pick, and the number Volume saved (a lower tier on Days keeps it stored).
-    ...K.volumeOverride(T.a.volume, custom), volumePreference: vol, totalTrainingDays: T.a.days, programDuration: T.a.length, selectedEquipment: st.defaultEquipment,
+    ...K.volumeOverride(T.a.volume, custom), volumePreference: vol, totalTrainingDays: T.a.days, programDuration: T.a.length, selectedEquipment: st.defaultEquipment, repProgression: T.a.progress,
     refinementPresets: await E.activePresets(st.sexKey, state), priorityMuscleGroups: T.a.priority, auxiliaryMuscles: T.a.aux, movementLimitations: T.a.avoid,
     ...(st.sex ? { gender: st.sex } : {}), includeDirectCore: T.a.core, repStyle: T.a.rep, exerciseVariety: T.a.variety,
   };
   // Refinements' example sessions (rRefine samples()): savedThrough(3), the screen's picks, each choice, the pick first.
-  const saved3 = { ...K.volumeOverride(T.a.volume, custom), volumePreference: vol, totalTrainingDays: T.a.days, programDuration: T.a.length, selectedEquipment: st.defaultEquipment };
+  const saved3 = { ...K.volumeOverride(T.a.volume, custom), volumePreference: vol, totalTrainingDays: T.a.days, programDuration: T.a.length, selectedEquipment: st.defaultEquipment, repProgression: T.a.progress };
   const refValue = { priorityMuscleGroups: T.a.priority, auxiliaryMuscles: T.a.aux, movementLimitations: T.a.avoid, includeDirectCore: T.a.core, repStyle: T.a.rep, exerciseVariety: T.a.variety };
   const webSamples = {};
   for (const v of [T.a.variety, ...st.varieties.map((o) => o.value).filter((x) => x !== T.a.variety)]) webSamples[v] = (await E.sessionEstimate(T.about, saved3, saved3, { ...refValue, exerciseVariety: v }))?.sample ?? null;
@@ -164,6 +167,7 @@ for (const T of SETS) {
     const res = await E.sessionPanel(T.about, saved, saved, JSON.parse(JSON.stringify(value)), fixes, null);
     return {
       volume: K.volumeLabel(saved.volumePreference, saved.customWeeklySets), days: saved.totalTrainingDays, length: saved.programDuration,
+      progress: (st.progressions.find((o) => o.value === saved.repProgression) || st.progressions.find((o) => o.value === 'reps')).label,
       week: { weekValue: wr.weekValue, timeValue: wr.timeValue, detail: wr.detail }, fixes: fixes.map((f) => ({ key: f.key, label: f.label, note: f.note })),
       panel: { headline: res.est.headline, average: res.est.average, days: res.est.days, longLine: res.longLine, offered: res.offered },
     };
@@ -196,6 +200,8 @@ for (const T of SETS) {
     ['Exercises example sessions', firstDiff(app.samples, webSamples)],
     ['plan records the Exercises choice', T.a.variety === 'balanced' ? ('exercise_variety' in web.program ? 'balanced plan has exercise_variety' : null) : (web.program.exercise_variety === T.a.variety ? null : `exercise_variety ${web.program.exercise_variety}`)],
     ['the plan pass carries the Exercises choice', JSON.parse(web.passStorage?.['@workout_questionnaire_answers'] || '{}').exerciseVariety === T.a.variety ? null : 'not in @workout_questionnaire_answers'],
+    ['plan records Add weight', T.a.progress === 'weight' ? (web.program.blocks.every((b) => b.rep_progression === 'weight') ? null : 'a block without rep_progression') : (web.program.blocks.some((b) => 'rep_progression' in b) ? 'Add reps plan has rep_progression' : null)],
+    ['answers carry the Progress choice', web.profile.questionnaire.repProgression === T.a.progress ? null : `questionnaire.repProgression ${web.profile.questionnaire.repProgression}`],
     ['answers carry the Exercises choice', web.profile.questionnaire.exerciseVariety === T.a.variety ? null : `questionnaire.exerciseVariety ${web.profile.questionnaire.exerciseVariety}`],
   ];
   const cur = appQ6.steps.find((s) => s.key === (custom != null && !K.tierForSets(custom) ? 'custom' : T.a.volume));

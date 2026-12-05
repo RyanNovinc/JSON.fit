@@ -7,6 +7,7 @@
 // from the finish line ("Next: my training"), so storage holds the route's
 // lock-in and nothing from the meal questions.
 // @ts-nocheck
+import { NEW_ANSWER as NEW_REP_PROGRESSION, repProgressionOption } from 'APP_DIR/src/data/repProgression';
 import { saveGoalsProfile, loadGoalsProfile } from 'APP_DIR/src/utils/goalsProfileStorage';
 import { replanRoute } from 'APP_DIR/src/utils/phaseJourney';
 import { WorkoutStorage } from 'APP_DIR/src/utils/storage';
@@ -129,6 +130,8 @@ async function appProgram(profile: any, a: any) {
   await updateQuestionnaireField('programDuration', a.length);
   const stored = await loadQuestionnaireAnswers();
   if (!stored?.selectedEquipment?.length) await updateQuestionnaireField('selectedEquipment', DEFAULT_EQUIPMENT);
+  // ProgressStyle (1 Dec 2026): Continue saves the card shown picked (Add weight on a new questionnaire).
+  await updateQuestionnaireField('repProgression', a.progress ?? NEW_REP_PROGRESSION);
   // Refinements opens: ExerciseVarietySection builds the user's session for each
   // choice (useSessionEstimates: saved answers + answersSoFar + the screen's
   // picks with that choice), so the page's example sessions can be compared.
@@ -208,6 +211,7 @@ async function summaryView() {
   const offered = sessionLengthTone(est.average) !== 'ok' ? usefulFixes(est.average, fixes, ests).map((f: any) => ({ key: f.key, label: f.label, note: f.note, headline: f.est.headline })) : [];
   return {
     volume: VC.volumeLabel(answers.volumePreference, answers.customWeeklySets), days: answers.totalTrainingDays, length: answers.programDuration,
+    progress: repProgressionOption(answers.repProgression).label,
     week: { weekValue, timeValue, detail }, fixes: fixes.map((f) => ({ key: f.key, label: f.label, note: f.note })),
     panel: { headline: est.headline, average: est.average, days: est.days, longLine: longSessionLine(est.average, offered.length > 0), offered },
   };

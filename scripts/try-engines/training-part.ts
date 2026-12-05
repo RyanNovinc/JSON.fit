@@ -48,6 +48,7 @@ import { trainingDayCount } from 'APP_DIR/src/utils/blockProgress';
 import { REFINEMENT_PRESETS, applyPreset, removePreset, isPresetActive, presetSexKey } from 'APP_DIR/src/data/refinementPresets';
 import { REP_STYLE_OPTIONS, REP_STYLE_LEAD, normalizeRepStyle } from 'APP_DIR/src/data/repStyles';
 import { EXERCISE_VARIETY_OPTIONS, normalizeExerciseVariety } from 'APP_DIR/src/data/exerciseVariety';
+import { REP_PROGRESSION_OPTIONS, NEW_ANSWER as NEW_REP_PROGRESSION } from 'APP_DIR/src/data/repProgression';
 import { prepareDecisions, REP_STYLE_EVIDENCE, repStyleEvidenceContext } from 'APP_DIR/src/utils/evidenceContext';
 import { CONFIDENCE_LABEL } from 'APP_DIR/src/data/evidence';
 import { loadGoalsProfile } from 'APP_DIR/src/utils/goalsProfileStorage';
@@ -89,9 +90,9 @@ const AUX_TITLES: Record<string, string> = {
 };
 const auxTitle = (v: string) => AUX_TITLES[v] ?? v;
 
-/** The order the screens save their answers in (each one an updateQuestionnaireField): Volume, Days, How long, Refinements. */
+/** The order the screens save their answers in (each one an updateQuestionnaireField): Volume, Days, How long, Progress, Refinements. */
 const SAVE_ORDER = [
-  'volumePreference', 'customWeeklySets', 'totalTrainingDays', 'programDuration', 'selectedEquipment',
+  'volumePreference', 'customWeeklySets', 'totalTrainingDays', 'programDuration', 'selectedEquipment', 'repProgression',
   'refinementPresets', 'priorityMuscleGroups', 'auxiliaryMuscles', 'movementLimitations', 'gender', 'includeDirectCore', 'repStyle', 'exerciseVariety',
 ];
 
@@ -200,7 +201,9 @@ async function trainingStart(about: any) {
     longMin: LONG_SESSION_MIN, fixMinSaving: FIX_MIN_SAVING,
     volumeLabel: VOLUME_LABEL,
     lowerVolume: Object.fromEntries(['4-8', '8-12', '12-16', '16-20'].map((v) => [v, lowerVolume(v)])),
-    steps: ['Q6Volume', 'Q3DaysPerWeek', 'Q4ProgramDuration'].map((r) => workoutStep(r as any).label),
+    steps: ['Q6Volume', 'Q3DaysPerWeek', 'Q4ProgramDuration', 'ProgressStyle'].map((r) => workoutStep(r as any).label),
+    // ProgressStyleScreen (1 Dec 2026): Add weight / Add reps, Add weight picked on a new questionnaire.
+    progressions: REP_PROGRESSION_OPTIONS, newProgression: NEW_REP_PROGRESSION,
     roughTimes: (['morning', 'midday', 'evening', 'varies']).map((k) => ({ key: k, label: ROUGH_LABEL[k] })),
     presets: REFINEMENT_PRESETS,
     repStyles: REP_STYLE_OPTIONS,

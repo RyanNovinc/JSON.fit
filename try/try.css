@@ -1420,3 +1420,22 @@ div.srow2{cursor:default}
 .pnote.small{font-size:.76rem}
 .perr{text-align:center;color:#f87171;font-size:.88rem;margin-top:12px}
 @media (prefers-reduced-motion:reduce){.pass.rise{animation:none}.pass::after{animation:none;opacity:0}}
+/* ProgressStyleScreen: two cards, five example weeks, bars, WEIGHT tag */
+.pgs{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.pgc{display:block;width:100%;text-align:left;background:#121214;border:1.5px solid #1f1f23;border-radius:18px;padding:16px;color:#fff;cursor:pointer;font:inherit}
+.pgc[aria-checked="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,#121214)}
+.pgh{display:flex;align-items:center;justify-content:space-between}
+.pgh b{font-size:1.1rem;font-weight:600}
+.pgr{width:22px;height:22px;border-radius:50%;border:2px solid #3f3f46;display:flex;align-items:center;justify-content:center}
+.pgc[aria-checked="true"] .pgr{border-color:var(--acc)}
+.pgc[aria-checked="true"] .pgr::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.pgw{display:flex;gap:6px;margin-top:14px}
+.pgw>span{flex:1;display:flex;flex-direction:column}
+.pgw small{font-family:var(--mono);font-size:.56rem;letter-spacing:.12em;color:#8a8a93;text-align:center;margin-bottom:4px}
+.pgx{background:#18181c;border-radius:8px;padding:6px 0 5px;display:flex;flex-direction:column;align-items:center}
+.pgx b{font-family:var(--mono);font-size:.94rem;font-weight:500;color:#f4f4f5;line-height:1.1}
+.pgx i{font-style:normal;font-family:var(--mono);font-size:.5rem;letter-spacing:.08em;color:#8a8a93;margin-top:2px}
+.pgb{display:flex;align-items:flex-end;gap:6px;margin-top:8px;height:34px}
+.pgb i{flex:1;border-radius:5px 5px 2px 2px;background:#5b5b63}
+.pgc[aria-checked="true"] .pgb i{background:var(--acc);opacity:.85}
+.pgt{display:flex;justify-content:space-between;margin-top:8px;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;color:#8a8a93}
