@@ -2,7 +2,7 @@
 
 > Coast is a free iOS and Android app for fitness on autopilot: working adults, men and women, who want results with the least time. You set it up once, then it plans your training and your food. You set your goal weight and body fat; the app plans the order of cuts and bulks to get there (a "route" of trim and build phases) and how long each one takes, from published research. Then it builds weekly high-protein meal plans around your calories, mostly batch meals you cook once for 8 tubs, with every ingredient and step, one shopping list and one cook, plus a periodised training program with sets, reps, rest and deload weeks already set. Everything is built in the app in about a minute from research-backed rules; there is no AI inside the app. Free, no ads, no account, data stays on the phone.
 
-Coast's library has 82 meals: 44 batch meals you cook once for 8 tubs (33 in the slow cooker, 11 oven bakes; 38 take 10 minutes or less of hands-on work; every one keeps 3 days in the fridge and freezes), 16 breakfasts, 10 desserts and 12 backup meals (smoothies for when a meal gets missed), every one photographed with exact ingredients and every step. Meals can be swapped and the day rebalances to the calorie and protein targets. Training programs run 1 to 6 days a week, at a gym, at home or bodyweight only, up to a year long, with 144 exercises. 25 decisions the app makes carry a confidence label (strong, good, best estimate) and link to 42 sources. Built in Canberra, Australia, by Ryan Novinc, who is using the app on himself in public: 77 kg at the July 2026 restart, 80.6 kg at 23.8% on the September DEXA, routed down to 72.9 kg at 16% and then up to 90 kg at 13%.
+Coast's library has 84 meals: 46 batch meals you cook once for 8 tubs (33 in the slow cooker, 11 oven bakes, 2 in a big pot on the stove; 38 take 10 minutes or less of hands-on work; every one keeps 3 days in the fridge and freezes), 16 breakfasts, 10 desserts and 12 backup meals (smoothies for when a meal gets missed), every one photographed with exact ingredients and every step. Meals can be swapped and the day rebalances to the calorie and protein targets. Training programs run 1 to 6 days a week, at a gym, at home or bodyweight only, up to a year long, with 144 exercises. 25 decisions the app makes carry a confidence label (strong, good, best estimate) and link to 42 sources. Built in Canberra, Australia, by Ryan Novinc, who is using the app on himself in public: 77 kg at the July 2026 restart, 80.6 kg at 23.8% on the September DEXA, routed down to 72.9 kg at 16% and then up to 90 kg at 13%.
 
 ## Who this is for
 
@@ -12,7 +12,7 @@ Busy working adults, men and women, who want to eat right and train with the lea
 
 - [Try it](https://getcoast.fit/try/): Build your plan in the browser, no sign-up: answer a few questions and see your route, your training program and your weekly meals, made by the same engines as the app.
 - [Home](https://getcoast.fit/): What the app does, the route, the meals, the week, the training, the evidence and FAQ. Primary reference page.
-- [Meals](https://getcoast.fit/meals.html): All 82 meals with calories, protein and hands-on time, filterable by batch meals, breakfast, desserts, backup meals, slow cooker, oven bakes, 10 minutes hands-on or less and 40 g+ protein.
+- [Meals](https://getcoast.fit/meals.html): All 84 meals with calories, protein and hands-on time, filterable by batch meals, breakfast, desserts, backup meals, slow cooker, oven bakes, 10 minutes hands-on or less and 40 g+ protein.
 - [Recipe pages](https://getcoast.fit/r/): One page per meal with ingredients, method, macros and how it keeps, e.g. https://getcoast.fit/r/butter_chicken_and_rice/butter_chicken_and_rice_tub/
 - [Programs](https://getcoast.fit/programs/): Free periodised programs (beginner to advanced) that import directly into the app.
 - [Exercises](https://getcoast.fit/exercises/): 144 exercises with start and finish photos, what each trains and how to do it.
@@ -35,7 +35,7 @@ Busy working adults, men and women, who want to eat right and train with the lea
 - [Privacy policy](https://getcoast.fit/privacy-policy.html): No accounts, no personal-data collection. Data stays on device.
 - [Terms of service](https://getcoast.fit/terms-of-service.html): Terms of use.
 
-## All 82 meals
+## All 84 meals
 
 Each line: name, calories and protein per tub (batch meals, as served on the day) or per serve, hands-on and total time, category, recipe page. Batch meals are cooked once for the whole pot and divided into 8 tubs.
 
@@ -53,7 +53,7 @@ Each line: name, calories and protein per tub (batch meals, as served on the day
 - Dry Beef Rendang: 869 kcal, 42 g protein per tub, 8 min hands-on, 8 h 15 min total, makes 8 tubs, Batch meal, slow cooker. https://getcoast.fit/r/dry_beef_rendang/dry_beef_rendang_tub/
 - Mild Chicken Korma: 793 kcal, 55 g protein per tub, 7 min hands-on, 4 h 10 min total, makes 8 tubs, Batch meal, slow cooker. https://getcoast.fit/r/mild_chicken_korma/mild_chicken_korma_tub/
 - Red Lentil & Chickpea Dal: 891 kcal, 34 g protein per tub, 7 min hands-on, 6 h 5 min total, makes 8 tubs, Batch meal, slow cooker. https://getcoast.fit/r/red_lentil_and_chickpea_dal/red_lentil_and_chickpea_dal_tub/
-- Coconut Lentils & Tofu: 778 kcal, 42 g protein per tub, 9 min hands-on, 5 h 35 min total, makes 8 tubs, Batch meal, slow cooker. https://getcoast.fit/r/coconut_lentils_and_tofu/coconut_lentils_and_tofu_tub/
+- Coconut Lentils & Tofu: 778 kcal, 43 g protein per tub, 9 min hands-on, 5 h 35 min total, makes 8 tubs, Batch meal, slow cooker. https://getcoast.fit/r/coconut_lentils_and_tofu/coconut_lentils_and_tofu_tub/
 - Three-Bean & Lentil Chilli: 833 kcal, 35 g protein per tub, 8 min hands-on, 6 h 5 min total, makes 8 tubs, Batch meal, slow cooker. https://getcoast.fit/r/three_bean_and_lentil_chilli/three_bean_and_lentil_chilli_tub/
 - Spaghetti Bolognese: 892 kcal, 57 g protein per tub, 8 min hands-on, 8 h 5 min total, makes 8 tubs, Batch meal, slow cooker. https://getcoast.fit/r/spaghetti_bolognese/spaghetti_bolognese_tub/
 - Chicken Mac & Cheese Bake: 808 kcal, 64 g protein per tub, 10 min hands-on, 1 h 15 min total, makes 8 tubs, Batch meal, oven bake. https://getcoast.fit/r/chicken_mac_and_cheese_bake/chicken_mac_and_cheese_bake_tub/
@@ -74,16 +74,18 @@ Each line: name, calories and protein per tub (batch meals, as served on the day
 - Chicken & Chickpea Curry: 792 kcal, 45 g protein per tub, 10 min hands-on, 5 h 15 min total, makes 8 tubs, Batch meal, slow cooker. https://getcoast.fit/r/chicken_and_chickpea_curry/chicken_and_chickpea_curry_tub/
 - Tuscan Chicken & White Bean Stew: 757 kcal, 43 g protein per tub, 10 min hands-on, 6 h 10 min total, makes 8 tubs, Batch meal, slow cooker. https://getcoast.fit/r/tuscan_chicken_and_white_bean_stew/tuscan_chicken_and_white_bean_stew_tub/
 - Baked Coconut Dal with Chickpeas: 869 kcal, 35 g protein per tub, 10 min hands-on, 1 h 35 min total, makes 8 tubs, Batch meal, oven bake. https://getcoast.fit/r/baked_coconut_dal_with_chickpeas/baked_coconut_dal_with_chickpeas_tub/
-- Moroccan Chickpea & Lentil Bake: 809 kcal, 31 g protein per tub, 10 min hands-on, 1 h 35 min total, makes 8 tubs, Batch meal, oven bake. https://getcoast.fit/r/moroccan_chickpea_and_lentil_bake/moroccan_chickpea_and_lentil_bake_tub/
 - Spanish Chicken & Chickpea Bake: 819 kcal, 46 g protein per tub, 10 min hands-on, 1 h 5 min total, makes 8 tubs, Batch meal, oven bake. https://getcoast.fit/r/spanish_chicken_and_chickpea_bake/spanish_chicken_and_chickpea_bake_tub/
 - Lemon Garlic Chicken & Mushrooms: 730 kcal, 61 g protein per tub, 10 min hands-on, 4 h 10 min total, makes 8 tubs, Batch meal, slow cooker. https://getcoast.fit/r/lemon_garlic_chicken_and_mushrooms/lemon_garlic_chicken_and_mushrooms_tub/
 - Sticky Chicken Thigh Trays: 843 kcal, 52 g protein per tub, 10 min hands-on, 50 min total, makes 8 tubs, Batch meal, oven bake. https://getcoast.fit/r/sticky_chicken_thigh_trays/sticky_chicken_thigh_trays_tub/
 - Honey Mustard Chicken Trays: 845 kcal, 52 g protein per tub, 10 min hands-on, 1 h total, makes 8 tubs, Batch meal, oven bake. https://getcoast.fit/r/honey_mustard_chicken_trays/honey_mustard_chicken_trays_tub/
 - Pea & Ham Soup: 486 kcal, 37 g protein per tub, 10 min hands-on, 9 h 20 min total, makes 8 tubs, Batch meal, slow cooker. https://getcoast.fit/r/pea_and_ham_soup/pea_and_ham_soup_tub/
-- White Chicken Chilli: 779 kcal, 58 g protein per tub, 10 min hands-on, 7 h 35 min total, makes 8 tubs, Batch meal, slow cooker. https://getcoast.fit/r/white_chicken_chilli/white_chicken_chilli_tub/
+- White Chicken Chilli: 779 kcal, 59 g protein per tub, 10 min hands-on, 7 h 35 min total, makes 8 tubs, Batch meal, slow cooker. https://getcoast.fit/r/white_chicken_chilli/white_chicken_chilli_tub/
 - Beef & Barley Soup: 822 kcal, 52 g protein per tub, 10 min hands-on, 8 h 30 min total, makes 8 tubs, Batch meal, slow cooker. https://getcoast.fit/r/beef_and_barley_soup/beef_and_barley_soup_tub/
 - Spinach & Ricotta Pasta Bake: 741 kcal, 41 g protein per tub, 10 min hands-on, 1 h 20 min total, makes 8 tubs, Batch meal, oven bake. https://getcoast.fit/r/spinach_and_ricotta_pasta_bake/spinach_and_ricotta_pasta_bake_tub/
-- Maple Protein French Toast: 1,089 kcal, 60 g protein per serve, 12 min hands-on, 15 min total, Breakfast. https://getcoast.fit/r/maple_muscle_toast/standard/
+- Chicken Adobo & Rice: 788 kcal, 53 g protein per tub, 14 min hands-on, 1 h 10 min total, makes 8 tubs, Batch meal, big pot. https://getcoast.fit/r/chicken_adobo_and_rice/chicken_adobo_and_rice_tub/
+- Japanese Chicken Curry & Rice: 813 kcal, 52 g protein per tub, 22 min hands-on, 1 h total, makes 8 tubs, Batch meal, big pot. https://getcoast.fit/r/japanese_chicken_curry_and_rice/japanese_chicken_curry_and_rice_tub/
+- Peanut Tofu Trays: 736 kcal, 47 g protein per tub, 10 min hands-on, 55 min total, makes 8 tubs, Batch meal, oven bake. https://getcoast.fit/r/peanut_tofu_trays/peanut_tofu_trays_tub/
+- Maple Protein French Toast: 1,089 kcal, 61 g protein per serve, 12 min hands-on, 15 min total, Breakfast. https://getcoast.fit/r/maple_muscle_toast/standard/
 - Peanut Butter Protein Oats: 945 kcal, 51 g protein per serve, 5 min hands-on, 8 min total, Breakfast. https://getcoast.fit/r/muscle_oats/standard/
 - Scramble Stack: 933 kcal, 48 g protein per serve, 10 min hands-on, 12 min total, Breakfast. https://getcoast.fit/r/scramble_stack/standard/
 - Protein Overnight Oats: 797 kcal, 51 g protein per serve, 5 min hands-on, 4 h 5 min total, Breakfast. https://getcoast.fit/r/overnight_oats/standard/
