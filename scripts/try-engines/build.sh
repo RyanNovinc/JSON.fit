@@ -30,6 +30,7 @@ esb() {
     --alias:react="$S/react.js" --alias:@react-navigation/native="$S/nav.js" --alias:react-native-svg="$S/empty.js" \
     --define:process.env.EXPO_PUBLIC_BATCH_PLANNER=\"1\" --define:process.env.EXPO_PUBLIC_BATCH_LIBRARY=\"1\" \
     --define:process.env.EXPO_PUBLIC_MEAL_GENERATOR=\"1\" --define:process.env.EXPO_PUBLIC_WORKOUT_GENERATOR=\"1\" \
+    --define:process.env.EXPO_PUBLIC_WHOLE_AMOUNTS=\"1\" \
     --define:__DEV__=false --define:__APP_VERSION__=\"$VER\" --define:__APP_REV__=\"$REV\"
 }
 # The browser worker bundle.
@@ -39,5 +40,11 @@ esb() {
 (cd "$APP" && esb "$OUT/entry.ts" --platform=node --format=cjs --outfile="$OUT/engines.cjs")
 # The slug -> photo / recipe page index the page uses for meal photos and links.
 node "$HERE/meal-index.mjs" "$OUT/engines.cjs" "$SITE"
+# A browser worker has no `process`: an app flag read from process.env that is not defined above
+# would stop the worker at load (every screen then waits forever). Define it, then build again.
+if grep -q 'process\.env' "$SITE/try/engines.min.js"; then
+  echo "try/engines.min.js reads process.env ($(grep -o 'process\.env\.[A-Z_]*' "$SITE/try/engines.min.js" | sort -u | tr '\n' ' ')): add a --define for it in build.sh" >&2
+  exit 1
+fi
 echo "try/engines.min.js from app $VER ($REV): $(wc -c < "$SITE/try/engines.min.js" | tr -d ' ') bytes, $(gzip -c "$SITE/try/engines.min.js" | wc -c | tr -d ' ') gzipped"
 sh "$HERE/stamp.sh"

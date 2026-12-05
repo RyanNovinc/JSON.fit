@@ -282,14 +282,19 @@ TRAINING_PART._setRoute(async (about: any) => {
 
 // Web Worker: {id, cmd, args} in, {id, ok, result | error} out.
 if (typeof (globalThis as any).WorkerGlobalScope !== 'undefined' && typeof (globalThis as any).postMessage === 'function') {
-  (globalThis as any).onmessage = async (ev: any) => {
+  // One command at a time: each replays the answers into the same in-memory storage, so two
+  // running at once (a live picker check while the page re-lists) would read each other's writes.
+  let queue: Promise<unknown> = Promise.resolve();
+  (globalThis as any).onmessage = (ev: any) => {
     const { id, cmd, args } = ev.data || {};
-    try {
-      if (!API[cmd]) throw new Error('unknown command ' + cmd);
-      const result = await API[cmd](...(args || []));
-      (globalThis as any).postMessage({ id, ok: true, result });
-    } catch (e: any) {
-      (globalThis as any).postMessage({ id, ok: false, error: String(e?.message || e) });
-    }
+    queue = queue.then(async () => {
+      try {
+        if (!API[cmd]) throw new Error('unknown command ' + cmd);
+        const result = await API[cmd](...(args || []));
+        (globalThis as any).postMessage({ id, ok: true, result });
+      } catch (e: any) {
+        (globalThis as any).postMessage({ id, ok: false, error: String(e?.message || e) });
+      }
+    });
   };
 }

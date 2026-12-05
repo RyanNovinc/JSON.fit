@@ -31,6 +31,8 @@ const TWIN = { sn_banana: 'banana_snack', sn_jerky: 'beef_jerky', sn_edamame: 'e
   sn_trail_mix: 'trail_mix', bf_pb_toast: 'pb_banana_toast', bf_overnight_oats: 'overnight_oats', bf_yog_muesli: 'greek_yoghurt_bowl', bf_oats: 'muscle_oats',
   sn_greek_yog_berries: 'greek_yogurt_snack', sn_protein_yog: 'greek_yogurt_snack', sn_cheese_crackers: 'cheese_snack', sn_choc: 'dark_chocolate',
   sn_dates: 'dried_fruit', sn_sultanas: 'dried_fruit' };
+// The app's steamed rice side is the site's rice cup photo (the same bowl of rice).
+const SIDE_PHOTO = { 'steamed_rice.png': 'side-rice' };
 const out = {};
 const files = {};
 let missing = [];
@@ -52,6 +54,15 @@ for (const m of E.allMeals()) {
   }
 }
 for (const [slug, twin] of twinLater) if (out[twin] && out[twin].i) out[slug].i = out[twin].i;
+// The question screens' photos (snack tiles, How ready breakfast): the app's file -> the site's
+// myfood-* photo, else the slugified name, else the curated twin's.
+for (const file of E.questionPhotoFiles()) {
+  if (files[file]) continue;
+  const base = String(file).replace(/\.(png|jpe?g|webp)$/i, '');
+  const seed = base.startsWith(MYFOOD) ? base.slice(MYFOOD.length) : null;
+  const stem = [seed && 'myfood-' + seed.replace(/_/g, '-'), seed && SHARED[seed], slugifyImage(file), seed && TWIN[seed] && out[TWIN[seed]]?.i, SIDE_PHOTO[file]].find(has);
+  if (stem) files[file] = stem;
+}
 out.__files = files;
 writeFileSync(path.join(site, 'try/meal-index.json'), JSON.stringify(out));
 // Exercise name -> /exercises/#<slug> (the site's exercise library).

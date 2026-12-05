@@ -52,6 +52,7 @@ import { hydrateRiceChoice } from 'APP_DIR/src/utils/riceChoice';
 import { withoutPotTag } from 'APP_DIR/src/utils/tubMealName';
 import { weekFitData } from 'APP_DIR/src/components/nutrition/WeekFit';
 import { weekPlates } from 'APP_DIR/src/utils/weekPlates';
+import { MEAL_IMAGES } from 'APP_DIR/src/assets/mealImages';
 import { pendingDayLabel } from 'APP_DIR/src/utils/startWhenReady';
 import { generateMealPlanFromStorage, checkFixes, gapToShow, fixTitle, saveMealFixes, slotNoteWord, checkPicks, gapWhyLine, gapNoOptionsLine } from 'APP_DIR/src/utils/mealGenerator';
 import { weekGrid, wallImages, batchBuildNote } from 'APP_DIR/src/utils/mealGenerator/display';
@@ -524,6 +525,11 @@ function mealCopy() {
     // N6iBreakfastReady (photos: BREAKFAST_READY_PHOTOS in the screen)
     breakfast: BREAKFAST_READY_OPTIONS.map((o: any) => ({ ...o, photo: ({ grab: 'protein_bar.png', quick: 'myfood_bf_weetbix.png', prep: 'egg_muffins.png' } as any)[o.value] })),
   };
+}
+
+/** Every photo file the page draws by name (snack tiles, How ready breakfast, the week's plates and sides), for try/meal-index.json. */
+function questionPhotoFiles() {
+  return Array.from(new Set([...SNACK_SEEDS.map((x: any) => snackTilePhotoFile(x.id)), ...mealCopy().breakfast.map((o: any) => o.photo), ...Object.keys(MEAL_IMAGES)].filter(Boolean)));
 }
 
 /** N5dSkipFoods' lists: the common ones, whole groups, and every food A to Z. */
@@ -1017,4 +1023,4 @@ async function batchSettingsNow() {
   return WorkoutStorage.loadBatchSettings();
 }
 
-export default { batchSettingsNow, lockProfileFor, dayTimes, mealCopy, foodCatalogueView, foodSearch, skipImpact, mealView, fillWeek, pickerLists, pickerLive, pickForMeView, allMeals, buildMeals, gapOptions, useGapOption, handoff, initMeals, replay };
+export default { questionPhotoFiles, batchSettingsNow, lockProfileFor, dayTimes, mealCopy, foodCatalogueView, foodSearch, skipImpact, mealView, fillWeek, pickerLists, pickerLive, pickForMeView, allMeals, buildMeals, gapOptions, useGapOption, handoff, initMeals, replay };
