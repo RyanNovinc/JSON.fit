@@ -27,6 +27,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import { platesOf, canonicalPlate } from './meal-plate.mjs';
 
 const SITE = 'https://getcoast.fit';
 const MEALS_JSON = path.resolve('r/meals.json');
@@ -75,17 +76,8 @@ function slugifyImage(f) {
 
 /* ---------- meal / plate accessors (field names match r/meals.json) ---------- */
 
-const platesOf = (meal) => (Array.isArray(meal.plates) ? meal.plates : []);
-
-// Same rule the renderer uses, so /r/<slug>/ and a bare ?meal= land on the
-// plate the interactive page would have opened.
-function canonicalPlate(meal) {
-  const ps = platesOf(meal);
-  return ps.find((p) => p.display_name === meal.display_name)
-    || ps.find((p) => !p.is_stunt_plate)
-    || ps[0]
-    || null;
-}
+// canonicalPlate: same rule the renderer uses, so /r/<slug>/ and a bare ?meal= land on the
+// plate the interactive page would have opened. Shared with the cookbook (scripts/meal-plate.mjs).
 
 // "On the table in N minutes" has to be true of at least one route through the
 // recipe, so it's the QUICKEST method — not methods[0]. Butter chicken is 45min

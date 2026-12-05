@@ -44,6 +44,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { canonicalPlate } from './meal-plate.mjs';
 
 const TITLE = 'The One Cook Cookbook';
 const SUBTITLE = 'Batch meals that cover your week';
@@ -104,7 +105,7 @@ if (PRINT) {
   }
 }
 const imgFor = (m) => {
-  const cands = [m.image_filename, (m.plates[0] || {}).image_filename, m.slug].map(stem).filter(Boolean);
+  const cands = [m.image_filename, (canonicalPlate(m) || {}).image_filename, m.slug].map(stem).filter(Boolean);
   for (const c of cands) {
     const j = path.join(OUT_DIR, 'img', c + '.jpg');
     if (existsSync(j)) return 'file://' + j;
@@ -118,7 +119,7 @@ const imgFor = (m) => {
 const KEEP_BLACK = new Set(['batch-massaman-beef', 'batch-beef-and-barley-soup', 'batch-pea-and-ham-soup', 'batch-white-chicken-chilli', 'chocolate-protein-mousse', 'chocolate-protein-mug-cake', 'cottage-cheese-ice-cream', 'fudgy-protein-brownies', 'raspberry-rip', 'smoked-salmon-bagel']);
 // The photo for a white page: { src, cut } (cut = the cut-out on white with its shadow baked in, else the black original).
 const photoFor = (m) => {
-  const cands = [m.image_filename, (m.plates[0] || {}).image_filename, m.slug].map(stem).filter(Boolean);
+  const cands = [m.image_filename, (canonicalPlate(m) || {}).image_filename, m.slug].map(stem).filter(Boolean);
   for (const c of cands) {
     // A photo shot on white (images/cookbook/white/<stem>.jpg) beats the automatic cut-out.
     const shot = path.join(ROOT, 'images/cookbook/white', c + '.jpg');
@@ -180,7 +181,9 @@ const method0 = (m) => m.methods[0];
 const activeMin = (m) => (m.batch ? m.batch.hands_on_minutes : method0(m).time_active_minutes || method0(m).time_total_minutes || 0);
 const totalMin = (m) => (m.batch ? m.batch.total_minutes : method0(m).time_total_minutes || 0);
 const prepFlags = (m) => { const st = (m.meal_prep || {}).storage || {}; return st.freeze_months ? 'F' : ''; };
-const defaultPlate = (m) => m.plates.find((p) => p.id === 'standard') || m.plates[0];
+// The same serving the recipe pages show (the plain-named one, rice for most batch mains), so the
+// photo, "With it:", the macros and the on-the-day steps all agree.
+const defaultPlate = (m) => canonicalPlate(m);
 const macros = (m) => defaultPlate(m).plate_macros || {};
 
 // Start-here picks: the book is about batch mains, so two from each batch section (no breakfast or
