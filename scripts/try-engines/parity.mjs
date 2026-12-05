@@ -79,6 +79,8 @@ const SETS = [
       dessertFrequency: 'few_per_week', dessertDays: [1, 3, 5], slowCooker: 'none', blender: false, freezerTubs: 8, shopCountry: 'us', shopStore: null, breakfastReady: 'grab' }) },
   { name: 'man cut, 4-day plan first, Pick for me (OUR PICK), Aldi, small slow cooker and no oven', about: man, train: { days: 4, length: '8_weeks', volume: '12-16' },
     food: base({ slowCooker: '5l', oven: false, bigPot: false, blender: true, shopStore: 'aldi', picks: { saved: true, forMe: true, keys: [], ours: [], allergenOk: {}, versionChoices: {}, useUp: [] } }) },
+  { name: 'man cut, 4-day plan first, no slow cooker and no oven: big pot only (5 Dec 2026)', about: man, train: { days: 4, length: '8_weeks', volume: '12-16' },
+    food: base({ slowCooker: 'none', oven: false, bigPot: true }) },
   { name: 'man cut, 4-day plan first with Fewer exercises (Exercises, 6 Nov 2026)', about: man, train: { days: 4, length: '8_weeks', volume: '12-16', variety: 'fewer' }, food: base({}) },
   { name: 'man cut, 4-day plan first with More variety', about: man, train: { days: 4, length: '8_weeks', volume: '12-16', variety: 'variety' }, food: base({}) },
   { name: '5-day plan first: gainer, low appetite, picks + use-up, chest freezer, cook2, stock up', about: gainer, train: { days: 5, length: '12_weeks', volume: '8-12' },

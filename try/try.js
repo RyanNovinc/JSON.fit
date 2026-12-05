@@ -1124,7 +1124,7 @@
       lowAppetite: f.lowAppetite, dessertFrequency: f.dessertFrequency, dessertDays: f.dessertDays.slice(),
       // N6kKitchen's tiles (slow cooker off = 'none'; with no cooker the oven stays on).
       slowCooker: k ? (k.slow ? k.size : 'none') : null, slowCookerCount: k && k.slow ? k.count : 1,
-      oven: k ? k.oven || !k.slow : true, bigPot: k ? k.pot : true, fryingPan: k ? k.pan : true, blender: k ? k.blender : false, freezerTubs: f.freezerTubs,
+      oven: k ? k.oven || (!k.slow && !k.pot) : true, bigPot: k ? k.pot : true, fryingPan: k ? k.pan : true, blender: k ? k.blender : false, freezerTubs: f.freezerTubs,
       potsChoice: f.potsChoice, shopCountry: f.shopCountry, shopStore: f.shopCountry === 'au' ? f.shopStore : null, breakfastReady: f.breakfastReady,
       picks: { saved: p.saved, keys: p.keys.slice(), ours: p.ours.slice(), allergenOk: p.allergenOk, versionChoices: p.versionChoices, useUp: p.useUp.slice() },
       // The workout plan built first (the program as the importer saved it): calories count its minutes.
@@ -1708,19 +1708,22 @@
         if (t === 'slow') {
           if (!k.slow) { k.slow = true; draw(); sizeSheet(); }
           else if (onLine) sizeSheet();
-          else { k.slow = false; k.oven = true; draw(); }
+          // No slow cooker: the meals cook in the oven or the big pot, so one of them stays on.
+          else { k.slow = false; k.oven = k.oven || !k.pot; draw(); }
           return;
         }
-        // No slow cooker: the oven is how the pots get cooked, so it stays on.
-        if (t === 'oven' && k.oven && !k.slow) return;
+        // The last of slow cooker, oven and big pot can't go off: there would be nothing to cook in.
+        if (t === 'oven' && k.oven && !k.slow && !k.pot) return;
+        if (t === 'pot' && k.pot && !k.slow && !k.oven) return;
         k[t] = !k[t]; draw();
       };
       var draw = function () {
-        var oven = k.oven || !k.slow, key = k.slow ? k.size + '|' + k.count + '|' + oven : 'none|0|true';
+        // Something has to cook the mains: with no slow cooker and no big pot the oven is on.
+        var oven = k.oven || (!k.slow && !k.pot), key = (k.slow ? k.size + '|' + k.count : 'none|0') + '|' + oven + '|' + !!k.pot;
         var meals = v.cookable[key];
         box.innerHTML = '<div class="kgrid">' + c.tools.map(function (t) {
-          var on = !!k[t.value], line = t.value === 'slow' && on ? c.cookerLines[k.size + '|' + k.count] || '' : '';
-          return '<button type="button" class="ktile" data-kt="' + t.value + '" aria-pressed="' + on + '" aria-label="' + esc(t.label) + '"><span class="kic">' + KIT_ICONS[t.value] + '</span><span><b>' + esc(t.label) + '</b><small' + (line ? ' data-kline="1"' : '') + '>' + esc(line.toUpperCase()) + '</small></span></button>';
+          var on = !!k[t.value], line = !on ? '' : t.value === 'slow' ? c.cookerLines[k.size + '|' + k.count] || '' : t.value === 'pot' ? c.potLine || '' : '';
+          return '<button type="button" class="ktile" data-kt="' + t.value + '" aria-pressed="' + on + '" aria-label="' + esc(t.label) + '"><span class="kic">' + KIT_ICONS[t.value] + '</span><span><b>' + esc(t.label) + '</b><small' + (line && t.value === 'slow' ? ' data-kline="1"' : '') + '>' + esc(line.toUpperCase()) + '</small></span></button>';
         }).join('') + '</div><p class="ksec">FREEZER</p><div class="kpills">' + c.freezers.map(function (o) {
           return '<button type="button" class="kpill" data-kfz="' + o.value + '" aria-pressed="' + (f.freezerTubs === o.value) + '">' + esc(o.label) + '</button>';
         }).join('') + '</div>';

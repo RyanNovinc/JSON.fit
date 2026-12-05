@@ -328,9 +328,19 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
             if ((await ev(`document.getElementById('nextBtn').disabled`)) !== true) bad('kitchen: Continue before a freezer');
             if (P.cooker === 'none') {
               await click('[data-kt="slow"]'); await sleep(100);
-              // No slow cooker: the oven stays on.
+              const pressed = (t) => ev(`document.querySelector('[data-kt="${t}"]').getAttribute('aria-pressed')`);
+              // No slow cooker (5 Dec 2026): the big pot can cook, so the oven may go off; then the big pot,
+              // the last thing to cook in, stays on. The oven goes back on for the rest of the profile.
+              if ((await ev(`document.querySelector('[data-kt="pot"] small').textContent`)) !== '6 L OR MORE') bad('kitchen: big pot tile line');
               await click('[data-kt="oven"]'); await sleep(100);
-              if ((await ev(`document.querySelector('[data-kt="oven"]').getAttribute('aria-pressed')`)) !== 'true') bad('kitchen: oven turned off with no slow cooker');
+              if ((await pressed('oven')) !== 'false') bad('kitchen: oven stayed on with a big pot and no slow cooker');
+              await click('[data-kt="pot"]'); await sleep(100);
+              if ((await pressed('pot')) !== 'true') bad('kitchen: big pot turned off with no slow cooker and no oven');
+              await click('[data-kt="oven"]'); await sleep(100);
+              await click('[data-kt="pot"]'); await sleep(100);
+              await click('[data-kt="oven"]'); await sleep(100);
+              if ((await pressed('oven')) !== 'true') bad('kitchen: oven turned off with no slow cooker and no big pot');
+              await click('[data-kt="pot"]'); await sleep(100);
             } else if (P.cooker) {
               // Off, then on again: "How big is it?" opens.
               await click('[data-kt="slow"]'); await sleep(100); await click('[data-kt="slow"]');

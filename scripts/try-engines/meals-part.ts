@@ -38,7 +38,7 @@ import {
   batchMainsOnly, recommendedMainPicks, recommendMainsLine, mainPicksWhy, DIET_PATTERN_OPTIONS, KEEP_LOWER_OPTIONS, KEEP_LOWER_HELP,
   asksAppetite, withLowAppetite, COOKER_COUNTS, tubsPerDayForKcal, toBatchSettings, withSlowCookerEquipment,
   dietPatternLabel, keepLowerLabel, hasLowAppetite,
-  KITCHEN_TOOLS, KITCHEN_COOKER_SIZES, KITCHEN_FREEZERS, kitchenCookerLine, kitchenLabel,
+  KITCHEN_TOOLS, KITCHEN_COOKER_SIZES, KITCHEN_FREEZERS, KITCHEN_POT_LINE, kitchenCookerLine, kitchenLabel,
   POTS_OPTIONS, potsChoiceBlockedReason, potsChoiceOf, potsChoiceSub, potsForChoice, recommendedPotsChoice, withPotsChoice, potsChoiceLabel,
 } from 'APP_DIR/src/utils/batchSetup';
 import { DEFAULT_BATCH_SETTINGS } from 'APP_DIR/src/utils/tubInventory';
@@ -191,10 +191,11 @@ function resetMemory() {
   hydrateRiceChoice(null);
 }
 
-/** The kitchen answers (N6kKitchen's state): no slow cooker means the oven stays on. */
+/** The kitchen answers (N6kKitchen's state): with no slow cooker and no big pot the oven stays on (5 Dec 2026). */
 function kitchenOf(f: any) {
   const slow = !!f.slowCooker && f.slowCooker !== 'none';
-  return { slow, cookerSize: f.slowCooker, n: slow ? f.slowCookerCount ?? 1 : 1, oven: f.oven !== false || !slow, pot: f.bigPot !== false, pan: f.fryingPan !== false, blender: f.blender === true };
+  const pot = f.bigPot !== false;
+  return { slow, cookerSize: f.slowCooker, n: slow ? f.slowCookerCount ?? 1 : 1, oven: f.oven !== false || (!slow && !pot), pot, pan: f.fryingPan !== false, blender: f.blender === true };
 }
 
 /** N6jCookingScreen's state from storage as it reads it: the calories rule, the kitchen and the choice shown. */
@@ -517,6 +518,7 @@ function mealCopy() {
     dietPatterns: DIET_PATTERN_OPTIONS, keepLower: KEEP_LOWER_OPTIONS, keepLowerHelp: KEEP_LOWER_HELP,
     // N6kKitchen
     tools: KITCHEN_TOOLS, cookerSizes: KITCHEN_COOKER_SIZES, cookerCounts: COOKER_COUNTS, freezers: KITCHEN_FREEZERS,
+    potLine: KITCHEN_POT_LINE,
     cookerLines: Object.fromEntries(KITCHEN_COOKER_SIZES.flatMap((o: any) => COOKER_COUNTS.map((c: any) => [`${o.value}|${c.value}`, kitchenCookerLine(o.value, c.value)]))),
     // N6jCooking
     pots: POTS_OPTIONS,
@@ -633,11 +635,15 @@ async function mealView(about: any, f: any, screen: string) {
     };
   }
   if (screen === 'kitchen') {
-    // The button's live count: mealsCookable for every state the tiles can be in.
+    // The button's live count: mealsCookable for every state the tiles can be in, keyed
+    // "<size>|<count>|<oven>|<big pot>". One of slow cooker, oven and big pot is always on.
     const cookable: any = {};
     for (const o of [...KITCHEN_COOKER_SIZES.map((x: any) => x.value), 'none']) {
       for (const c of o === 'none' ? [0] : COOKER_COUNTS.map((x: any) => x.value)) {
-        for (const oven of o === 'none' ? [true] : [true, false]) cookable[`${o}|${c}|${oven}`] = mealsCookable({ cookerSize: o, oven, cookerCount: c } as any).n;
+        for (const oven of [true, false]) for (const bigPot of [true, false]) {
+          if (o === 'none' && !oven && !bigPot) continue;
+          cookable[`${o}|${c}|${oven}|${bigPot}`] = mealsCookable({ cookerSize: o, oven, bigPot, cookerCount: c } as any).n;
+        }
       }
     }
     out.cookable = cookable;

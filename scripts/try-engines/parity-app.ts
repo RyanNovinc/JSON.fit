@@ -245,14 +245,14 @@ export async function appMealPath(lockProfile: any, about: any, taps: any) {
         break;
       }
       case 'N6kKitchen': {
-        // "What's in your kitchen?": the tiles as tapped (slow cooker off = no cooker, the oven then stays on).
+        // "What's in your kitchen?": the tiles as tapped (slow cooker off = no cooker; with no big pot either the oven stays on, 5 Dec 2026).
         const tubsPerDay = await useTubsPerDay(p);
         const on = { slow: taps.slowCooker !== 'none', oven: taps.oven !== false, pot: taps.bigPot !== false, pan: taps.fryingPan !== false, blender: taps.blender === true };
         const cookerSize = on.slow ? taps.slowCooker : 'none';
         const freezerTubs = taps.freezerTubs;
         if (!freezerTubs) throw new Error('freezer not answered');
         const n = on.slow ? taps.slowCookerCount ?? 1 : 1;
-        const oven = on.oven || !on.slow;
+        const oven = on.oven || (!on.slow && !on.pot);
         await updateNutritionField('slowCooker', cookerSize);
         await updateNutritionField('slowCookerCount', n);
         await updateNutritionField('oven', oven);
