@@ -16940,5 +16940,435 @@
   ],
   "variants": [],
   "retired": true
+ },
+ "moroccan_chickpea_and_lentil_bake": {
+  "slug": "moroccan_chickpea_and_lentil_bake",
+  "display_name": "Moroccan Chickpea & Lentil Bake",
+  "cuisine": "mediterranean",
+  "cuisine_detail": "moroccan",
+  "primary_protein": "plant",
+  "produces_servings": 8,
+  "eligible_slots": [
+   "lunch",
+   "dinner",
+   "second_lunch",
+   "early_dinner"
+  ],
+  "min_scale": 1,
+  "max_scale": 1,
+  "flex_ingredient_id": "red_lentils_dry",
+  "contains_allergens": [
+   "Gluten/Wheat"
+  ],
+  "image_filename": "batch_moroccan_chickpea_and_lentil_bake.webp",
+  "group": "Oven mains for no slow cooker",
+  "techniques": [],
+  "meal_prep": {
+   "strategy": "full",
+   "prep_note": "Cook the whole dish: 8 tubs.",
+   "storage": {
+    "fridge_days": 3,
+    "freeze_months": 3
+   }
+  },
+  "plates": [
+   {
+    "id": "moroccan_chickpea_and_lentil_bake_tub__couscous",
+    "display_name": "Moroccan Chickpea & Lentil Bake with couscous",
+    "description": "Chickpeas, red lentils, carrot and tomato baked in cumin, paprika and cinnamon until thick and stew-like. A tagine with no tagine.",
+    "base_serving_multiplier": 1,
+    "assembly_time_minutes": 0,
+    "additional_ingredients": [
+     {
+      "ingredient_id": "couscous_dry",
+      "base_amount": 120,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "120 g dry couscous per tub, made with the kettle on the day.",
+      "pack": "960 g couscous, from a 500 g packet",
+      "stage": "day",
+      "display_name": "Couscous (dry)"
+     }
+    ],
+    "additional_instructions": [
+     {
+      "summary": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Add 2 tbsp water first. Pour 180 ml of boiling water over 120 g of couscous, cover for 5 minutes, then fluff it with a fork.",
+      "substeps": [
+       "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Add 2 tbsp water first. Pour 180 ml of boiling water over 120 g of couscous, cover for 5 minutes, then fluff it with a fork."
+      ],
+      "title": "On the day",
+      "phase": "day_of"
+     }
+    ],
+    "plate_macros": {
+     "kcal": 827,
+     "protein_g": 35.3,
+     "carbs_g": 150.1,
+     "fat_g": 9,
+     "fiber_g": 16.9,
+     "sat_fat_g": 1.8,
+     "sodium_mg": 739
+    },
+    "side": {
+     "key": "couscous",
+     "label": "Couscous",
+     "image": "side_couscous.png"
+    }
+   },
+   {
+    "id": "moroccan_chickpea_and_lentil_bake_tub__flatbread",
+    "display_name": "Moroccan Chickpea & Lentil Bake with flatbread",
+    "description": "Chickpeas, red lentils, carrot and tomato baked in cumin, paprika and cinnamon until thick and stew-like. A tagine with no tagine.",
+    "base_serving_multiplier": 1,
+    "assembly_time_minutes": 0,
+    "additional_ingredients": [
+     {
+      "ingredient_id": "lebanese_bread",
+      "base_amount": 2,
+      "unit": "count",
+      "scaling": "scales",
+      "notes": "2 Lebanese bread rounds per tub, warmed on the day.",
+      "pack": "16 Lebanese bread rounds, in packs of 6",
+      "stage": "day",
+      "display_name": "White Lebanese bread (flatbread)"
+     }
+    ],
+    "additional_instructions": [
+     {
+      "summary": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Add 2 tbsp water first. Warm 2 Lebanese bread rounds for 20 seconds and use them to wrap or scoop.",
+      "substeps": [
+       "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Add 2 tbsp water first. Warm 2 Lebanese bread rounds for 20 seconds and use them to wrap or scoop."
+      ],
+      "title": "On the day",
+      "phase": "day_of"
+     }
+    ],
+    "plate_macros": {
+     "kcal": 886,
+     "protein_g": 37.4,
+     "carbs_g": 160.7,
+     "fat_g": 10,
+     "fiber_g": 17.8,
+     "sat_fat_g": 1.9,
+     "sodium_mg": 1538
+    },
+    "side": {
+     "key": "flatbread",
+     "label": "Flatbread",
+     "image": "side_flatbread.png"
+    }
+   },
+   {
+    "id": "moroccan_chickpea_and_lentil_bake_tub",
+    "display_name": "Moroccan Chickpea & Lentil Bake",
+    "description": "Chickpeas, red lentils, carrot and tomato baked in cumin, paprika and cinnamon until thick and stew-like. A tagine with no tagine.",
+    "base_serving_multiplier": 1,
+    "assembly_time_minutes": 0,
+    "additional_ingredients": [
+     {
+      "ingredient_id": "microwave_rice_pouch",
+      "base_amount": 250,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "One 250 g pouch per tub, heated on the day.",
+      "pack": "8 × 250 g microwave rice pouches, 1 pouch per tub",
+      "stage": "day",
+      "display_name": "Microwave jasmine rice pouch (cooked)"
+     }
+    ],
+    "additional_instructions": [
+     {
+      "summary": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Add 2 tbsp water first. Heat a rice pouch (90 seconds), or pour 1/3 cup boiling water over 1/3 cup couscous in a bowl and cover for 5 minutes.",
+      "substeps": [
+       "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Add 2 tbsp water first. Heat a rice pouch (90 seconds), or pour 1/3 cup boiling water over 1/3 cup couscous in a bowl and cover for 5 minutes."
+      ],
+      "title": "On the day",
+      "phase": "day_of"
+     }
+    ],
+    "plate_macros": {
+     "kcal": 809,
+     "protein_g": 31,
+     "carbs_g": 149,
+     "fat_g": 9.6,
+     "fiber_g": 17.3,
+     "sat_fat_g": 1.9,
+     "sodium_mg": 715
+    },
+    "side": {
+     "key": "rice",
+     "label": "Rice",
+     "image": "side_rice.png"
+    }
+   }
+  ],
+  "methods": [
+   {
+    "id": "oven",
+    "display_name": "Oven",
+    "equipment_required": [
+     "oven"
+    ],
+    "tools": [
+     "kettle",
+     "baking_tray",
+     "baking_dish",
+     "chopping_board",
+     "sharp_knife",
+     "can_opener",
+     "measuring_jug",
+     "measuring_spoons",
+     "wooden_spoon",
+     "colander",
+     "foil",
+     "tubs"
+    ],
+    "time_active_minutes": 10,
+    "time_total_minutes": 95,
+    "skill_min": 1,
+    "shortcut_level": "shortcut",
+    "ingredients": [
+     {
+      "ingredient_id": "red_lentils_dry",
+      "base_amount": 500,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "Rinsed. About 2½ cups.",
+      "pack": "500 g red lentils: half a 1 kg bag (Coles and Woolworths) or a 500 g bag (Woolworths)",
+      "stage": "pot",
+      "display_name": "Red lentils, dry"
+     },
+     {
+      "ingredient_id": "chickpeas",
+      "base_amount": 500,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "Drained and rinsed.",
+      "pack": "2 × 400 g tins chickpeas",
+      "stage": "pot",
+      "display_name": "Chickpeas (canned)"
+     },
+     {
+      "ingredient_id": "crushed_tomatoes_canned",
+      "base_amount": 800,
+      "unit": "g",
+      "scaling": "scales",
+      "pack": "2 × 400 g tins diced tomatoes",
+      "stage": "pot",
+      "display_name": "Canned diced tomatoes"
+     },
+     {
+      "ingredient_id": "water",
+      "base_amount": 1200,
+      "unit": "ml",
+      "scaling": "scales",
+      "notes": "Boiling, from the kettle (about 5 cups).",
+      "stage": "pot",
+      "display_name": "Water",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "brown_onion",
+      "base_amount": 300,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "Diced.",
+      "pack": "2 brown onions",
+      "stage": "pot",
+      "display_name": "Brown onion"
+     },
+     {
+      "ingredient_id": "carrot",
+      "base_amount": 240,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "Diced small (1 cm) so they soften in the hour.",
+      "pack": "2 carrots",
+      "stage": "pot",
+      "display_name": "Carrot"
+     },
+     {
+      "ingredient_id": "olive_oil",
+      "base_amount": 27,
+      "unit": "g",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Olive oil"
+     },
+     {
+      "ingredient_id": "ground_cumin",
+      "base_amount": 3,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Ground cumin",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "paprika_sweet",
+      "base_amount": 2,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Sweet paprika",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "ground_coriander",
+      "base_amount": 1,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Ground coriander",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "ground_turmeric",
+      "base_amount": 1,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Ground turmeric",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "cinnamon_ground",
+      "base_amount": 1,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Ground cinnamon",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "ground_ginger",
+      "base_amount": 2,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Ground ginger",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "cayenne_pepper",
+      "base_amount": 0.5,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Ground chilli",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "garlic_powder",
+      "base_amount": 2,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Garlic powder",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "salt",
+      "base_amount": 2,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Salt",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "lemon",
+      "base_amount": 1,
+      "unit": "count",
+      "scaling": "scales",
+      "notes": "Squeezed in after baking.",
+      "pack": "1 lemon",
+      "stage": "end",
+      "display_name": "Lemon"
+     }
+    ],
+    "instructions": [
+     {
+      "summary": "Heat the oven to 200 °C (180 °C fan). Peel and dice the 2 onions small. Dice the 2 carrots small (1 cm). Halve the lemon.",
+      "substeps": [
+       "Heat the oven to 200 °C (180 °C fan). Peel and dice the 2 onions small. Dice the 2 carrots small (1 cm). Halve the lemon."
+      ],
+      "title": "Prep"
+     },
+     {
+      "summary": "Rinse the lentils in the colander, then drain and rinse both tins of chickpeas. Tip the lentils, chickpeas, onion and carrot into the dish with both tins of tomatoes. Add 6 tsp olive oil, 3 tsp cumin, 2 tsp paprika, 1 tsp coriander, 1 tsp turmeric, 1 tsp cinnamon, 2 tsp ground ginger, ½ tsp ground chilli, 2 tsp garlic powder and 2 tsp salt. Pour in 1.2 L boiling water and stir well.",
+      "substeps": [
+       "Rinse the lentils in the colander, then drain and rinse both tins of chickpeas. Tip the lentils, chickpeas, onion and carrot into the dish with both tins of tomatoes. Add 6 tsp olive oil, 3 tsp cumin, 2 tsp paprika, 1 tsp coriander, 1 tsp turmeric, 1 tsp cinnamon, 2 tsp ground ginger, ½ tsp ground chilli, 2 tsp garlic powder and 2 tsp salt. Pour in 1.2 L boiling water and stir well."
+      ],
+      "title": "Fill the dish"
+     },
+     {
+      "summary": "Stand the dish on an oven tray, cover tightly with foil and bake 60 minutes.",
+      "substeps": [
+       "Stand the dish on an oven tray, cover tightly with foil and bake 60 minutes."
+      ],
+      "title": "Bake covered"
+     },
+     {
+      "summary": "Take off the foil and stir, scraping the corners. Too thick? A splash of boiling water. Bake uncovered 15 minutes more, until the carrot is soft and the lentils have broken down.",
+      "substeps": [
+       "Take off the foil and stir, scraping the corners. Too thick? A splash of boiling water. Bake uncovered 15 minutes more, until the carrot is soft and the lentils have broken down."
+      ],
+      "title": "Stir and finish"
+     },
+     {
+      "summary": "Squeeze in both lemon halves. Stir.",
+      "substeps": [
+       "Squeeze in both lemon halves. Stir."
+      ],
+      "title": "Lemon"
+     },
+     {
+      "summary": "Spoon into 8 tubs. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them.",
+      "substeps": [
+       "Spoon into 8 tubs. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them."
+      ],
+      "title": "Divide"
+     }
+    ]
+   }
+  ],
+  "batch": {
+   "method": "oven",
+   "vessel": "one deep 33 × 23 cm baking dish (at least 6 cm deep, about 4.5 L), sitting on an oven tray",
+   "tubs": 8,
+   "tub_weight_g": [
+    410,
+    410
+   ],
+   "hands_on_minutes": 10,
+   "total_minutes": 95,
+   "storage_tier": "freezes",
+   "freezer_note": "Freezes 3 months. The rice stays in its pouch in the cupboard. Add 2 tbsp water when reheating.",
+   "reheat": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Add 2 tbsp water first. Heat a rice pouch (90 seconds), or pour 1/3 cup boiling water over 1/3 cup couscous in a bowl and cover for 5 minutes.",
+   "divide": "8 equal pieces, about 410 g each. Cut once down the middle the long way, then three times across",
+   "side": "a 250 g microwave rice pouch (or couscous from the kettle)",
+   "leftovers": "None: every pack is used up."
+  },
+  "site": {
+   "section": "batch",
+   "breakfast": false,
+   "dessert": false,
+   "quick_or_made_ahead": true,
+   "blender": false
+  },
+  "variants": [],
+  "app_image_filename": "moroccan_chickpea_and_lentil_bake.png",
+  "retired": true
  }
 }

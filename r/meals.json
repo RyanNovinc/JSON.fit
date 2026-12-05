@@ -12453,435 +12453,6 @@
   "variants": [],
   "app_image_filename": "baked_coconut_dal_with_chickpeas.png"
  },
- "moroccan_chickpea_and_lentil_bake": {
-  "slug": "moroccan_chickpea_and_lentil_bake",
-  "display_name": "Moroccan Chickpea & Lentil Bake",
-  "cuisine": "mediterranean",
-  "cuisine_detail": "moroccan",
-  "primary_protein": "plant",
-  "produces_servings": 8,
-  "eligible_slots": [
-   "lunch",
-   "dinner",
-   "second_lunch",
-   "early_dinner"
-  ],
-  "min_scale": 1,
-  "max_scale": 1,
-  "flex_ingredient_id": "red_lentils_dry",
-  "contains_allergens": [
-   "Gluten/Wheat"
-  ],
-  "image_filename": "batch_moroccan_chickpea_and_lentil_bake.webp",
-  "group": "Oven mains for no slow cooker",
-  "techniques": [],
-  "meal_prep": {
-   "strategy": "full",
-   "prep_note": "Cook the whole dish: 8 tubs.",
-   "storage": {
-    "fridge_days": 3,
-    "freeze_months": 3
-   }
-  },
-  "plates": [
-   {
-    "id": "moroccan_chickpea_and_lentil_bake_tub__couscous",
-    "display_name": "Moroccan Chickpea & Lentil Bake with couscous",
-    "description": "Chickpeas, red lentils, carrot and tomato baked in cumin, paprika and cinnamon until thick and stew-like. A tagine with no tagine.",
-    "base_serving_multiplier": 1,
-    "assembly_time_minutes": 0,
-    "additional_ingredients": [
-     {
-      "ingredient_id": "couscous_dry",
-      "base_amount": 120,
-      "unit": "g",
-      "scaling": "scales",
-      "notes": "120 g dry couscous per tub, made with the kettle on the day.",
-      "pack": "960 g couscous, from a 500 g packet",
-      "stage": "day",
-      "display_name": "Couscous (dry)"
-     }
-    ],
-    "additional_instructions": [
-     {
-      "summary": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Add 2 tbsp water first. Pour 180 ml of boiling water over 120 g of couscous, cover for 5 minutes, then fluff it with a fork.",
-      "substeps": [
-       "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Add 2 tbsp water first. Pour 180 ml of boiling water over 120 g of couscous, cover for 5 minutes, then fluff it with a fork."
-      ],
-      "title": "On the day",
-      "phase": "day_of"
-     }
-    ],
-    "plate_macros": {
-     "kcal": 827,
-     "protein_g": 35.3,
-     "carbs_g": 150.1,
-     "fat_g": 9,
-     "fiber_g": 16.9,
-     "sat_fat_g": 1.8,
-     "sodium_mg": 739
-    },
-    "side": {
-     "key": "couscous",
-     "label": "Couscous",
-     "image": "side_couscous.png"
-    }
-   },
-   {
-    "id": "moroccan_chickpea_and_lentil_bake_tub__flatbread",
-    "display_name": "Moroccan Chickpea & Lentil Bake with flatbread",
-    "description": "Chickpeas, red lentils, carrot and tomato baked in cumin, paprika and cinnamon until thick and stew-like. A tagine with no tagine.",
-    "base_serving_multiplier": 1,
-    "assembly_time_minutes": 0,
-    "additional_ingredients": [
-     {
-      "ingredient_id": "lebanese_bread",
-      "base_amount": 2,
-      "unit": "count",
-      "scaling": "scales",
-      "notes": "2 Lebanese bread rounds per tub, warmed on the day.",
-      "pack": "16 Lebanese bread rounds, in packs of 6",
-      "stage": "day",
-      "display_name": "White Lebanese bread (flatbread)"
-     }
-    ],
-    "additional_instructions": [
-     {
-      "summary": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Add 2 tbsp water first. Warm 2 Lebanese bread rounds for 20 seconds and use them to wrap or scoop.",
-      "substeps": [
-       "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Add 2 tbsp water first. Warm 2 Lebanese bread rounds for 20 seconds and use them to wrap or scoop."
-      ],
-      "title": "On the day",
-      "phase": "day_of"
-     }
-    ],
-    "plate_macros": {
-     "kcal": 886,
-     "protein_g": 37.4,
-     "carbs_g": 160.7,
-     "fat_g": 10,
-     "fiber_g": 17.8,
-     "sat_fat_g": 1.9,
-     "sodium_mg": 1538
-    },
-    "side": {
-     "key": "flatbread",
-     "label": "Flatbread",
-     "image": "side_flatbread.png"
-    }
-   },
-   {
-    "id": "moroccan_chickpea_and_lentil_bake_tub",
-    "display_name": "Moroccan Chickpea & Lentil Bake",
-    "description": "Chickpeas, red lentils, carrot and tomato baked in cumin, paprika and cinnamon until thick and stew-like. A tagine with no tagine.",
-    "base_serving_multiplier": 1,
-    "assembly_time_minutes": 0,
-    "additional_ingredients": [
-     {
-      "ingredient_id": "microwave_rice_pouch",
-      "base_amount": 250,
-      "unit": "g",
-      "scaling": "scales",
-      "notes": "One 250 g pouch per tub, heated on the day.",
-      "pack": "8 × 250 g microwave rice pouches, 1 pouch per tub",
-      "stage": "day",
-      "display_name": "Microwave jasmine rice pouch (cooked)"
-     }
-    ],
-    "additional_instructions": [
-     {
-      "summary": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Add 2 tbsp water first. Heat a rice pouch (90 seconds), or pour 1/3 cup boiling water over 1/3 cup couscous in a bowl and cover for 5 minutes.",
-      "substeps": [
-       "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Add 2 tbsp water first. Heat a rice pouch (90 seconds), or pour 1/3 cup boiling water over 1/3 cup couscous in a bowl and cover for 5 minutes."
-      ],
-      "title": "On the day",
-      "phase": "day_of"
-     }
-    ],
-    "plate_macros": {
-     "kcal": 809,
-     "protein_g": 31,
-     "carbs_g": 149,
-     "fat_g": 9.6,
-     "fiber_g": 17.3,
-     "sat_fat_g": 1.9,
-     "sodium_mg": 715
-    },
-    "side": {
-     "key": "rice",
-     "label": "Rice",
-     "image": "side_rice.png"
-    }
-   }
-  ],
-  "methods": [
-   {
-    "id": "oven",
-    "display_name": "Oven",
-    "equipment_required": [
-     "oven"
-    ],
-    "tools": [
-     "kettle",
-     "baking_tray",
-     "baking_dish",
-     "chopping_board",
-     "sharp_knife",
-     "can_opener",
-     "measuring_jug",
-     "measuring_spoons",
-     "wooden_spoon",
-     "colander",
-     "foil",
-     "tubs"
-    ],
-    "time_active_minutes": 10,
-    "time_total_minutes": 95,
-    "skill_min": 1,
-    "shortcut_level": "shortcut",
-    "ingredients": [
-     {
-      "ingredient_id": "red_lentils_dry",
-      "base_amount": 500,
-      "unit": "g",
-      "scaling": "scales",
-      "notes": "Rinsed. About 2½ cups.",
-      "pack": "500 g red lentils: half a 1 kg bag (Coles and Woolworths) or a 500 g bag (Woolworths)",
-      "stage": "pot",
-      "display_name": "Red lentils, dry"
-     },
-     {
-      "ingredient_id": "chickpeas",
-      "base_amount": 500,
-      "unit": "g",
-      "scaling": "scales",
-      "notes": "Drained and rinsed.",
-      "pack": "2 × 400 g tins chickpeas",
-      "stage": "pot",
-      "display_name": "Chickpeas (canned)"
-     },
-     {
-      "ingredient_id": "crushed_tomatoes_canned",
-      "base_amount": 800,
-      "unit": "g",
-      "scaling": "scales",
-      "pack": "2 × 400 g tins diced tomatoes",
-      "stage": "pot",
-      "display_name": "Canned diced tomatoes"
-     },
-     {
-      "ingredient_id": "water",
-      "base_amount": 1200,
-      "unit": "ml",
-      "scaling": "scales",
-      "notes": "Boiling, from the kettle (about 5 cups).",
-      "stage": "pot",
-      "display_name": "Water",
-      "pantry_negligible": true
-     },
-     {
-      "ingredient_id": "brown_onion",
-      "base_amount": 300,
-      "unit": "g",
-      "scaling": "scales",
-      "notes": "Diced.",
-      "pack": "2 brown onions",
-      "stage": "pot",
-      "display_name": "Brown onion"
-     },
-     {
-      "ingredient_id": "carrot",
-      "base_amount": 240,
-      "unit": "g",
-      "scaling": "scales",
-      "notes": "Diced small (1 cm) so they soften in the hour.",
-      "pack": "2 carrots",
-      "stage": "pot",
-      "display_name": "Carrot"
-     },
-     {
-      "ingredient_id": "olive_oil",
-      "base_amount": 27,
-      "unit": "g",
-      "scaling": "scales",
-      "pack": "pantry",
-      "stage": "pot",
-      "display_name": "Olive oil"
-     },
-     {
-      "ingredient_id": "ground_cumin",
-      "base_amount": 3,
-      "unit": "tsp",
-      "scaling": "scales",
-      "pack": "pantry",
-      "stage": "pot",
-      "display_name": "Ground cumin",
-      "pantry_negligible": true
-     },
-     {
-      "ingredient_id": "paprika_sweet",
-      "base_amount": 2,
-      "unit": "tsp",
-      "scaling": "scales",
-      "pack": "pantry",
-      "stage": "pot",
-      "display_name": "Sweet paprika",
-      "pantry_negligible": true
-     },
-     {
-      "ingredient_id": "ground_coriander",
-      "base_amount": 1,
-      "unit": "tsp",
-      "scaling": "scales",
-      "pack": "pantry",
-      "stage": "pot",
-      "display_name": "Ground coriander",
-      "pantry_negligible": true
-     },
-     {
-      "ingredient_id": "ground_turmeric",
-      "base_amount": 1,
-      "unit": "tsp",
-      "scaling": "scales",
-      "pack": "pantry",
-      "stage": "pot",
-      "display_name": "Ground turmeric",
-      "pantry_negligible": true
-     },
-     {
-      "ingredient_id": "cinnamon_ground",
-      "base_amount": 1,
-      "unit": "tsp",
-      "scaling": "scales",
-      "pack": "pantry",
-      "stage": "pot",
-      "display_name": "Ground cinnamon",
-      "pantry_negligible": true
-     },
-     {
-      "ingredient_id": "ground_ginger",
-      "base_amount": 2,
-      "unit": "tsp",
-      "scaling": "scales",
-      "pack": "pantry",
-      "stage": "pot",
-      "display_name": "Ground ginger",
-      "pantry_negligible": true
-     },
-     {
-      "ingredient_id": "cayenne_pepper",
-      "base_amount": 0.5,
-      "unit": "tsp",
-      "scaling": "scales",
-      "pack": "pantry",
-      "stage": "pot",
-      "display_name": "Ground chilli",
-      "pantry_negligible": true
-     },
-     {
-      "ingredient_id": "garlic_powder",
-      "base_amount": 2,
-      "unit": "tsp",
-      "scaling": "scales",
-      "pack": "pantry",
-      "stage": "pot",
-      "display_name": "Garlic powder",
-      "pantry_negligible": true
-     },
-     {
-      "ingredient_id": "salt",
-      "base_amount": 2,
-      "unit": "tsp",
-      "scaling": "scales",
-      "pack": "pantry",
-      "stage": "pot",
-      "display_name": "Salt",
-      "pantry_negligible": true
-     },
-     {
-      "ingredient_id": "lemon",
-      "base_amount": 1,
-      "unit": "count",
-      "scaling": "scales",
-      "notes": "Squeezed in after baking.",
-      "pack": "1 lemon",
-      "stage": "end",
-      "display_name": "Lemon"
-     }
-    ],
-    "instructions": [
-     {
-      "summary": "Heat the oven to 200 °C (180 °C fan). Peel and dice the 2 onions small. Dice the 2 carrots small (1 cm). Halve the lemon.",
-      "substeps": [
-       "Heat the oven to 200 °C (180 °C fan). Peel and dice the 2 onions small. Dice the 2 carrots small (1 cm). Halve the lemon."
-      ],
-      "title": "Prep"
-     },
-     {
-      "summary": "Rinse the lentils in the colander, then drain and rinse both tins of chickpeas. Tip the lentils, chickpeas, onion and carrot into the dish with both tins of tomatoes. Add 6 tsp olive oil, 3 tsp cumin, 2 tsp paprika, 1 tsp coriander, 1 tsp turmeric, 1 tsp cinnamon, 2 tsp ground ginger, ½ tsp ground chilli, 2 tsp garlic powder and 2 tsp salt. Pour in 1.2 L boiling water and stir well.",
-      "substeps": [
-       "Rinse the lentils in the colander, then drain and rinse both tins of chickpeas. Tip the lentils, chickpeas, onion and carrot into the dish with both tins of tomatoes. Add 6 tsp olive oil, 3 tsp cumin, 2 tsp paprika, 1 tsp coriander, 1 tsp turmeric, 1 tsp cinnamon, 2 tsp ground ginger, ½ tsp ground chilli, 2 tsp garlic powder and 2 tsp salt. Pour in 1.2 L boiling water and stir well."
-      ],
-      "title": "Fill the dish"
-     },
-     {
-      "summary": "Stand the dish on an oven tray, cover tightly with foil and bake 60 minutes.",
-      "substeps": [
-       "Stand the dish on an oven tray, cover tightly with foil and bake 60 minutes."
-      ],
-      "title": "Bake covered"
-     },
-     {
-      "summary": "Take off the foil and stir, scraping the corners. Too thick? A splash of boiling water. Bake uncovered 15 minutes more, until the carrot is soft and the lentils have broken down.",
-      "substeps": [
-       "Take off the foil and stir, scraping the corners. Too thick? A splash of boiling water. Bake uncovered 15 minutes more, until the carrot is soft and the lentils have broken down."
-      ],
-      "title": "Stir and finish"
-     },
-     {
-      "summary": "Squeeze in both lemon halves. Stir.",
-      "substeps": [
-       "Squeeze in both lemon halves. Stir."
-      ],
-      "title": "Lemon"
-     },
-     {
-      "summary": "Spoon into 8 tubs. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them.",
-      "substeps": [
-       "Spoon into 8 tubs. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them."
-      ],
-      "title": "Divide"
-     }
-    ]
-   }
-  ],
-  "batch": {
-   "method": "oven",
-   "vessel": "one deep 33 × 23 cm baking dish (at least 6 cm deep, about 4.5 L), sitting on an oven tray",
-   "tubs": 8,
-   "tub_weight_g": [
-    410,
-    410
-   ],
-   "hands_on_minutes": 10,
-   "total_minutes": 95,
-   "storage_tier": "freezes",
-   "freezer_note": "Freezes 3 months. The rice stays in its pouch in the cupboard. Add 2 tbsp water when reheating.",
-   "reheat": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Add 2 tbsp water first. Heat a rice pouch (90 seconds), or pour 1/3 cup boiling water over 1/3 cup couscous in a bowl and cover for 5 minutes.",
-   "divide": "8 equal pieces, about 410 g each. Cut once down the middle the long way, then three times across",
-   "side": "a 250 g microwave rice pouch (or couscous from the kettle)",
-   "leftovers": "None: every pack is used up."
-  },
-  "site": {
-   "section": "batch",
-   "breakfast": false,
-   "dessert": false,
-   "quick_or_made_ahead": true,
-   "blender": false
-  },
-  "variants": [],
-  "app_image_filename": "moroccan_chickpea_and_lentil_bake.png"
- },
  "spanish_chicken_and_chickpea_bake": {
   "slug": "spanish_chicken_and_chickpea_bake",
   "display_name": "Spanish Chicken & Chickpea Bake",
@@ -15376,6 +14947,872 @@
   },
   "variants": [],
   "app_image_filename": "Steaming Spinach Ricotta Pasta Bake.png"
+ },
+ "chicken_adobo_and_rice": {
+  "slug": "chicken_adobo_and_rice",
+  "display_name": "Chicken Adobo & Rice",
+  "cuisine": "asian",
+  "cuisine_detail": "filipino",
+  "primary_protein": "chicken",
+  "produces_servings": 8,
+  "eligible_slots": [
+   "lunch",
+   "dinner",
+   "second_lunch",
+   "early_dinner"
+  ],
+  "min_scale": 1,
+  "max_scale": 1,
+  "flex_ingredient_id": "chicken_thigh_skinless",
+  "contains_allergens": [
+   "Gluten/Wheat",
+   "Soy"
+  ],
+  "image_filename": "batch_chicken_adobo_and_rice.webp",
+  "group": "Stews & roasts",
+  "techniques": [
+   "shredding"
+  ],
+  "meal_prep": {
+   "strategy": "full",
+   "prep_note": "Cook the whole pot: 8 tubs.",
+   "storage": {
+    "fridge_days": 3,
+    "freeze_months": 3
+   }
+  },
+  "plates": [
+   {
+    "id": "chicken_adobo_and_rice_tub",
+    "display_name": "Chicken Adobo & Rice",
+    "description": "Chicken thighs simmered in soy, vinegar, garlic and black pepper, shredded into the sauce. Over rice.",
+    "base_serving_multiplier": 1,
+    "assembly_time_minutes": 0,
+    "additional_ingredients": [
+     {
+      "ingredient_id": "microwave_rice_pouch",
+      "base_amount": 250,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "One 250 g pouch per tub, heated on the day.",
+      "pack": "8 × 250 g microwave rice pouches, 1 pouch per tub",
+      "stage": "day",
+      "display_name": "Microwave jasmine rice pouch (cooked)"
+     }
+    ],
+    "additional_instructions": [
+     {
+      "summary": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Heat a rice pouch and put the chicken and its sauce on top.",
+      "substeps": [
+       "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Heat a rice pouch and put the chicken and its sauce on top."
+      ],
+      "title": "On the day",
+      "phase": "day_of"
+     }
+    ],
+    "plate_macros": {
+     "kcal": 788,
+     "protein_g": 53,
+     "carbs_g": 95.9,
+     "fat_g": 20.4,
+     "fiber_g": 4.5,
+     "sat_fat_g": 5.8,
+     "sodium_mg": 827
+    },
+    "side": {
+     "key": "rice",
+     "label": "Rice",
+     "image": "side_rice.png"
+    }
+   }
+  ],
+  "methods": [
+   {
+    "id": "stove",
+    "display_name": "Big pot",
+    "equipment_required": [
+     "stovetop"
+    ],
+    "tools": [
+     "large_pot",
+     "chopping_board",
+     "sharp_knife",
+     "measuring_jug",
+     "measuring_spoons",
+     "wooden_spoon",
+     "tongs",
+     "forks",
+     "ladle",
+     "tubs"
+    ],
+    "time_active_minutes": 14,
+    "time_total_minutes": 70,
+    "skill_min": 1,
+    "shortcut_level": "shortcut",
+    "ingredients": [
+     {
+      "ingredient_id": "chicken_thigh_skinless",
+      "base_amount": 1750,
+      "unit": "g",
+      "scaling": "flex",
+      "notes": "Whole fillets; shredded in the pot at the end.",
+      "pack": "skinless thigh fillets, 1.6 to 1.9 kg total: Woolworths 1 bulk tray (pick one labelled 1.6 kg or more); Coles 1 large pack (about 1.2 kg) plus 1 small pack (about 700 g)",
+      "stage": "pot",
+      "display_name": "Chicken thigh, boneless skinless"
+     },
+     {
+      "ingredient_id": "brown_onion",
+      "base_amount": 150,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "Diced.",
+      "pack": "1 brown onion",
+      "stage": "pot",
+      "display_name": "Brown onion"
+     },
+     {
+      "ingredient_id": "soy_sauce_salt_reduced",
+      "base_amount": 150,
+      "unit": "ml",
+      "scaling": "scales",
+      "notes": "Salt-reduced, not regular: regular soy takes a tub past 1,200 mg sodium.",
+      "pack": "150 ml from a 250 ml bottle of salt-reduced soy sauce",
+      "stage": "pot",
+      "display_name": "Soy sauce, salt-reduced"
+     },
+     {
+      "ingredient_id": "white_vinegar",
+      "base_amount": 250,
+      "unit": "ml",
+      "scaling": "scales",
+      "pack": "250 ml (1 cup) from a 750 ml bottle of white vinegar",
+      "stage": "pot",
+      "display_name": "White vinegar"
+     },
+     {
+      "ingredient_id": "brown_sugar",
+      "base_amount": 64,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "80 ml (⅓ cup), lightly packed.",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Brown sugar"
+     },
+     {
+      "ingredient_id": "garlic_powder",
+      "base_amount": 4,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Garlic powder",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "black_pepper_ground",
+      "base_amount": 3,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Ground black pepper",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "bay_leaves_dried",
+      "base_amount": 6,
+      "unit": "count",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Dried bay leaves",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "water",
+      "base_amount": 250,
+      "unit": "ml",
+      "scaling": "scales",
+      "stage": "pot",
+      "display_name": "Water",
+      "pantry_negligible": true
+     }
+    ],
+    "instructions": [
+     {
+      "summary": "Peel and dice the brown onion.",
+      "substeps": [
+       "Peel and dice the brown onion."
+      ],
+      "title": "Prep"
+     },
+     {
+      "summary": "Put all the diced brown onion in the big pot. Pour in 150 ml salt-reduced soy sauce. Pour in 250 ml (1 cup) white vinegar. Pour in 250 ml (1 cup) water. Add 80 ml (⅓ cup) brown sugar. Add 4 tsp garlic powder. Add 3 tsp black pepper. Add 6 bay leaves. Stir until the sugar has dissolved. Add all the chicken thigh fillets (about 1.75 kg). Turn the chicken with the tongs to coat it.",
+      "substeps": [
+       "Put all the diced brown onion in the big pot. Pour in 150 ml salt-reduced soy sauce. Pour in 250 ml (1 cup) white vinegar. Pour in 250 ml (1 cup) water. Add 80 ml (⅓ cup) brown sugar. Add 4 tsp garlic powder. Add 3 tsp black pepper. Add 6 bay leaves. Stir until the sugar has dissolved. Add all the chicken thigh fillets (about 1.75 kg). Turn the chicken with the tongs to coat it."
+      ],
+      "title": "Fill the pot"
+     },
+     {
+      "summary": "Lid on, high heat for 10 minutes, until it bubbles.",
+      "substeps": [
+       "Lid on, high heat for 10 minutes, until it bubbles."
+      ],
+      "title": "Heat up"
+     },
+     {
+      "summary": "Turn the chicken over with the tongs. Turn the heat down to medium-low, so it bubbles gently.",
+      "substeps": [
+       "Turn the chicken over with the tongs. Turn the heat down to medium-low, so it bubbles gently."
+      ],
+      "title": "Turn it down"
+     },
+     {
+      "summary": "Lid on, simmer 20 minutes.",
+      "substeps": [
+       "Lid on, simmer 20 minutes."
+      ],
+      "title": "Simmer"
+     },
+     {
+      "summary": "Take the lid off. Turn the chicken over. Turn the heat up to medium, so it bubbles steadily.",
+      "substeps": [
+       "Take the lid off. Turn the chicken over. Turn the heat up to medium, so it bubbles steadily."
+      ],
+      "title": "Lid off"
+     },
+     {
+      "summary": "Lid off, simmer 15 minutes.",
+      "substeps": [
+       "Lid off, simmer 15 minutes."
+      ],
+      "title": "Reduce 1"
+     },
+     {
+      "summary": "Turn the chicken over, lid off, simmer 15 minutes more, until the sauce has cooked down by about half.",
+      "substeps": [
+       "Turn the chicken over, lid off, simmer 15 minutes more, until the sauce has cooked down by about half."
+      ],
+      "title": "Reduce 2"
+     },
+     {
+      "summary": "Turn the heat off. Fish out the 6 bay leaves. Shred the chicken in the pot with 2 forks. Stir it through the sauce.",
+      "substeps": [
+       "Turn the heat off. Fish out the 6 bay leaves. Shred the chicken in the pot with 2 forks. Stir it through the sauce."
+      ],
+      "title": "Shred"
+     },
+     {
+      "summary": "Split the chicken and its sauce evenly into 8 tubs. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them.",
+      "substeps": [
+       "Split the chicken and its sauce evenly into 8 tubs. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them."
+      ],
+      "title": "Divide"
+     }
+    ]
+   }
+  ],
+  "batch": {
+   "method": "stove",
+   "vessel": "big pot with a lid, 6 L or more, on one burner",
+   "tubs": 8,
+   "tub_weight_g": [
+    200,
+    240
+   ],
+   "hands_on_minutes": 14,
+   "total_minutes": 70,
+   "storage_tier": "freezes",
+   "freezer_note": "Freezes 3 months, sauce and all. (The author gives no freezing note; this is the app's own figure for its other soy-braised chicken mains.)",
+   "reheat": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Heat a rice pouch and put the chicken and its sauce on top.",
+   "divide": "8 tubs, about 200–240 g each. Split the shredded chicken and its sauce evenly into the tubs",
+   "side": "a 250 g microwave rice pouch",
+   "leftovers": "100 ml of the soy sauce and most of the vinegar: both keep in the pantry."
+  },
+  "site": {
+   "section": "batch",
+   "breakfast": false,
+   "dessert": false,
+   "quick_or_made_ahead": true,
+   "blender": false
+  },
+  "variants": [],
+  "app_image_filename": "Steaming Chicken Adobo with Rice.png"
+ },
+ "japanese_chicken_curry_and_rice": {
+  "slug": "japanese_chicken_curry_and_rice",
+  "display_name": "Japanese Chicken Curry & Rice",
+  "cuisine": "asian",
+  "cuisine_detail": "japanese",
+  "primary_protein": "chicken",
+  "produces_servings": 8,
+  "eligible_slots": [
+   "lunch",
+   "dinner",
+   "second_lunch",
+   "early_dinner"
+  ],
+  "min_scale": 1,
+  "max_scale": 1,
+  "flex_ingredient_id": "chicken_thigh_skinless",
+  "contains_allergens": [
+   "Gluten/Wheat",
+   "Soy"
+  ],
+  "image_filename": "batch_japanese_chicken_curry_and_rice.webp",
+  "group": "Curries",
+  "techniques": [],
+  "meal_prep": {
+   "strategy": "full",
+   "prep_note": "Cook the whole pot: 8 tubs.",
+   "storage": {
+    "fridge_days": 3,
+    "freeze_months": 1
+   }
+  },
+  "plates": [
+   {
+    "id": "japanese_chicken_curry_and_rice_tub",
+    "display_name": "Japanese Chicken Curry & Rice",
+    "description": "Chunks of chicken thigh and soft onion in a thick, mild, slightly sweet Japanese curry sauce. Over rice.",
+    "base_serving_multiplier": 1,
+    "assembly_time_minutes": 0,
+    "additional_ingredients": [
+     {
+      "ingredient_id": "microwave_rice_pouch",
+      "base_amount": 250,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "One 250 g pouch per tub, heated on the day.",
+      "pack": "8 × 250 g microwave rice pouches, 1 pouch per tub",
+      "stage": "day",
+      "display_name": "Microwave jasmine rice pouch (cooked)"
+     }
+    ],
+    "additional_instructions": [
+     {
+      "summary": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Heat a rice pouch and put the curry on top.",
+      "substeps": [
+       "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Heat a rice pouch and put the curry on top."
+      ],
+      "title": "On the day",
+      "phase": "day_of"
+     }
+    ],
+    "plate_macros": {
+     "kcal": 813,
+     "protein_g": 52.3,
+     "carbs_g": 96.7,
+     "fat_g": 23.6,
+     "fiber_g": 4.4,
+     "sat_fat_g": 7.7,
+     "sodium_mg": 808
+    },
+    "side": {
+     "key": "rice",
+     "label": "Rice",
+     "image": "side_rice.png"
+    }
+   }
+  ],
+  "methods": [
+   {
+    "id": "stove",
+    "display_name": "Big pot",
+    "equipment_required": [
+     "stovetop"
+    ],
+    "tools": [
+     "large_pot",
+     "chopping_board",
+     "sharp_knife",
+     "measuring_jug",
+     "measuring_spoons",
+     "wooden_spoon",
+     "tongs",
+     "forks",
+     "ladle",
+     "tubs"
+    ],
+    "time_active_minutes": 22,
+    "time_total_minutes": 60,
+    "skill_min": 1,
+    "shortcut_level": "shortcut",
+    "ingredients": [
+     {
+      "ingredient_id": "chicken_thigh_skinless",
+      "base_amount": 1750,
+      "unit": "g",
+      "scaling": "flex",
+      "notes": "Whole fillets; pulled into chunks in the pot.",
+      "pack": "skinless thigh fillets, 1.6 to 1.9 kg total: Woolworths 1 bulk tray (pick one labelled 1.6 kg or more); Coles 1 large pack (about 1.2 kg) plus 1 small pack (about 700 g)",
+      "stage": "pot",
+      "display_name": "Chicken thigh, boneless skinless"
+     },
+     {
+      "ingredient_id": "brown_onion",
+      "base_amount": 150,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "Sliced.",
+      "pack": "1 brown onion",
+      "stage": "pot",
+      "display_name": "Brown onion"
+     },
+     {
+      "ingredient_id": "curry_roux_japanese",
+      "base_amount": 92,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "The whole box, broken into its blocks.",
+      "pack": "1 × 92 g box Japanese curry sauce mix (S&B Golden Curry, mild or medium hot)",
+      "stage": "end",
+      "display_name": "Japanese curry roux (S&B Golden Curry, mild)"
+     },
+     {
+      "ingredient_id": "ketchup_tomato",
+      "base_amount": 46,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "Tomato sauce or ketchup: 40 ml (8 tsp).",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Tomato ketchup"
+     },
+     {
+      "ingredient_id": "honey",
+      "base_amount": 28,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "20 ml (4 tsp).",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Honey"
+     },
+     {
+      "ingredient_id": "soy_sauce_salt_reduced",
+      "base_amount": 20,
+      "unit": "ml",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Soy sauce, salt-reduced"
+     },
+     {
+      "ingredient_id": "curry_powder",
+      "base_amount": 3,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Curry powder",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "garlic_powder",
+      "base_amount": 2,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Garlic powder",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "water",
+      "base_amount": 375,
+      "unit": "ml",
+      "scaling": "scales",
+      "stage": "pot",
+      "display_name": "Water",
+      "pantry_negligible": true
+     }
+    ],
+    "instructions": [
+     {
+      "summary": "Peel and slice the brown onion.",
+      "substeps": [
+       "Peel and slice the brown onion."
+      ],
+      "title": "Prep"
+     },
+     {
+      "summary": "Put all the sliced brown onion in the big pot. Pour in 375 ml (1½ cups) water. Add 40 ml (8 tsp) tomato sauce. Add 20 ml (4 tsp) honey. Add 20 ml (4 tsp) salt-reduced soy sauce. Add 3 tsp curry powder. Add 2 tsp garlic powder. Stir. Add all the chicken thigh fillets (about 1.75 kg). Turn the chicken with the tongs to coat it.",
+      "substeps": [
+       "Put all the sliced brown onion in the big pot. Pour in 375 ml (1½ cups) water. Add 40 ml (8 tsp) tomato sauce. Add 20 ml (4 tsp) honey. Add 20 ml (4 tsp) salt-reduced soy sauce. Add 3 tsp curry powder. Add 2 tsp garlic powder. Stir. Add all the chicken thigh fillets (about 1.75 kg). Turn the chicken with the tongs to coat it."
+      ],
+      "title": "Fill the pot"
+     },
+     {
+      "summary": "Lid on, high heat for 10 minutes, until it bubbles.",
+      "substeps": [
+       "Lid on, high heat for 10 minutes, until it bubbles."
+      ],
+      "title": "Heat up"
+     },
+     {
+      "summary": "Turn the chicken over with the tongs. Turn the heat down to medium-low, so it bubbles gently.",
+      "substeps": [
+       "Turn the chicken over with the tongs. Turn the heat down to medium-low, so it bubbles gently."
+      ],
+      "title": "Turn it down"
+     },
+     {
+      "summary": "Lid on, simmer 20 minutes.",
+      "substeps": [
+       "Lid on, simmer 20 minutes."
+      ],
+      "title": "Simmer"
+     },
+     {
+      "summary": "Turn the heat off. Pull the chicken into big chunks in the pot with 2 forks.",
+      "substeps": [
+       "Turn the heat off. Pull the chicken into big chunks in the pot with 2 forks."
+      ],
+      "title": "Chunks"
+     },
+     {
+      "summary": "Break the whole box of curry sauce mix into its blocks. Drop all the blocks into the pot. Stir until every block has melted. Turn the heat to medium-low.",
+      "substeps": [
+       "Break the whole box of curry sauce mix into its blocks. Drop all the blocks into the pot. Stir until every block has melted. Turn the heat to medium-low."
+      ],
+      "title": "Curry in"
+     },
+     {
+      "summary": "Lid off, simmer 10 minutes, stirring the whole time, until the curry is thick.",
+      "substeps": [
+       "Lid off, simmer 10 minutes, stirring the whole time, until the curry is thick."
+      ],
+      "title": "Thicken"
+     },
+     {
+      "summary": "Turn the heat off. Too thick? Stir in 125 ml (½ cup) water.",
+      "substeps": [
+       "Turn the heat off.",
+       "Too thick? Stir in 125 ml (½ cup) water."
+      ],
+      "title": "Finish"
+     },
+     {
+      "summary": "Split the curry evenly into 8 tubs. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them.",
+      "substeps": [
+       "Split the curry evenly into 8 tubs. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them."
+      ],
+      "title": "Divide"
+     }
+    ]
+   }
+  ],
+  "batch": {
+   "method": "stove",
+   "vessel": "big pot with a lid, 6 L or more, on one burner",
+   "tubs": 8,
+   "tub_weight_g": [
+    230,
+    270
+   ],
+   "hands_on_minutes": 22,
+   "total_minutes": 60,
+   "storage_tier": "freezes",
+   "freezer_note": "Freezes 1 month (the author's figure). No potato in it, so nothing to take out first.",
+   "reheat": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Heat a rice pouch and put the curry on top.",
+   "divide": "8 tubs, about 230–270 g each. Split the curry evenly into the tubs",
+   "side": "a 250 g microwave rice pouch",
+   "leftovers": "None: every pack is used up."
+  },
+  "site": {
+   "section": "batch",
+   "breakfast": false,
+   "dessert": false,
+   "quick_or_made_ahead": true,
+   "blender": false
+  },
+  "variants": [],
+  "app_image_filename": "Steaming Japanese Curry with Rice.png"
+ },
+ "peanut_tofu_trays": {
+  "slug": "peanut_tofu_trays",
+  "display_name": "Peanut Tofu Trays",
+  "cuisine": "asian",
+  "cuisine_detail": "malaysian",
+  "primary_protein": "plant",
+  "produces_servings": 8,
+  "eligible_slots": [
+   "lunch",
+   "dinner",
+   "second_lunch",
+   "early_dinner"
+  ],
+  "min_scale": 1,
+  "max_scale": 1,
+  "flex_ingredient_id": "tofu_hard",
+  "contains_allergens": [
+   "Nuts",
+   "Gluten/Wheat",
+   "Soy",
+   "Sesame"
+  ],
+  "image_filename": "batch_peanut_tofu_trays.webp",
+  "group": "Oven mains for no slow cooker",
+  "techniques": [
+   "layering"
+  ],
+  "meal_prep": {
+   "strategy": "full",
+   "prep_note": "Cook the whole dish: 8 tubs.",
+   "storage": {
+    "fridge_days": 3,
+    "freeze_months": 2
+   }
+  },
+  "plates": [
+   {
+    "id": "peanut_tofu_trays_tub",
+    "display_name": "Peanut Tofu Trays",
+    "description": "Tofu baked on two trays until golden, then coated in a peanut, lime and soy sauce with broccoli. Over rice.",
+    "base_serving_multiplier": 1,
+    "assembly_time_minutes": 0,
+    "additional_ingredients": [
+     {
+      "ingredient_id": "microwave_rice_pouch",
+      "base_amount": 125,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "One 125 g cup per tub, heated on the day.",
+      "pack": "8 × 125 g microwave rice cups (4 twin packs), 1 cup per tub",
+      "stage": "day",
+      "display_name": "Microwave jasmine rice pouch (cooked)"
+     }
+    ],
+    "additional_instructions": [
+     {
+      "summary": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Peanut sauce thickens in the fridge: stir in a splash of water before heating. Serve over a heated rice cup.",
+      "substeps": [
+       "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Peanut sauce thickens in the fridge: stir in a splash of water before heating. Serve over a heated rice cup."
+      ],
+      "title": "On the day",
+      "phase": "day_of"
+     }
+    ],
+    "plate_macros": {
+     "kcal": 736,
+     "protein_g": 47.1,
+     "carbs_g": 76.2,
+     "fat_g": 31,
+     "fiber_g": 10,
+     "sat_fat_g": 5.6,
+     "sodium_mg": 777
+    },
+    "side": {
+     "key": "rice",
+     "label": "Rice",
+     "image": "side_rice.png"
+    }
+   }
+  ],
+  "methods": [
+   {
+    "id": "oven",
+    "display_name": "Oven",
+    "equipment_required": [
+     "oven"
+    ],
+    "tools": [
+     "roasting_tin",
+     "mixing_bowl",
+     "chopping_board",
+     "sharp_knife",
+     "citrus_squeezer",
+     "measuring_jug",
+     "measuring_spoons",
+     "wooden_spoon",
+     "baking_paper",
+     "tubs"
+    ],
+    "time_active_minutes": 10,
+    "time_total_minutes": 55,
+    "skill_min": 1,
+    "shortcut_level": "shortcut",
+    "ingredients": [
+     {
+      "ingredient_id": "tofu_hard",
+      "base_amount": 1200,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "Drained and cut into 2 cm cubes.",
+      "pack": "4 × 300 g blocks hard (extra-firm) tofu",
+      "stage": "pot",
+      "display_name": "Tofu, hard/extra-firm"
+     },
+     {
+      "ingredient_id": "peanut_butter_natural",
+      "base_amount": 130,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "125 ml (½ cup). Smooth or crunchy.",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Peanut butter (natural)"
+     },
+     {
+      "ingredient_id": "maple_syrup",
+      "base_amount": 100,
+      "unit": "ml",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Maple syrup"
+     },
+     {
+      "ingredient_id": "soy_sauce",
+      "base_amount": 80,
+      "unit": "ml",
+      "scaling": "scales",
+      "notes": "80 ml (⅓ cup).",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Soy sauce"
+     },
+     {
+      "ingredient_id": "sesame_oil",
+      "base_amount": 40,
+      "unit": "ml",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Sesame oil (toasted)"
+     },
+     {
+      "ingredient_id": "lime",
+      "base_amount": 2,
+      "unit": "count",
+      "scaling": "scales",
+      "notes": "Squeezed into the sauce.",
+      "pack": "2 limes",
+      "stage": "pot",
+      "display_name": "Lime"
+     },
+     {
+      "ingredient_id": "garlic_powder",
+      "base_amount": 2,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Garlic powder",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "ground_ginger",
+      "base_amount": 2,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Ground ginger",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "cayenne_pepper",
+      "base_amount": 0.5,
+      "unit": "tsp",
+      "scaling": "scales",
+      "pack": "pantry",
+      "stage": "pot",
+      "display_name": "Ground chilli",
+      "pantry_negligible": true
+     },
+     {
+      "ingredient_id": "broccoli",
+      "base_amount": 500,
+      "unit": "g",
+      "scaling": "scales",
+      "notes": "Straight from frozen, for the last 15 minutes.",
+      "pack": "1 × 500 g bag frozen broccoli florets",
+      "stage": "end",
+      "display_name": "Broccoli florets"
+     }
+    ],
+    "instructions": [
+     {
+      "summary": "Heat the oven to 200 °C (180 °C fan). Line both roasting trays with baking paper. Halve both limes.",
+      "substeps": [
+       "Heat the oven to 200 °C (180 °C fan). Line both roasting trays with baking paper. Halve both limes."
+      ],
+      "title": "Prep"
+     },
+     {
+      "summary": "Put 125 ml (½ cup) peanut butter in the mixing bowl. Add 100 ml maple syrup. Add 80 ml (⅓ cup) soy sauce. Add 40 ml (8 tsp) sesame oil. Squeeze in all 4 lime halves. Add 2 tsp garlic powder. Add 2 tsp ground ginger. Add ½ tsp ground chilli. Stir until smooth.",
+      "substeps": [
+       "Put 125 ml (½ cup) peanut butter in the mixing bowl. Add 100 ml maple syrup. Add 80 ml (⅓ cup) soy sauce. Add 40 ml (8 tsp) sesame oil. Squeeze in all 4 lime halves. Add 2 tsp garlic powder. Add 2 tsp ground ginger. Add ½ tsp ground chilli. Stir until smooth."
+      ],
+      "title": "Sauce"
+     },
+     {
+      "summary": "Drain all 4 blocks of tofu. Cut each block into 2 cm cubes. Spread all the cubes over the two trays in one layer, with gaps between them.",
+      "substeps": [
+       "Drain all 4 blocks of tofu. Cut each block into 2 cm cubes. Spread all the cubes over the two trays in one layer, with gaps between them."
+      ],
+      "title": "Tofu"
+     },
+     {
+      "summary": "Bake 25 minutes, until the cubes are golden at the edges.",
+      "substeps": [
+       "Bake 25 minutes, until the cubes are golden at the edges."
+      ],
+      "title": "Bake"
+     },
+     {
+      "summary": "Tip the whole bag of frozen broccoli over the two trays. Spoon all the sauce over the tofu and broccoli. Turn everything over with the wooden spoon until it is coated. Swap the trays.",
+      "substeps": [
+       "Tip the whole bag of frozen broccoli over the two trays. Spoon all the sauce over the tofu and broccoli. Turn everything over with the wooden spoon until it is coated. Swap the trays."
+      ],
+      "title": "Broccoli and sauce"
+     },
+     {
+      "summary": "Bake 15 minutes more, until the sauce is sticky and the broccoli is hot.",
+      "substeps": [
+       "Bake 15 minutes more, until the sauce is sticky and the broccoli is hot."
+      ],
+      "title": "Finish baking"
+     },
+     {
+      "summary": "Split the tofu, broccoli and sauce evenly into 8 tubs. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them.",
+      "substeps": [
+       "Split the tofu, broccoli and sauce evenly into 8 tubs. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them."
+      ],
+      "title": "Divide"
+     }
+    ]
+   }
+  ],
+  "batch": {
+   "method": "oven",
+   "vessel": "2 large roasting trays (about 40 × 30 cm) side by side",
+   "tubs": 8,
+   "tub_weight_g": [
+    210,
+    230
+   ],
+   "hands_on_minutes": 10,
+   "total_minutes": 55,
+   "storage_tier": "freezes",
+   "freezer_note": "Freezes 2 months. Frozen tofu turns a little spongy and chewy; most people like it.",
+   "reheat": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Peanut sauce thickens in the fridge: stir in a splash of water before heating. Serve over a heated rice cup.",
+   "divide": "8 tubs, about 210–230 g each. Split the tofu, broccoli and sauce evenly into the tubs",
+   "side": "a 125 g microwave rice cup",
+   "leftovers": "None: every pack is used up."
+  },
+  "site": {
+   "section": "batch",
+   "breakfast": false,
+   "dessert": false,
+   "quick_or_made_ahead": true,
+   "blender": false
+  },
+  "variants": [],
+  "app_image_filename": "Steaming Peanut Tofu Trays with Rice.png"
  },
  "maple_muscle_toast": {
   "slug": "maple_muscle_toast",
