@@ -8,6 +8,17 @@
  *      in blog/. If the file is still sitting in upcoming-blogs/, it moves it.
  *   3. Regenerates the post list and the JSON-LD schema inside blog.html,
  *      including ONLY posts whose date has arrived, newest first.
+ *   4. Adds each due post to sitemap.xml and to the "## Blog posts" list in
+ *      llms-full.txt if it is not there yet. Posts that are not due are never
+ *      written to either file.
+ *
+ * Scheduling a post: write it to upcoming-blogs/<slug>.html with the
+ * SCHEDULED_NOINDEX line below in its <head>, and add it to posts.json with
+ * its future date. On that date the scheduled workflow
+ * (.github/workflows/publish-blog.yml) runs this script, which moves the file
+ * to blog/, takes the noindex line out and lists it everywhere. Until then the
+ * file is reachable only by its direct upcoming-blogs/ address and tells
+ * search engines not to index it.
  *
  * It only edits the regions between the marker comments in blog.html, so the
  * nav, styles and footer stay hand-editable. Running it with no due changes
@@ -22,6 +33,8 @@ const TZ = 'Australia/Canberra';
 const SITE_URL = 'https://getcoast.fit';
 const PENDING_DIR = 'upcoming-blogs'; // where unpublished finished posts wait
 const LIVE_DIR = 'blog';              // where published posts live
+// The line a waiting post carries in its <head>; removed when it is published.
+const SCHEDULED_NOINDEX = /^[ \t]*<meta name="robots" content="noindex">[ \t]*<!-- SCHEDULED[^>]*-->[ \t]*\r?\n/m;
 
 function todayInTZ(tz) {
   // en-CA formats as YYYY-MM-DD, which sorts and compares correctly as a string
@@ -50,7 +63,9 @@ function replaceBetween(src, name, content) {
   return src.replace(re, `$1\n${content}\n    $2`);
 }
 
-const today = todayInTZ(TZ);
+// BLOG_TODAY=YYYY-MM-DD overrides the date, for testing a future publish day
+// on a copy of the site. The workflow never sets it.
+const today = process.env.BLOG_TODAY || todayInTZ(TZ);
 const posts = JSON.parse(fs.readFileSync(path.join(ROOT, 'posts.json'), 'utf8'));
 
 // --- 1 & 2: publish files that are due ---
@@ -61,7 +76,10 @@ for (const p of posts) {
     const pendingPath = path.join(ROOT, PENDING_DIR, `${p.slug}.html`);
     if (!fs.existsSync(livePath) && fs.existsSync(pendingPath)) {
       fs.mkdirSync(path.dirname(livePath), { recursive: true });
-      fs.renameSync(pendingPath, livePath);
+      const page = fs.readFileSync(pendingPath, 'utf8').replace(SCHEDULED_NOINDEX, '');
+      fs.writeFileSync(livePath, page);
+      fs.unlinkSync(pendingPath);
+      if (fs.readdirSync(path.dirname(pendingPath)).length === 0) fs.rmdirSync(path.dirname(pendingPath));
       console.log(`Published file: ${p.slug}.html`);
       moved++;
     }
@@ -108,4 +126,39 @@ html = replaceBetween(html, 'BLOG-SCHEMA', schemaHtml);
 html = replaceBetween(html, 'BLOG-LIST', listHtml);
 fs.writeFileSync(blogPath, html);
 
-console.log(`Done. Today (${TZ}): ${today}. Visible posts: ${live.length}. Files moved: ${moved}.`);
+// --- 4: sitemap.xml and llms-full.txt (due posts only, added once) ---
+// Oldest first, so that when several are due at once the newest ends on top
+// of the llms-full list.
+const oldestFirst = live.slice().reverse();
+let listed = 0;
+
+const sitemapPath = path.join(ROOT, 'sitemap.xml');
+if (fs.existsSync(sitemapPath)) {
+  let sitemap = fs.readFileSync(sitemapPath, 'utf8');
+  for (const p of oldestFirst) {
+    const loc = `${SITE_URL}/${LIVE_DIR}/${p.slug}.html`;
+    if (sitemap.includes(`<loc>${loc}</loc>`)) continue;
+    if (!fs.existsSync(path.join(ROOT, LIVE_DIR, `${p.slug}.html`))) continue;
+    const entry = `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${p.date}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>\n`;
+    if (!sitemap.includes('</urlset>')) throw new Error('</urlset> not found in sitemap.xml');
+    sitemap = sitemap.replace('</urlset>', () => `${entry}</urlset>`);
+    listed++;
+  }
+  fs.writeFileSync(sitemapPath, sitemap);
+}
+
+const llmsPath = path.join(ROOT, 'llms-full.txt');
+if (fs.existsSync(llmsPath)) {
+  let llms = fs.readFileSync(llmsPath, 'utf8');
+  const heading = '## Blog posts\n\n';
+  for (const p of oldestFirst) {
+    const url = `${SITE_URL}/${LIVE_DIR}/${p.slug}.html`;
+    if (llms.includes(`(${url})`)) continue;
+    if (!fs.existsSync(path.join(ROOT, LIVE_DIR, `${p.slug}.html`))) continue;
+    if (!llms.includes(heading)) throw new Error('"## Blog posts" not found in llms-full.txt');
+    llms = llms.replace(heading, () => `${heading}- [${p.title}](${url}) (${p.date}): ${p.description}\n`);
+  }
+  fs.writeFileSync(llmsPath, llms);
+}
+
+console.log(`Done. Today (${TZ}): ${today}. Visible posts: ${live.length}. Files moved: ${moved}. Sitemap entries added: ${listed}.`);
