@@ -61,6 +61,7 @@ import { todayShort } from 'APP_DIR/src/utils/todayLabel';
 import { buildBlockCard } from 'APP_DIR/src/utils/homeTraining';
 import { workoutSummary } from 'APP_DIR/src/components/import/importBuild';
 import { isRestDayName } from 'APP_DIR/src/utils/restDay';
+import { offDayNames } from 'APP_DIR/src/utils/planWeek';
 import { blockWeekCount, blockRowMeta, splitBlockName, rowOverline, blockPlanOverline } from 'APP_DIR/src/utils/planOverview';
 import { estimateDayMinutes, dayMinutes, sessionMinutes, dayTimeExercises, setsForWeek } from 'APP_DIR/src/utils/sessionTime';
 import { rirForSets, summarizeRir } from 'APP_DIR/src/utils/rirTargets';
@@ -495,6 +496,8 @@ async function programViews(program: any, q: any, now = Date.now()) {
     week: {
       label: String(b0.block_name).toUpperCase(), week: W, of: blockWeekCount(b0.weeks),
       deload: isDeload, ramp: (b0.ramp_weeks || []).includes(W), rampWeeks: b0.ramp_weeks || [], deloads: b0.deload_weeks || [],
+      // WeekStrip (8 Dec 2026): each week's off days (the deload week trains fewer), an empty dot's space.
+      off: Array.from({ length: blockWeekCount(b0.weeks) }, (_: any, i: number) => offDayNames(b0, i + 1)),
       days: daysList, workouts: workDays.length,
     },
     logs,

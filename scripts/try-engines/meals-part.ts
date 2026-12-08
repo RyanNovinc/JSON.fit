@@ -96,6 +96,24 @@ import { resolveGroceryInputs } from 'APP_DIR/src/utils/groceryState';
 import { CATEGORY_ORDER, CATEGORY_NAMES } from 'APP_DIR/src/utils/groceryModel';
 import { INGREDIENTS } from 'APP_DIR/src/data/ingredients';
 import { BATCH_LIBRARY, BATCH_PLANNER } from 'APP_DIR/src/config/featureFlags';
+// Nutrition home, Shop · Prep · Eat (8 Dec 2026) and the shopping list it opens: the app's own helpers.
+import { homeFlow, heroMealIndex, itemsLine } from 'APP_DIR/src/utils/nutritionHomeFlow';
+import { weekFanFiles, cookPotFiles, prepGroupFiles } from 'APP_DIR/src/utils/homeFlowPhotos';
+import { comboIndex, comboMeal, mealPhotoFile } from 'APP_DIR/src/utils/mealCombos';
+import { isMakeItMeal, makeItFoodResolver, makeItLabel, makeItLines } from 'APP_DIR/src/utils/makeIt';
+import { dayTarget } from 'APP_DIR/src/utils/dayTotals';
+import { isStartPending } from 'APP_DIR/src/utils/startWhenReady';
+import { todayShort } from 'APP_DIR/src/utils/todayLabel';
+import { groceryTickCount, groceryTickCountBySection, prepBatches, prepMakespan, formatPrepTime } from 'APP_DIR/src/utils/weekJobs';
+import { buildPrepSession } from 'APP_DIR/src/utils/buildPrepSession';
+import { applyOverlay, groceryTotals } from 'APP_DIR/src/utils/groceryModel';
+import { effectiveStore, shopChoiceFlag, shopChoiceLabel, rowForStore, notAtAldi, NOT_AT_ALDI_LABEL } from 'APP_DIR/src/utils/shopStore';
+import { getRegionChoice } from 'APP_DIR/src/data/storeHints';
+import { haveSome } from 'APP_DIR/src/utils/useUp';
+import { labelReminderFor } from 'APP_DIR/src/utils/labelReminder';
+import { loadMyAllergies } from 'APP_DIR/src/utils/myAllergies';
+import { mealsForLine } from 'APP_DIR/src/utils/groceryIngredient';
+import { shortDay } from 'APP_DIR/src/utils/groceryEngine';
 
 // ---------------------------------------------------------------------------
 // The route helpers live in entry.ts (RouteScreen's planProfileFor etc.).
@@ -969,6 +987,10 @@ async function resultView(r: any) {
   });
   const grid = weekGrid(plan, report.frozen);
   const gap = gapToShow(report);
+  const myFoodsNow = sanitizeMyFoods(await WorkoutStorage.loadMyFoods());
+  const home = homeView(plan, inputs, myFoodsNow);
+  const homeShopped = homeView(plan, inputs, myFoodsNow, true);
+  const shop = await shopView(plan, inputs);
   return {
     plan: {
       startDate: plan.startDate, endDate: plan.endDate, dailyMeals: plan.dailyMeals, targets: plan.targets, name: plan.name, cookDayCount: (plan.batch?.cookDays ?? []).length,
@@ -995,7 +1017,206 @@ async function resultView(r: any) {
     // GapPanel's plain-fact lines (fixes.ts gapWhyLine / gapNoOptionsLine).
     gapLines: gap ? { why: gapWhyLine(report, gap === 'kcal' && report.kcalGap ? 'kcal' : 'protein', !!plan.batch), none: gapNoOptionsLine(report, gap === 'kcal' && report.kcalGap ? 'kcal' : 'protein') } : null,
     cooks,
+    home,
+    homeShopped,
+    shop,
     grocery: { rows, sections: (inputs.batchShop?.sections ?? []).map((s: any) => ({ key: s.key, title: s.title })), freezerLine: inputs.batchShop?.freezerLine ?? null, categoryOrder: CATEGORY_ORDER, categoryNames: CATEGORY_NAMES },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Nutrition home (NutritionHomeScreen, 8 Dec 2026: Shop · Prep · Eat) and the
+// shopping list (GroceryListScreen), for the plan just built. A first plan on a
+// fresh phone: nothing ticked, no pots banked, no prep done, one plan saved.
+// ---------------------------------------------------------------------------
+
+const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const localTodayISO = (): string => {
+  const d = new Date();
+  return `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+};
+const clockToMinutes = (t?: string): number => {
+  if (!t) return 24 * 60;
+  const m = t.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+  if (!m) return 24 * 60;
+  let h = parseInt(m[1], 10) % 12;
+  if ((m[3] || '').toUpperCase() === 'PM') h += 12;
+  return h * 60 + parseInt(m[2], 10);
+};
+/** NutritionHomeScreen.titleProgress. */
+const titleProgress = (label: string): string => label.toLowerCase().replace(/\b([a-z])/g, (c) => c.toUpperCase()).replace(/\bOf\b/, 'of');
+
+/** NutritionHomeScreen.getHeroToday, as files instead of image sources. */
+function heroToday(original: any, todayISO: string, foodOf: any) {
+  if (!original?.dailyMeals) return null;
+  const keys = Object.keys(original.dailyMeals).sort();
+  if (!keys.length) return null;
+  const curatedBySlug = new Map<string, any>();
+  Object.values(CURATED_MEALS).forEach((m: any) => curatedBySlug.set(m.slug, m));
+  const todayName = WEEKDAY_NAMES[new Date(`${todayISO}T12:00:00`).getDay()];
+  const isoKeys = keys.every((k) => /^\d{4}-\d{2}-\d{2}$/.test(k));
+  const phase = !isoKeys ? 'undated' : todayISO < keys[0] ? 'before' : todayISO > keys[keys.length - 1] ? 'after' : 'during';
+  const pending = isStartPending(original);
+  let key: string | undefined = pending ? undefined : keys.find((k) => k === todayISO);
+  if (!key && (phase === 'before' || pending)) key = keys[0];
+  if (!key) key = keys.find((k) => (original.dailyMeals[k]?.dayName || '') === todayName);
+  if (!key) key = keys[0];
+  const dayIndex = keys.indexOf(key);
+  const day: any = original.dailyMeals[key];
+  const sorted = [...(day?.meals || [])].sort((a: any, b: any) => clockToMinutes(a.time) - clockToMinutes(b.time));
+  const combos = comboIndex(sorted);
+  const rows = sorted.map((m: any, k: number) => ({ k, parts: combos.byLead.get(k) ?? [k] })).filter(({ k }: any) => !combos.hidden.has(k));
+  const meals = rows
+    .map(({ parts }: any) => {
+      const entries = parts.map((k: number) => sorted[k]);
+      return { m: entries.length > 1 ? comboMeal<any>(entries) : entries[0], entries };
+    })
+    .map(({ m, entries }: any, i: number) => {
+      const curated = m.curated_meal_slug && !m.combo_parts ? curatedBySlug.get(m.curated_meal_slug) : undefined;
+      const plate: any = curated?.plates?.find((p: any) => p.id === m.plate_id) ?? curated?.plates?.[0];
+      const filename = plate?.image_filename ?? curated?.image_filename ?? mealPhotoFile(m);
+      const makeIt = !curated && isMakeItMeal(m);
+      const lines = makeIt ? makeItLines(entries, foodOf) : [];
+      return {
+        key: `${key}_${i}`,
+        name: curated ? plate?.display_name || curated.display_name : m.name || 'Meal',
+        image: filename && (MEAL_IMAGES as any)[filename] ? filename : null,
+        images: Array.isArray(m.combo_photos) && m.combo_photos.length > 1 ? m.combo_photos.filter((f: string) => (MEAL_IMAGES as any)[f]) : null,
+        type: m.type, time: m.time,
+        calories: Number(m.calories) || null,
+        protein: Number(m.macros?.protein) || null,
+        slug: curated?.slug ?? null,
+        plateId: m.plate_id ?? plate?.id ?? null,
+        makeIt, lines, makeItLabel: makeIt ? makeItLabel(lines) : null,
+      };
+    });
+  const d = new Date(`${keys[0]}T12:00:00`);
+  const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getMonth()];
+  const startLabel = `STARTS ${WEEKDAY_NAMES[d.getDay()].slice(0, 3).toUpperCase()} ${d.getDate()} ${mon}`;
+  const progressLabel = pending ? 'NOT STARTED' : phase === 'before' ? startLabel : phase === 'after' ? 'FINISHED' : `DAY ${dayIndex + 1} OF ${keys.length}`;
+  const progress = pending || phase === 'before' ? 0 : phase === 'after' ? 1 : (dayIndex + 1) / keys.length;
+  const target = dayTarget(original, key, day?.meals ?? []);
+  return { meals, phase, progressLabel, progress, totals: { calories: target.calories, protein: target.protein }, dateKey: key };
+}
+
+/** NutritionHomeScreen.getPlanDailyAverages (the original plan's day targets). */
+function planDailyAverages(original: any): { kcal: number; protein: number } | null {
+  let k = 0, p = 0, n = 0;
+  for (const [date, day] of Object.entries<any>(original?.dailyMeals ?? {})) {
+    if (!day?.meals?.length) continue;
+    const t = dayTarget(original, date, day.meals);
+    k += t.calories; p += t.protein; n++;
+  }
+  return n > 0 && k > 0 ? { kcal: Math.round(k / n / 10) * 10, protein: Math.round(p / n) } : null;
+}
+
+/** `shopped`: the list after Done shopping (every row ticked), as the home reads it on return. */
+function homeView(plan: any, inputs: any, myFoods: any, shopped = false) {
+  const today = localTodayISO();
+  const rows = inputs?.view?.rows ?? null;
+  const prepSession = buildPrepSession(plan);
+  const batches = prepBatches(prepSession);
+  const flow = homeFlow({
+    plan, today, batchOn: BATCH_PLANNER,
+    shop: rows ? groceryTickCount(rows, shopped ? { ticks: Object.fromEntries(rows.map((r: any) => [r.key, true])) } : null) : null,
+    shopBySection: rows ? groceryTickCountBySection(rows, shopped ? { ticks: Object.fromEntries(rows.map((r: any) => [r.key, true])) } : null) : {},
+    bankedPotIds: [],
+    prep: { batches: batches.length, done: 0 },
+  });
+  const day = heroToday(plan, today, makeItFoodResolver(myFoods));
+  const heroMeals = day?.meals ?? [];
+  const has = (f: string) => !!(MEAL_IMAGES as any)[f];
+  const eatIndex = heroMealIndex(flow.stage, heroMeals as any);
+  let hero: any = null;
+  if (flow.stage === 'shop') hero = { kind: 'photos', photos: weekFanFiles(plan, has), eyebrow: 'This week', title: "Week's shopping", meta: [itemsLine(flow.shopLeft)] };
+  else if (flow.stage === 'prep') {
+    const groups = [...(prepSession?.cookAhead ?? []), ...(prepSession?.prepAhead ?? [])];
+    const pots = cookPotFiles(plan, flow.cookDate, has);
+    const files = [...prepGroupFiles(groups as any, has).filter((f) => !pots.includes(f)), ...pots];
+    const n = batches.length;
+    const cook = (plan?.batch?.cookDays ?? []).find((c: any) => c?.date === flow.cookDate);
+    hero = { kind: 'photos', potRecipes: (cook?.pots ?? []).map((p: any) => p.recipe), photos: files, eyebrow: 'This week', title: 'Meal prep', meta: [formatPrepTime(prepMakespan(batches)), n ? `${n} ${n === 1 ? 'batch' : 'batches'}` : ''].filter(Boolean) };
+  } else if (heroMeals.length) hero = { kind: 'meal', index: flow.stage === 'eat' ? eatIndex : 0 };
+  const averages = planDailyAverages(plan);
+  const thumb = heroMeals.find((m: any) => m.image)?.image ?? null;
+  return {
+    dateLine: flow.pending ? 'NOT STARTED' : todayShort(),
+    flow, hero, ringIndex: eatIndex, meals: heroMeals,
+    dayTotals: day?.totals ?? null,
+    dayWord: flow.pending ? 'Day 1' : 'Today',
+    plan: {
+      name: plan.name, thumb,
+      pct: day ? Math.max(2, Math.round(day.progress * 100)) : 0,
+      sub: [day ? titleProgress(day.progressLabel) : null, averages ? `${averages.kcal.toLocaleString()} kcal` : null, averages ? `${averages.protein} g protein` : null].filter(Boolean).join(' · '),
+    },
+  };
+}
+
+/** GroceryListScreen for a batch plan, To buy, by aisle (its default view), nothing ticked. */
+const SHOP_WALK: { cat: string; label: string; has: string[] }[] = [
+  { cat: 'produce', label: 'Fruit & veg', has: ['vegetables', 'fruits'] },
+  { cat: 'protein', label: 'Meat & fish', has: ['protein'] },
+  { cat: 'dairy', label: 'Dairy & eggs', has: ['dairy'] },
+  { cat: 'grains', label: 'Bread, rice & pasta', has: ['grains'] },
+  { cat: 'pantry', label: 'Pantry', has: ['pantry'] },
+  { cat: 'spices', label: 'Spices & herbs', has: ['spices'] },
+  { cat: 'frozen', label: 'Frozen', has: ['frozen'] },
+  { cat: 'other', label: 'Other', has: ['other'] },
+];
+async function shopView(plan: any, inputs: any) {
+  const view = inputs?.view ?? null;
+  const batchShop = inputs?.batchShop ?? null;
+  if (!view) return null;
+  const haveIds = new Set<string>(plan?.metadata?.useUpIngredients ?? []);
+  const rows: any[] = applyOverlay(view.rows, null as any)
+    .map((r: any) => (r.added || !(r.cost > 0) ? r : { ...r, cost: 0 }))
+    .map((r: any) => (haveIds.size && !r.own && haveSome(r.key, haveIds) ? { ...r, amount: r.amount ? `${r.amount} · you have some` : 'You have some' } : r));
+  const totals = groceryTotals(rows, {} as any, null as any);
+  const region = getRegionChoice();
+  const shopStore = getShopStore();
+  const store = effectiveStore(shopStore, region);
+  let raw: { cat: string; label: string; items: any[] }[];
+  if (batchShop) {
+    const cooks = batchShop.sections.filter((x: any) => x.kind === 'cook');
+    const tag = (r: any) => {
+      if (r.section === 'ahead') return { ...r, note: `Week 2 · freeze when home${r.note ? ` · ${r.note}` : ''}` };
+      if (cooks.length > 1 && !r.note) {
+        const sec = cooks.find((x: any) => x.key === r.section);
+        const d = sec?.title.match(/^For (.+?)'s cook/)?.[1];
+        if (d) return { ...r, note: `For ${d}'s cook` };
+      }
+      return r;
+    };
+    const mine = rows.filter((r) => r.section).map(tag);
+    raw = [
+      ...SHOP_WALK.map((w) => ({ cat: w.cat, label: w.label, items: mine.filter((r) => w.has.includes(r.category)) })),
+      { cat: 'added', label: 'Added by you', items: rows.filter((r) => !r.section) },
+    ].filter((g) => g.items.length > 0);
+  } else {
+    raw = CATEGORY_ORDER.map((cat: any) => ({ cat, label: (CATEGORY_NAMES as any)[cat], items: rows.filter((r) => r.category === cat) })).filter((g: any) => g.items.length > 0);
+  }
+  let groups = raw.map((g) => ({ ...g, items: g.items.map((r) => rowForStore(r, store, region)) }));
+  if (store === 'aldi') {
+    const away: any[] = [];
+    groups = groups.map((g) => ({ ...g, items: g.items.filter((r) => { if (!notAtAldi(r)) return true; if (!away.some((x) => x.key === r.key)) away.push(r); return false; }) })).filter((g) => g.items.length > 0);
+    if (away.length) groups.push({ cat: 'not-at-aldi', label: NOT_AT_ALDI_LABEL, items: away });
+  }
+  const undated = plan?.startPending === 'ask' || plan?.startPending === 'later';
+  return {
+    // GroceryListScreen's header line (a dated plan's range is planDateRange; /try/ plans are undated).
+    headerSub: batchShop ? `${undated ? (batchShop.days > 7 ? '2 weeks' : 'This week') : shortDay(batchShop.shopDate)}${!undated && batchShop.days > 7 ? ' · 2 weeks' : ''}` : 'Whole week',
+    notes: batchShop ? [batchShop.topUp?.line, batchShop.freezerLine].filter(Boolean) : [],
+    reminder: labelReminderFor(await loadMyAllergies()),
+    pill: `${shopChoiceFlag(region)}  ${shopChoiceLabel(region, shopStore)}`,
+    totals: { remaining: totals.remaining, ticked: totals.ticked },
+    doneBar: !!(undated && batchShop),
+    groups: groups.map((g) => ({
+      label: g.label,
+      items: g.items.map((r: any) => ({
+        key: r.key, name: r.name, amount: r.amount || '', own: !!r.own, wrap: !!r.wrapAmount,
+        atHome: r.batch?.atHome || null, freeze: !!r.batch?.freeze, forLine: r.note ?? mealsForLine(r.meals) ?? '',
+      })),
+    })),
   };
 }
 

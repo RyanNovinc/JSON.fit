@@ -5,7 +5,7 @@
 // listed and checked to carry no answers).
 //   node scripts/try-engines/browser-test.mjs [base url]   (default http://localhost:8711)
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 const BASE = process.argv[2] || 'http://localhost:8711';
@@ -45,6 +45,7 @@ const PROFILES = [
   { name: 'man gain 6 days bodyweight, picks', sex: 'male', lift: 'returning', gw: +8, route: 'bulk', active: 'moderate', diet: 'custom', meat: 'any', allergies: [], skip: ['mushrooms'], meals: '5', snacks: '2', dessert: '0', progress: 'reps', cooker: '7l_plus', cookers: 2, freezer: 60, pots: 'fortnight', store: 'aldi', bfReady: 'prep', chips: true, picks: 3, days: '6', length: '1_year', volume: '16-20', rep: 'mix', variety: 'variety', imperial: true },
   { name: 'vegan, capped, basic', sex: 'female', lift: 'advanced', gw: +25, route: 'capped', active: 'heavy', meat: 'vegan', allergies: ['Soy'], skip: [], meals: '2', snacks: '0', sleepSkip: true, dessert: 'ai_decide', store: 'woolworths', forMe: true, picks: 1, days: '3', length: '4_weeks', volume: '12-16', custom: 14, rep: 'heavier', preset: 3, weekSheet: true },
 ];
+const shotsTaken = new Set();
 let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
 (async () => {
   ws = new WebSocket(await connect());
@@ -110,6 +111,8 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
       await ev(`(function(){try{localStorage.removeItem('jsonfit_plan_pass')}catch(e){};return 1})()`).catch(() => {});
       await send('Page.navigate', { url: BASE + '/try/' });
       await until(`!!document.querySelector('.screen[data-screen="start"]')`);
+      // SHOTS=<folder>: full-page PNGs of the app-parity screens, the first time each shows at 400 wide (for side-by-sides with the app).
+      const shot = async (n) => { if (!process.env.SHOTS || width !== 400 || shotsTaken.has(n)) return; shotsTaken.add(n); await sleep(700); const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true }); writeFileSync(path.join(process.env.SHOTS, `try-${n}.png`), Buffer.from(r.data, 'base64')); };
       const overflow = async (n) => { const o = await ev(`document.documentElement.scrollWidth - window.innerWidth`); if (o > 1) bad(`step ${n}: ${o}px horizontal overflow`); if (await ev(`/\u2014/.test(document.body.innerText) || /meal replacement/i.test(document.body.innerText)`)) bad(`step ${n}: an em dash or a banned phrase on screen`); };
       const images = async (n) => {
         await ev(`Promise.all([...document.images].filter(i=>i.loading!=='lazy'||true).map(i=>{i.loading='eager';return i.complete?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})}))`);
@@ -264,7 +267,7 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
         const prog = await ev(`document.querySelector('.hpl').textContent + ' | ' + document.querySelector('.hmt').textContent + ' | ' + document.querySelectorAll('.scard').length + ' sessions'`);
         await click('#planRow'); await scr('blocks'); await overflow('blocks'); await images('blocks');
         await click('#pBuilt'); await until(`!!document.querySelector('.sheet.on [data-dec]')`); await ev(`document.querySelector('.sheet [data-dec]').click()`); await sleep(200); await ev(`document.querySelector('.sheet [data-close]').click()`); await sleep(400);
-        await go(); await scr('trainweek'); await overflow('trainweek'); await images('trainweek');
+        await go(); await scr('trainweek'); await overflow('trainweek'); await images('trainweek'); await shot('trainweek');
         await click('.nexth'); await scr('session'); await overflow('session'); await images('session');
         const ses = await ev(`document.querySelector('.xov').textContent + ' | ' + document.querySelectorAll('.xr .rir').length + ' RIR labels'`);
         if (await ev(`!!document.querySelector('.xcue')`)) { await click('.xcue'); await until(`!!document.querySelector('.sheet.on .cst')`); await ev(`dismiss=document.querySelector('.sheet-bg'); dismiss && dismiss.click()`); await sleep(400); }
@@ -303,7 +306,7 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
         for (let k = 0; k < 30; k++) {
           await until(`(function(){var s=document.querySelector('.screen'); return !!s && !s.querySelector('.loading') && !document.querySelector('.screen.out-l,.screen.out-r') && s.children.length>0})()`, 45000);
           const id = await ev(`document.querySelector('.screen').getAttribute('data-screen')`);
-          if (id === 'weekready') break;
+          if (id === 'mealhome') break;
           seenMeal.push(id); await overflow(id);
           if (id === 'diettype') { await opt(P.diet || 'balanced'); if (P.diet === 'custom') { await typeIn('[data-k="p"]', '30'); await typeIn('[data-k="c"]', '45'); await typeIn('[data-k="f"]', '25'); await sleep(400); } }
           else if (id === 'meat') await opt(P.meat);
@@ -437,22 +440,38 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
           await go();
         }
         console.log(`  meals: ${seenMeal.join(' > ')}`);
-        await scr('weekready', 20000); await overflow('weekready'); await images('weekready');
-        const ready = await ev(`document.querySelector('.screen .sub').textContent`);
-        await go(); await scr('today'); await overflow('today'); await images('today');
-        const nMeals = await ev(`document.querySelectorAll('.mc').length`);
-        console.log(`  week: ${ready} | ${nMeals} cards on day 1`);
-        if (!nMeals) bad('no meals');
-        for (let d = 2; d <= 7; d++) { await click(`[data-day="${d - 1}"]`); await sleep(60); }
-        await images('today');
-        await click('#shopBtn'); await scr('shop'); await overflow('shop');
-        const aisles = await ev(`document.querySelectorAll('.aisle').length`);
-        await click('[data-aisle]'); await click('.aisle[data-open="true"] .gi input');
-        const amts = await ev(`[...document.querySelectorAll('.aisle .gi small')].map(x=>x.textContent).join(' | ')`);
-        if (/Woolworths|Coles|McKenzie|\d{2,} ?tsp/.test(amts)) bad('shop amounts: ' + amts.slice(0, 200));
-        console.log(`  shop: ${aisles} aisles`);
-        // Back returns to the day.
-        await click('#backBtn'); await scr('today'); await click('#shopBtn'); await scr('shop');
+        // NutritionHomeScreen as a new plan opens it: NOT STARTED, Shop now, Week's shopping, Open list.
+        await scr('mealhome', 20000); await overflow('mealhome'); await images('mealhome');
+        const home = await ev(`[document.querySelector('.nh-date').textContent, [...document.querySelectorAll('.nh-cell')].map(c=>c.className.split(' ')[1]+':'+c.textContent).join(' '), document.querySelector('.nh-eyebrow').textContent, document.querySelector('.nh-title').textContent, document.querySelector('.nh-meta').textContent, document.getElementById('nhCta').textContent, document.querySelectorAll('.nh-round img,.nh-one').length + ' photos', document.querySelector('.nh-sec b').textContent + ' ' + document.querySelectorAll('.nh-pc').length + ' plates', document.querySelector('.nh-pinfo span').textContent].join(' | ')`);
+        console.log(`  home: ${home}`); await shot('home-shop');
+        if (!/^NOT STARTED \| now:SHOP todo:PREP todo:EAT \| THIS WEEK \| Week's shopping \| \d+ items? \| Open list \| [2-5] photos \| Day 1 [1-9]\d* plates \| Not Started · /.test(home)) bad('home: ' + home);
+        // A plate with no recipe (a My food, a no-cook lunch) opens the Make it sheet: its foods and amounts.
+        if (await ev(`!!document.querySelector('.nh-pc')`)) {
+          const opened = await ev(`(function(){var o=window.open; var hit=null; window.open=function(u){hit=u;return null}; var b=[...document.querySelectorAll('[data-plate]:not([disabled])')]; for (var i=0;i<b.length;i++){hit=null; b[i].click(); if(!hit && document.querySelector('.sheet .mk')) {window.open=o; return 'sheet'} } window.open=o; return hit?'page':'none'})()`);
+          if (opened === 'sheet') {
+            await until(`!!document.querySelector('.sheet.on .mk-l')`); await shot('make-it');
+            const mk = await ev(`document.querySelector('.sheet .mk-tb h2').textContent + ' | ' + document.querySelectorAll('.sheet .mk-l').length + ' lines'`);
+            console.log(`  make it: ${mk}`);
+            await ev(`document.querySelector('.sheet-bg').click()`); await sleep(400);
+          } else if (opened === 'none') bad('no plate opens anything');
+        }
+        await click('#nhCta'); await scr('shop'); await overflow('shop'); await images('shop');
+        const list = await ev(`[document.querySelector('.gl-t').textContent, document.querySelector('.gl-sub').textContent, document.querySelector('.gl-pill').textContent.trim(), [...document.querySelectorAll('.gl-seg button')].map(b=>b.textContent).join(' / '), [...document.querySelectorAll('.gl-gl')].map(x=>x.textContent).join(', '), document.getElementById('nextBtn').textContent].join(' | ')`);
+        console.log(`  shop: ${list}`); await shot('shopping-list');
+        if (!/^Shopping list \| (This week|2 weeks) \| .+ \| To buy · \d+ \/ Bought · 0 \| .+ \| Done shopping$/.test(list)) bad('shop: ' + list);
+        const nBefore = await ev(`document.querySelectorAll('.gl-row').length`);
+        await click('.gl-row'); await sleep(80);
+        const seg = await ev(`[...document.querySelectorAll('.gl-seg button')].map(b=>b.textContent).join(' / ')`);
+        if (!/Bought · 1$/.test(seg) || (await ev(`document.querySelectorAll('.gl-row').length`)) !== nBefore - 1) bad('shop tick: ' + seg);
+        await click('[data-seg="bought"]'); await sleep(60);
+        if ((await ev(`document.querySelector('.gl-gl').textContent`)) !== 'Latest first') bad('bought tab');
+        await click('[data-seg="toBuy"]');
+        // Done shopping: everything ticked, back to the home, now on Prep.
+        await go(); await scr('mealhome');
+        const prep = await ev(`[[...document.querySelectorAll('.nh-cell')].map(c=>c.className.split(' ')[1]+':'+c.textContent).join(' '), document.querySelector('.nh-title').textContent, document.querySelector('.nh-meta').textContent, document.getElementById('nhCta').textContent].join(' | ')`);
+        console.log(`  after shop: ${prep}`);
+        if (!/^done:SHOP now:PREP todo:EAT \| Meal prep \| .+ \| Start cooking$/.test(prep)) bad('home after shop: ' + prep);
+        await images('mealhome'); await shot('home-prep');
         // Back on the finish line: 100% with both plans, else training is still to do.
         await go(); await scr('alldone'); await overflow('alldone');
         const ad = await ev(`document.querySelector('.fov').textContent + ' | ' + document.querySelector('.ftl').textContent + ' | ' + document.querySelector('.spine .sp.goal small').textContent + ' | ' + document.getElementById('nextBtn').textContent`);
