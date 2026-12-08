@@ -1,5 +1,47 @@
 [
   {
+    "slug": "easing-in",
+    "title": "New or Coming Back? Start With Fewer Sets",
+    "description": "The first session back is the one that hurts, a break costs less than it feels like, and adding sets early does not clearly grow more muscle. Why Coast starts new and returning lifters lower.",
+    "date": "2027-01-12",
+    "readTime": "4 min read"
+  },
+  {
+    "slug": "rest-after-warm-ups",
+    "title": "How Long to Rest Between Sets, and After Warm-Ups",
+    "description": "Rest more than a minute for muscle and more than two for strength. Warm-up studies are mixed, and none tested how long to rest after one. What the papers used, and what Coast does.",
+    "date": "2027-01-05",
+    "readTime": "4 min read"
+  },
+  {
+    "slug": "half-a-set-for-triceps",
+    "title": "Why a Bench Press Counts as Half a Set for Triceps",
+    "description": "A set works more than one muscle. The largest analysis of training volume tested three ways to count that, and counting helper muscles at half fit the results best. Coast counts the same way.",
+    "date": "2026-12-29",
+    "readTime": "3 min read"
+  },
+  {
+    "slug": "what-counts-as-a-hard-set",
+    "title": "What Counts as a Hard Set",
+    "description": "Muscle grows a little more as sets end closer to failure, going all the way adds little, and most people guess their reps left about one too low. How Coast sets the target each week.",
+    "date": "2026-12-22",
+    "readTime": "4 min read"
+  },
+  {
+    "slug": "why-your-rep-range",
+    "title": "Any Rep Range Builds Muscle. So Why Is Yours 8 to 12?",
+    "description": "Heavy and light sets grow similar muscle when the sets are hard. Rep ranges change strength, comfort and time. Here is what the studies found and how Coast picks the ranges in your plan.",
+    "date": "2026-12-15",
+    "readTime": "4 min read"
+  },
+  {
+    "slug": "deload-fewer-days",
+    "title": "A Deload Week Can Be Fewer Days, Not Just Lighter Ones",
+    "description": "Coaches agree a deload can drop training days, exercises and reps as well as sets. What a panel of coaches, 246 lifters and the few trials say, and what Coast does in week six.",
+    "date": "2026-12-08",
+    "readTime": "4 min read"
+  },
+  {
     "slug": "sets-or-effort",
     "title": "Volume or Effort? What Actually Builds Muscle",
     "description": "Volume is the dial and effort is what makes a set count. The research supports both camps because they're describing one rule from opposite ends.",
