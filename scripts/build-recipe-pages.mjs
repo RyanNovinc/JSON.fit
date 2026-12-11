@@ -30,6 +30,7 @@
  */
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { addSecurityHead } from './security-head.mjs';
 import path from 'node:path';
 import { platesOf, canonicalPlate } from './meal-plate.mjs';
 
@@ -314,10 +315,10 @@ for (const slug of slugs) {
 `;
     for (const plate of plates) {
       mkdirSync(path.join(OUT_ROOT, slug, plate.id), { recursive: true });
-      writeFileSync(path.join(OUT_ROOT, slug, plate.id, 'index.html'), stub, 'utf8');
+      writeFileSync(path.join(OUT_ROOT, slug, plate.id, 'index.html'), addSecurityHead(stub), 'utf8');
       retiredPages++;
     }
-    writeFileSync(path.join(OUT_ROOT, slug, 'index.html'), stub, 'utf8');
+    writeFileSync(path.join(OUT_ROOT, slug, 'index.html'), addSecurityHead(stub), 'utf8');
     continue;
   }
 
@@ -335,7 +336,7 @@ for (const slug of slugs) {
     );
 
     mkdirSync(outDir, { recursive: true });
-    writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');
+    writeFileSync(path.join(outDir, 'index.html'), addSecurityHead(html), 'utf8');
 
     if (ogImage(slug, plate) === FALLBACK_OG_IMAGE) missingImages++;
     if (!meal.retired) sitemapUrls.push(url);
@@ -346,7 +347,7 @@ for (const slug of slugs) {
   // canonical plate; deliberately noindex so it can't compete with the real page.
   writeFileSync(
     path.join(OUT_ROOT, slug, 'index.html'),
-    `<!DOCTYPE html>
+    addSecurityHead(`<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -358,7 +359,7 @@ for (const slug of slugs) {
 <body><script>location.replace('/r/${slug}/${canon.id}/');</script>
 <p>Redirecting to <a href="/r/${slug}/${canon.id}/">${esc(meal.display_name)}</a>.</p></body>
 </html>
-`,
+`),
     'utf8',
   );
   redirects++;
@@ -373,7 +374,7 @@ const indexOut = replaceRegion(
   'r/index.html',
   true, // keep the markers — this file is the template for the next run
 );
-writeFileSync(TEMPLATE, indexOut, 'utf8');
+writeFileSync(TEMPLATE, addSecurityHead(indexOut), 'utf8');
 
 /* ---------- sitemap ---------- */
 

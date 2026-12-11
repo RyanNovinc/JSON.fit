@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; connect-src 'self' https://kmgao3kfmhtqu47poior5mbqce0nyxfx.lambda-url.ap-southeast-2.on.aws https://2w2wk18qp8.execute-api.ap-southeast-2.amazonaws.com https://eb6x42gp3h.execute-api.ap-southeast-2.amazonaws.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://2w2wk18qp8.execute-api.ap-southeast-2.amazonaws.com">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3C38HP30JG"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-3C38HP30JG');</script>
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>How we know: the research behind every number in Coast</title>
 <meta name="description" content="The 25 decisions Coast makes about your route, your training and your food, what the studies found, how confident we are, and the 42 research papers, each checked by hand.">
@@ -446,7 +448,7 @@
   var am=h.match(/^area-(route|training|meals)$/); if(am){ var fb=bar.querySelector('button[data-area="'+am[1]+'"]'); if(fb) fb.click(); }
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="/vendor/marked-12.0.2.min.js"></script>
 <script>
 "use strict";
 /* The reference files: this renders the SAME .md files at the site root that the app's rules were written from.

@@ -24,6 +24,7 @@
  */
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { addSecurityHead } from './scripts/security-head.mjs';
 import path from 'node:path';
 
 const SITE = 'https://getcoast.fit';
@@ -343,7 +344,7 @@ for (const meal of meals) {
   if (!meal || !meal.slug || !meal.display_name) { skipped++; continue; }
   const outDir = path.join(OUT_ROOT, meal.slug);
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(path.join(outDir, 'index.html'), renderPage(meal), 'utf8');
+  writeFileSync(path.join(outDir, 'index.html'), addSecurityHead(renderPage(meal)), 'utf8');
   const plate = canonicalPlate(meal);
   const method = methodsOf(meal, plate)[0] || null;
   const flags = [
