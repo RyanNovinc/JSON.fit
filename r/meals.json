@@ -12655,7 +12655,7 @@
    {
     "id": "spaghetti_bolognese_tub__potatoes",
     "display_name": "Spaghetti Bolognese with baby potatoes",
-    "description": "Lean mince in a rich tomato sauce with beef stock, Worcestershire and bay, cooked low all day. Pasta boiled fresh on the day.",
+    "description": "Lean mince in a rich tomato sauce with beef stock, Worcestershire and bay, cooked low all day. Baby potatoes on the day.",
     "base_serving_multiplier": 1,
     "assembly_time_minutes": 0,
     "additional_ingredients": [
@@ -12699,7 +12699,7 @@
    {
     "id": "spaghetti_bolognese_tub__rice",
     "display_name": "Spaghetti Bolognese with rice",
-    "description": "Lean mince in a rich tomato sauce with beef stock, Worcestershire and bay, cooked low all day. Pasta boiled fresh on the day.",
+    "description": "Lean mince in a rich tomato sauce with beef stock, Worcestershire and bay, cooked low all day. Microwave rice on the day.",
     "base_serving_multiplier": 1,
     "assembly_time_minutes": 0,
     "additional_ingredients": [
@@ -14106,7 +14106,7 @@
    {
     "id": "pulled_beef_ragu_pasta_tub__mash",
     "display_name": "Pulled Beef Ragu Pasta with mash",
-    "description": "Whole chuck steaks braised in passata until they shred into a thick ragu. Pasta boiled on the day.",
+    "description": "Whole chuck steaks braised in passata until they shred into a thick ragu. Quick mash on the day.",
     "base_serving_multiplier": 1,
     "assembly_time_minutes": 0,
     "additional_ingredients": [
@@ -14150,7 +14150,7 @@
    {
     "id": "pulled_beef_ragu_pasta_tub__gnocchi",
     "display_name": "Pulled Beef Ragu Pasta with gnocchi",
-    "description": "Whole chuck steaks braised in passata until they shred into a thick ragu. Pasta boiled on the day.",
+    "description": "Whole chuck steaks braised in passata until they shred into a thick ragu. Gnocchi boiled on the day.",
     "base_serving_multiplier": 1,
     "assembly_time_minutes": 0,
     "additional_ingredients": [
@@ -14193,7 +14193,7 @@
    {
     "id": "pulled_beef_ragu_pasta_tub__rice",
     "display_name": "Pulled Beef Ragu Pasta with rice",
-    "description": "Whole chuck steaks braised in passata until they shred into a thick ragu. Pasta boiled on the day.",
+    "description": "Whole chuck steaks braised in passata until they shred into a thick ragu. Microwave rice on the day.",
     "base_serving_multiplier": 1,
     "assembly_time_minutes": 0,
     "additional_ingredients": [
@@ -17587,7 +17587,7 @@
    {
     "id": "lentil_ragu_pasta_tub__gnocchi",
     "display_name": "Lentil Ragu Pasta with gnocchi",
-    "description": "Red lentils and mushrooms cooked into a thick tomato ragu. Pasta boiled on the day.",
+    "description": "Red lentils and mushrooms cooked into a thick tomato ragu. Gnocchi boiled on the day.",
     "base_serving_multiplier": 1,
     "assembly_time_minutes": 0,
     "additional_ingredients": [
@@ -17630,7 +17630,7 @@
    {
     "id": "lentil_ragu_pasta_tub__rice",
     "display_name": "Lentil Ragu Pasta with rice",
-    "description": "Red lentils and mushrooms cooked into a thick tomato ragu. Pasta boiled on the day.",
+    "description": "Red lentils and mushrooms cooked into a thick tomato ragu. Microwave rice on the day.",
     "base_serving_multiplier": 1,
     "assembly_time_minutes": 0,
     "additional_ingredients": [
@@ -18604,7 +18604,7 @@
    {
     "id": "beef_stew_and_crusty_bread_tub__mash",
     "display_name": "Beef Stew with mash",
-    "description": "Diced chuck, carrots and mushrooms in a rich beef gravy. No browning. Bread on the side.",
+    "description": "Diced chuck, carrots and mushrooms in a rich beef gravy. No browning. Quick mash on the day.",
     "base_serving_multiplier": 1,
     "assembly_time_minutes": 0,
     "additional_ingredients": [
@@ -21292,7 +21292,7 @@
    {
     "id": "chicken_cacciatore_and_pasta_tub__bread",
     "display_name": "Chicken Cacciatore with crusty bread",
-    "description": "Chicken thighs, tomatoes, capsicum and herbs, dumped in and left. Pasta boiled on the day.",
+    "description": "Chicken thighs, tomatoes, capsicum and herbs, dumped in and left. Bread on the side.",
     "base_serving_multiplier": 1,
     "assembly_time_minutes": 0,
     "additional_ingredients": [
@@ -21336,7 +21336,7 @@
    {
     "id": "chicken_cacciatore_and_pasta_tub__rice",
     "display_name": "Chicken Cacciatore with rice",
-    "description": "Chicken thighs, tomatoes, capsicum and herbs, dumped in and left. Pasta boiled on the day.",
+    "description": "Chicken thighs, tomatoes, capsicum and herbs, dumped in and left. Microwave rice on the day.",
     "base_serving_multiplier": 1,
     "assembly_time_minutes": 0,
     "additional_ingredients": [
@@ -29907,7 +29907,8 @@
      "key": "bread",
      "label": "Crusty bread",
      "image": "side_bread.png"
-    }
+    },
+    "image_filename": "batch_lemon_garlic_chicken_and_mushrooms__lemon_garlic_chicken_and_mushrooms_tub__bread.webp"
    }
   ],
   "methods": [
