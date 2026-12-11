@@ -19,6 +19,10 @@
  *
  * USAGE (from the repo root):
  *     npm run build:recipes
+ * Each app release: refresh r/meals.json from the app first (see the header of
+ * scripts/refresh-offered-meals.mjs: dump.sh <app worktree>, then refresh-offered-meals.mjs).
+ * Ingredients and steps come ONLY from meal.shown (the app's own formatted rows); the raw
+ * recipe fields are not embedded in the pages, so nothing on the site can format them its own way.
  * Run npm run build:social first if images/meals/ changed — the og:image URLs
  * written here assume images/social/ is current.
  *
@@ -115,15 +119,18 @@ function heroImage(meal, plate) {
   return file ? `${SITE}/images/meals/${slugifyImage(file)}` : '';
 }
 
-const amountText = (i) => {
-  if (i.base_amount == null) return '';
-  const n = Math.round(i.base_amount * 100) / 100;
-  if (i.unit === 'g' || i.unit === 'ml') return `${n} ${i.unit}`;
-  if (!i.unit || i.unit === 'count' || i.unit === 'unit') return `${n}`;
-  return `${n} ${i.unit}`;
+// The app's rows for a plate × method (scripts/app-meals/entry.ts).
+const shownOf = (meal, plate, method) => {
+  const byPlate = (meal.shown || {})[plate.id] || {};
+  return (method && byPlate[method.id]) || byPlate[Object.keys(byPlate)[0]] || null;
 };
-const ingName = (ing) => ing.display_name || ing.name || titleCase(ing.ingredient_id || ing.id || 'Ingredient');
-const stepText = (s) => (typeof s === 'string' ? s : (s && (s.summary || s.text)) || '');
+// The page embeds the meal without the raw recipe text: the renderer reads meal.shown only.
+function pageMeal(meal) {
+  const m = { ...meal };
+  m.methods = (meal.methods || []).map(({ ingredients, instructions, ...rest }) => rest);
+  m.plates = (meal.plates || []).map(({ additional_ingredients, additional_instructions, ...rest }) => rest);
+  return m;
+}
 
 /* ---------- head + schema ---------- */
 
@@ -132,14 +139,11 @@ function recipeSchema(meal, plate, url) {
   const m = plate.plate_macros || {};
   const img = heroImage(meal, plate);
 
-  const ingredients = ((method && method.ingredients) || meal.ingredients || [])
-    .concat(plate.additional_ingredients || [])
-    .map((i) => [amountText(i), ingName(i)].filter(Boolean).join(' '));
-
-  const steps = ((method && method.instructions) || meal.instructions || [])
-    .concat(plate.additional_instructions || [])
-    .map(stepText).filter(Boolean)
-    .map((text) => ({ '@type': 'HowToStep', text }));
+  const sh = shownOf(meal, plate, method);
+  const ingredients = sh ? [...sh.base, ...sh.plate].map((r) => [r.qty, r.name].filter(Boolean).join(' ')) : [];
+  const steps = sh
+    ? [...sh.base_steps, ...sh.plate_steps].map((st) => ({ '@type': 'HowToStep', text: (st.title ? `${st.title}. ` : '') + st.text }))
+    : [];
 
   const data = {
     '@context': 'https://schema.org',
@@ -280,7 +284,7 @@ const slugs = Object.keys(meals);
 
 const routes = {};
 const sitemapUrls = [];
-let pages = 0, redirects = 0, missingImages = 0;
+let pages = 0, redirects = 0, missingImages = 0, retiredPages = 0;
 
 for (const slug of slugs) {
   const meal = meals[slug];
@@ -293,6 +297,30 @@ for (const slug of slugs) {
   const canon = canonicalPlate(meal);
   routes[slug] = { canonical: canon.id, plates: plates.map((p) => p.id) };
 
+  // A meal the app no longer has: every old URL redirects to the meals page (noindex).
+  if (meal.retired) {
+    const stub = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="${SITE}/meals.html">
+<meta http-equiv="refresh" content="0;url=/meals.html">
+<title>${esc(meal.display_name)} | Coast</title>
+</head>
+<body><script>location.replace('/meals.html');</script>
+<p>This recipe is no longer in Coast. <a href="/meals.html">See the meals in the app</a>.</p></body>
+</html>
+`;
+    for (const plate of plates) {
+      mkdirSync(path.join(OUT_ROOT, slug, plate.id), { recursive: true });
+      writeFileSync(path.join(OUT_ROOT, slug, plate.id, 'index.html'), stub, 'utf8');
+      retiredPages++;
+    }
+    writeFileSync(path.join(OUT_ROOT, slug, 'index.html'), stub, 'utf8');
+    continue;
+  }
+
   for (const plate of plates) {
     const outDir = path.join(OUT_ROOT, slug, plate.id);
     const url = `${SITE}/r/${slug}/${plate.id}/`;
@@ -302,7 +330,7 @@ for (const slug of slugs) {
     html = replaceRegion(
       html,
       'DATA',
-      `<script>window.__ROUTES__=null;window.__RECIPE__=${jsonForScript({ slug, plateId: plate.id, meal })};</script>`,
+      `<script>window.__ROUTES__=null;window.__RECIPE__=${jsonForScript({ slug, plateId: plate.id, meal: pageMeal(meal) })};</script>`,
       'r/index.html',
     );
 
@@ -368,6 +396,34 @@ if (existsSync(SITEMAP)) {
   sitemapNote = `sitemap.xml — ${sitemapUrls.length} recipe URLs`;
 }
 
+/* ---------- llms-full.txt: the "## All N meals" list ---------- */
+
+// One line per offered meal from r/meals.json, so the list for AI crawlers changes with the app.
+const LLMS_FULL = path.resolve('llms-full.txt');
+if (existsSync(LLMS_FULL)) {
+  const hm = (n) => { n = Math.round(n || 0); const h = Math.floor(n / 60), r = n % 60; return h ? (r ? `${h} h ${r} min` : `${h} h`) : `${r} min`; };
+  const KIND = { slow_cooker: 'slow cooker', oven: 'oven bake', stove: 'big pot' };
+  const SECTION = { breakfast: 'Breakfast', dessert: 'Dessert', backup: 'Backup meal' };
+  const offered = Object.entries(meals).filter(([, m]) => !m.retired);
+  const lines = offered.map(([slug, m]) => {
+    const plate = canonicalPlate(m);
+    const pm = plate.plate_macros || {};
+    const method = (m.methods || [])[0] || {};
+    const per = m.batch ? 'per tub' : 'per serve';
+    const kind = m.batch ? `makes ${m.batch.tubs} tubs, Batch meal, ${KIND[m.batch.method] || m.batch.method}` : SECTION[(m.site || {}).section] || 'Meal';
+    return `- ${m.display_name}: ${Math.round(pm.kcal).toLocaleString('en-AU')} kcal, ${Math.round(pm.protein_g)} g protein ${per}, ${method.time_active_minutes} min hands-on, ${hm(method.time_total_minutes)} total, ${kind}. ${SITE}/r/${slug}/${plate.id}/`;
+  });
+  let txt = readFileSync(LLMS_FULL, 'utf8');
+  const head = txt.search(/^## All \d+ meals$/m);
+  const next = txt.indexOf('\n## ', head + 1);
+  if (head > -1 && next > -1) {
+    const intro = txt.slice(head, next).split('\n').slice(1).find((l) => l.startsWith('Each line:')) || '';
+    txt = txt.slice(0, head) + `## All ${offered.length} meals\n\n${intro}\n\n${lines.join('\n')}\n` + txt.slice(next);
+    writeFileSync(LLMS_FULL, txt, 'utf8');
+    console.log(`llms-full.txt: meal list regenerated (${offered.length} meals). Check the meal counts in its first lines, llms.txt and meals.html.`);
+  }
+}
+
 /* ---------- stale output ---------- */
 
 // Renaming a plate leaves its old directory behind, still indexed and still
@@ -391,7 +447,7 @@ for (const slug of readdirSync(OUT_ROOT, { withFileTypes: true })) {
 
 /* ---------- report ---------- */
 
-console.log(`\n${pages} plate pages across ${redirects} meals.`);
+console.log(`\n${pages} plate pages across ${redirects} meals; ${retiredPages} retired plate URLs redirect to /meals.html.`);
 console.log(`  r/<meal-slug>/<plate-id>/index.html   static head + inlined meal`);
 console.log(`  r/<meal-slug>/index.html              -> canonical plate (noindex)`);
 console.log(`  r/index.html                          ROUTES table refreshed`);

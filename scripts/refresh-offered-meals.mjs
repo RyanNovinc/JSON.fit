@@ -2,9 +2,15 @@
 /*
  * refresh-offered-meals.mjs: rebuild r/meals.json from the meals the app OFFERS.
  *
- *   sh scripts/app-meals/dump.sh ~/Desktop/Claude/worktrees/<app worktree>
- *   node scripts/refresh-offered-meals.mjs
+ * EACH APP RELEASE (from the site repo root; the app worktree is the build about to ship):
+ *   sh scripts/app-meals/dump.sh "<app worktree>"
+ *   node scripts/refresh-offered-meals.mjs [--side-photos "<dir of <main>__<plate>.png>"]
+ *   npm run build:social -- --side-photos "<same dir>"   (only if photos changed)
  *   node scripts/build-recipe-pages.mjs
+ *
+ * Ingredients and steps on the recipe pages are the app's own output (`shown`, made by
+ * scripts/app-meals/entry.ts with the app's formatting functions), printed verbatim by
+ * r/index.html. Never format amounts or rewrite step text on the site side.
  *
  * Since app 1.0.44 (batch meals) the app offers 37 batch mains (one pot, 8 tubs),
  * the breakfasts and the desserts; the old mains, snacks and sides are no longer
@@ -24,6 +30,7 @@
  * workout". Nothing else is reworded.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
 const DUMP = path.resolve('scripts/app-meals/out/offered.json');
@@ -35,6 +42,17 @@ if (!existsSync(DUMP)) {
   process.exit(1);
 }
 const { meals: offered, ingredients: ING } = JSON.parse(readFileSync(DUMP, 'utf8'));
+
+// Per-side photos (12 Dec 2026): <main_slug>__<plate_id>.png, one per serving side. Each becomes
+// images/meals/batch-<main>-<plate>.webp (760 px wide, q80) and that plate's image_filename, so a
+// plate page (and the meals list, via the default plate) shows its own side; plates without one
+// fall back to the main's photo.
+const argSide = process.argv.indexOf('--side-photos');
+const SIDE_DIR = argSide > -1 ? path.resolve(process.argv[argSide + 1]) : null;
+const sidePhoto = (slug, plateId) => `batch_${slug}__${plateId}.webp`;
+const IMG_DIR = path.resolve('images/meals');
+const slugImg = (f) => f.replace(/\.(png|jpe?g|webp)$/i, '').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').toLowerCase() + '.webp';
+let sideMade = 0;
 const previous = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
 const retiredBefore = existsSync(RETIRED) ? JSON.parse(readFileSync(RETIRED, 'utf8')) : {};
 
@@ -81,7 +99,9 @@ const steps = (list) => (list || []).map((s) => {
 function shape(meal) {
   const m = JSON.parse(JSON.stringify(meal));
   const flags = m._flags || {};
+  const shown = m._shown || {};
   delete m._flags;
+  delete m._shown;
   const isBatch = !!m.batch;
   m.site = {
     section: isBatch ? 'batch' : m.cuisine === 'smoothie' ? 'backup' : flags.breakfast ? 'breakfast' : 'dessert',
@@ -106,7 +126,17 @@ function shape(meal) {
     // The site's photo of a batch main: images/meals/batch-<slug>.webp (760 px, from the app's photo).
     m.app_image_filename = m.image_filename;
     m.image_filename = `batch_${m.slug}.webp`;
-    for (const p of m.plates) delete p.image_filename;
+    for (const p of m.plates) {
+      delete p.image_filename;
+      const src = SIDE_DIR && path.join(SIDE_DIR, `${m.slug}__${p.id}.png`);
+      const file = sidePhoto(m.slug, p.id);
+      const out = path.join(IMG_DIR, slugImg(file));
+      if (src && existsSync(src)) {
+        execFileSync('cwebp', ['-quiet', '-q', '80', '-resize', '760', '0', src, '-o', out]);
+        sideMade++;
+      }
+      if (existsSync(out)) p.image_filename = file;
+    }
     const b = m.batch;
     m.batch = {
       method: b.method, vessel: b.vessel, tubs: b.tubs, tub_weight_g: b.tub_weight_g,
@@ -116,7 +146,10 @@ function shape(meal) {
     };
     delete m.sources;
   }
-  return cleanDeep(m);
+  const cleaned = cleanDeep(m);
+  // What the app shows, verbatim (no text rules): the app is the source of truth.
+  cleaned.shown = shown;
+  return cleaned;
 }
 
 /* ---------- order: batch mains, breakfasts, desserts, backup meals (app order within each) ----------
@@ -134,7 +167,11 @@ for (const m of shaped) out[m.slug] = m;
 const retired = { ...retiredBefore };
 for (const [slug, meal] of Object.entries(previous)) {
   if (out[slug] || retired[slug] || meal.retired) continue;
-  retired[slug] = cleanDeep({ ...meal, retired: true });
+  retired[slug] = { slug, display_name: meal.display_name, retired: true, plates: (meal.plates || []).map((p) => ({ id: p.id, display_name: p.display_name })) };
+}
+// Retired meals keep only what their redirect pages need (build-recipe-pages.mjs).
+for (const [slug, meal] of Object.entries(retired)) {
+  retired[slug] = { slug, display_name: meal.display_name, retired: true, plates: (meal.plates || []).map((p) => ({ id: p.id, display_name: p.display_name })) };
 }
 for (const slug of Object.keys(retired)) if (out[slug]) delete retired[slug]; // offered again
 
@@ -143,4 +180,7 @@ writeFileSync(RETIRED, JSON.stringify(retired, null, 1) + '\n');
 
 const count = (s) => shaped.filter((m) => m.site.section === s).length;
 console.log(`r/meals.json: ${shaped.length} offered (${count('batch')} batch mains, ${count('breakfast')} breakfasts, ${count('dessert')} desserts, ${count('backup')} backup meals; ${shaped.filter((m) => m.site.breakfast && m.site.dessert).length} counted as both breakfast and dessert)`);
+if (SIDE_DIR) console.log(`side photos: ${sideMade} written to images/meals/ from ${SIDE_DIR}`);
+const noPhoto = shaped.filter((m) => m.batch && !existsSync(path.join(IMG_DIR, slugImg(m.image_filename)))).map((m) => m.slug);
+if (noPhoto.length) console.warn(`⚠ no images/meals photo for: ${noPhoto.join(', ')}`);
 console.log(`r/meals-retired.json: ${Object.keys(retired).length} meals no longer offered (pages kept, with a note)`);

@@ -52,7 +52,7 @@
     "30 ml Worcestershire sauce",
     "1 tsp Dried thyme",
     "1 tsp Ground black pepper",
-    "2 Dried bay leaves",
+    "2 (for the batch) Dried bay leaves",
     "650 ml Water",
     "1000 g Peas (frozen)",
     "350 g Instant mashed potato flakes (dry)",
@@ -63,39 +63,39 @@
   "recipeInstructions": [
     {
       "@type": "HowToStep",
-      "text": "Peel and dice the brown onion."
+      "text": "Prep. Peel and dice the brown onion."
     },
     {
       "@type": "HowToStep",
-      "text": "Pour 650 ml water into the slow cooker. Add the whole sachet. Stir until no dry powder is left. Add the whole tub of tomato paste. Add 30 ml (6 tsp) Worcestershire sauce. Add 1 tsp dried thyme. Add 1 tsp black pepper. Add 2 bay leaves. Add all the diced brown onion. Add both bags of frozen peas."
+      "text": "Gravy first. Pour 650 ml water into the slow cooker. Add the whole sachet. Stir until no dry powder is left. Add the whole tub of tomato paste. Add 30 ml (6 tsp) Worcestershire sauce. Add 1 tsp dried thyme. Add 1 tsp black pepper. Add 2 bay leaves. Add all the diced brown onion. Add both bags of frozen peas."
     },
     {
       "@type": "HowToStep",
-      "text": "Crumble all 3 packs of mince (1.5 kg) into the sauce in small pieces. Stir hard with the masher until no big lumps are left."
+      "text": "Mince in raw. Crumble all 3 packs of mince (1.5 kg) into the sauce in small pieces. Stir hard with the masher until no big lumps are left."
     },
     {
       "@type": "HowToStep",
-      "text": "Lid on, LOW for 6 hours (or HIGH for 3½), until the mince is cooked through with no pink left."
+      "text": "Cook. Lid on, LOW for 6 hours (or HIGH for 3½), until the mince is cooked through with no pink left."
     },
     {
       "@type": "HowToStep",
-      "text": "Fish out both bay leaves. Skim the fat off the top with the ladle. Mash a few times to break up any clumps."
+      "text": "Skim. Fish out both bay leaves. Skim the fat off the top with the ladle. Mash a few times to break up any clumps."
     },
     {
       "@type": "HowToStep",
-      "text": "Share the filling between the 8 tubs (about 2½ ladles each)."
+      "text": "Divide the filling. Share the filling between the 8 tubs (about 2½ ladles each)."
     },
     {
       "@type": "HowToStep",
-      "text": "If the pack gives different amounts, follow the pack. Stir the whole pack of potato flakes into 1.1 L boiling water and 500 ml milk until smooth."
+      "text": "Make the mash. If the pack gives different amounts, follow the pack. Stir the whole pack of potato flakes into 1.1 L boiling water and 500 ml milk until smooth."
     },
     {
       "@type": "HowToStep",
-      "text": "Spread an eighth of the mash over each tub. Share the whole 100 g bag of parmesan between the tubs, a small handful on each. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them."
+      "text": "Top the tubs. Spread an eighth of the mash over each tub. Share the whole 100 g bag of parmesan between the tubs, a small handful on each. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them."
     },
     {
       "@type": "HowToStep",
-      "text": "Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Mash-topped tubs heat best with the lid ajar and a 1-minute rest before eating."
+      "text": "On the day. Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75°C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Mash-topped tubs heat best with the lid ajar and a 1-minute rest before eating."
     }
   ],
   "nutrition": {
@@ -304,6 +304,13 @@ footer{border-top:1px solid var(--border);padding:1.5rem;text-align:center}
 .ing-row .pantry{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);border:1px solid var(--border);border-radius:999px;padding:.1rem .4rem;margin-left:.4rem;vertical-align:middle}
 .ing-yield{font-size:.85rem;color:var(--text-2);margin:-.2rem 0 .8rem}
 .step-text b{color:var(--text);font-weight:600}
+.step-title{display:block;margin-bottom:.15rem}
+.step-food{margin-top:.55rem;border-left:2px solid var(--border);padding-left:.7rem}
+.step-food-row{display:flex;justify-content:space-between;gap:1rem;font-size:.8rem;color:var(--text-3);line-height:1.5}
+.step-food-row .qty{font-family:'DM Mono',monospace;color:var(--text-2);flex-shrink:0}
+.step-food-row .from{font-style:italic;flex-shrink:0}
+.store-line{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--text-3);margin:0 0 .8rem}
+.prep-note{font-size:.82rem;color:var(--text-3);line-height:1.55;margin-top:1rem}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
 .facts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .section.timejoin{margin-top:-1.5rem}
@@ -368,7 +375,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem;text-align:center}
 
 <div class="vmodal" id="vmodal"><button class="vmodal-close" aria-label="Close">&#10005;</button><div class="vmodal-slot"></div></div>
 
-<script>window.__ROUTES__=null;window.__RECIPE__={"slug":"cottage_pie","plateId":"cottage_pie_tub","meal":{"slug":"cottage_pie","display_name":"Cottage Pie","cuisine":"australian","cuisine_detail":"australian","primary_protein":"beef","produces_servings":8,"eligible_slots":["lunch","dinner","second_lunch","early_dinner"],"min_scale":1,"max_scale":1,"flex_ingredient_id":"beef_mince_lean","contains_allergens":["Dairy","Gluten/Wheat","Soy","Fish"],"image_filename":"batch_cottage_pie.webp","group":"Pasta & oven bakes","techniques":[],"meal_prep":{"strategy":"full","prep_note":"Cook the whole pot: 8 tubs.","storage":{"fridge_days":3,"freeze_months":3}},"plates":[{"id":"cottage_pie_tub","display_name":"Cottage Pie","description":"Lean mince, peas and gravy cooked in the slow cooker, then each tub topped with mash and parmesan.","base_serving_multiplier":1,"assembly_time_minutes":0,"additional_ingredients":[],"additional_instructions":[{"summary":"Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Mash-topped tubs heat best with the lid ajar and a 1-minute rest before eating.","substeps":["Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Mash-topped tubs heat best with the lid ajar and a 1-minute rest before eating."],"title":"On the day","phase":"day_of"}],"plate_macros":{"kcal":706,"protein_g":55.8,"carbs_g":65.8,"fat_g":24,"fiber_g":9.7,"sat_fat_g":12.2,"sodium_mg":991},"side":{"key":"none","label":"Just the tub"}}],"methods":[{"id":"slow_cooker","display_name":"Slow Cooker","equipment_required":["slow_cooker"],"tools":["kettle","mixing_bowl","chopping_board","sharp_knife","measuring_jug","measuring_spoons","wooden_spoon","ladle","masher","tubs"],"time_active_minutes":13,"time_total_minutes":380,"skill_min":1,"shortcut_level":"shortcut","ingredients":[{"ingredient_id":"beef_mince_lean","base_amount":1500,"unit":"g","scaling":"flex","notes":"Raw, broken up into the sauce.","pack":"3 × 500 g packs lean (4-star) beef mince","stage":"pot","display_name":"Beef mince, lean (~90/10)"},{"ingredient_id":"cottage_pie_recipe_base","base_amount":40,"unit":"g","scaling":"scales","pack":"1 cottage pie or shepherd's pie recipe-base sachet, about 40 g","stage":"pot","display_name":"Cottage pie or shepherd's pie recipe base (sachet)"},{"ingredient_id":"tomato_paste","base_amount":140,"unit":"g","scaling":"scales","notes":"The whole tub.","pack":"1 × 140 g tub no-added-salt tomato paste (sold as a Leggo's 2-pack: 1 tub; or a single Macro Organic NAS tub at Woolworths)","stage":"pot","nutrient_row":"tomato_paste_nas","display_name":"Tomato paste"},{"ingredient_id":"brown_onion","base_amount":150,"unit":"g","scaling":"scales","notes":"Diced.","pack":"1 brown onion","stage":"pot","display_name":"Brown onion"},{"ingredient_id":"worcestershire_sauce","base_amount":30,"unit":"ml","scaling":"scales","pack":"pantry","stage":"pot","display_name":"Worcestershire sauce"},{"ingredient_id":"thyme_dried","base_amount":1,"unit":"tsp","scaling":"scales","pack":"pantry","stage":"pot","display_name":"Dried thyme","pantry_negligible":true},{"ingredient_id":"black_pepper_ground","base_amount":1,"unit":"tsp","scaling":"scales","pack":"pantry","stage":"pot","display_name":"Ground black pepper","pantry_negligible":true},{"ingredient_id":"bay_leaves_dried","base_amount":2,"unit":"count","scaling":"scales","pack":"pantry","stage":"pot","display_name":"Dried bay leaves","pantry_negligible":true},{"ingredient_id":"water","base_amount":650,"unit":"ml","scaling":"scales","stage":"pot","display_name":"Water","pantry_negligible":true},{"ingredient_id":"peas","base_amount":1000,"unit":"g","scaling":"scales","notes":"Two bags.","pack":"2 × 500 g bags frozen peas","stage":"pot","display_name":"Peas (frozen)"},{"ingredient_id":"instant_mash_flakes","base_amount":350,"unit":"g","scaling":"scales","notes":"Made up with 1.1 L boiling water and 500 ml milk.","pack":"1 × 350 g pack instant mashed potato (Deb)","stage":"end","display_name":"Instant mashed potato flakes (dry)"},{"ingredient_id":"water","base_amount":1100,"unit":"ml","scaling":"scales","notes":"Boiling, for the mash.","stage":"end","display_name":"Water","pantry_negligible":true},{"ingredient_id":"milk_reduced_fat","base_amount":500,"unit":"ml","scaling":"scales","pack":"pantry","stage":"end","display_name":"Milk, reduced fat (lite)"},{"ingredient_id":"parmesan_grated","base_amount":100,"unit":"g","scaling":"scales","notes":"Over the mash.","pack":"1 × 100 g grated parmesan","stage":"end","display_name":"Parmesan (grated)"}],"instructions":[{"summary":"Peel and dice the brown onion.","substeps":["Peel and dice the brown onion."],"title":"Prep"},{"summary":"Pour 650 ml water into the slow cooker. Add the whole sachet. Stir until no dry powder is left. Add the whole tub of tomato paste. Add 30 ml (6 tsp) Worcestershire sauce. Add 1 tsp dried thyme. Add 1 tsp black pepper. Add 2 bay leaves. Add all the diced brown onion. Add both bags of frozen peas.","substeps":["Pour 650 ml water into the slow cooker. Add the whole sachet. Stir until no dry powder is left. Add the whole tub of tomato paste. Add 30 ml (6 tsp) Worcestershire sauce. Add 1 tsp dried thyme. Add 1 tsp black pepper. Add 2 bay leaves. Add all the diced brown onion. Add both bags of frozen peas."],"title":"Gravy first"},{"summary":"Crumble all 3 packs of mince (1.5 kg) into the sauce in small pieces. Stir hard with the masher until no big lumps are left.","substeps":["Crumble all 3 packs of mince (1.5 kg) into the sauce in small pieces. Stir hard with the masher until no big lumps are left."],"title":"Mince in raw"},{"summary":"Lid on, LOW for 6 hours (or HIGH for 3½), until the mince is cooked through with no pink left.","substeps":["Lid on, LOW for 6 hours (or HIGH for 3½), until the mince is cooked through with no pink left."],"title":"Cook"},{"summary":"Fish out both bay leaves. Skim the fat off the top with the ladle. Mash a few times to break up any clumps.","substeps":["Fish out both bay leaves. Skim the fat off the top with the ladle. Mash a few times to break up any clumps."],"title":"Skim"},{"summary":"Share the filling between the 8 tubs (about 2½ ladles each).","substeps":["Share the filling between the 8 tubs (about 2½ ladles each)."],"title":"Divide the filling"},{"summary":"If the pack gives different amounts, follow the pack. Stir the whole pack of potato flakes into 1.1 L boiling water and 500 ml milk until smooth.","substeps":["If the pack gives different amounts, follow the pack. Stir the whole pack of potato flakes into 1.1 L boiling water and 500 ml milk until smooth."],"title":"Make the mash"},{"summary":"Spread an eighth of the mash over each tub. Share the whole 100 g bag of parmesan between the tubs, a small handful on each. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them.","substeps":["Spread an eighth of the mash over each tub. Share the whole 100 g bag of parmesan between the tubs, a small handful on each. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them."],"title":"Top the tubs"}]}],"batch":{"method":"slow_cooker","vessel":"5.5–6 L slow cooker","tubs":8,"tub_weight_g":[630,630],"hands_on_minutes":13,"total_minutes":380,"storage_tier":"freezes","freezer_note":"Freezes 3 months. Instant mash freezes well, unlike potato chunks in a stew.","reheat":"Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Mash-topped tubs heat best with the lid ajar and a 1-minute rest before eating.","divide":"8 tubs, each about 1½ ladles / 320 g of filling topped with a big scoop / 250 g of mash","side":"nothing; the mash is on top","leftovers":"Half a 1 L milk carton is treated as a fridge staple."},"site":{"section":"batch","breakfast":false,"dessert":false,"quick_or_made_ahead":true,"blender":false},"variants":[],"app_image_filename":"cottage_pie.png"}};</script>
+<script>window.__ROUTES__=null;window.__RECIPE__={"slug":"cottage_pie","plateId":"cottage_pie_tub","meal":{"slug":"cottage_pie","display_name":"Cottage Pie","cuisine":"australian","cuisine_detail":"australian","primary_protein":"beef","produces_servings":8,"eligible_slots":["lunch","dinner","second_lunch","early_dinner"],"min_scale":1,"max_scale":1,"flex_ingredient_id":"beef_mince_lean","contains_allergens":["Dairy","Gluten/Wheat","Soy","Fish"],"image_filename":"batch_cottage_pie.webp","group":"Pasta & oven bakes","techniques":[],"meal_prep":{"strategy":"full","prep_note":"Cook the whole pot: 8 tubs.","storage":{"fridge_days":3,"freeze_months":3}},"plates":[{"id":"cottage_pie_tub","display_name":"Cottage Pie","description":"Lean mince, peas and gravy cooked in the slow cooker, then each tub topped with mash and parmesan.","base_serving_multiplier":1,"assembly_time_minutes":0,"plate_macros":{"kcal":706,"protein_g":55.8,"carbs_g":65.8,"fat_g":24,"fiber_g":9.7,"sat_fat_g":12.2,"sodium_mg":991},"side":{"key":"none","label":"Just the tub"}}],"methods":[{"id":"slow_cooker","display_name":"Slow Cooker","equipment_required":["slow_cooker"],"tools":["kettle","mixing_bowl","chopping_board","sharp_knife","measuring_jug","measuring_spoons","wooden_spoon","ladle","masher","tubs"],"time_active_minutes":13,"time_total_minutes":380,"skill_min":1,"shortcut_level":"shortcut"}],"batch":{"method":"slow_cooker","vessel":"5.5–6 L slow cooker","tubs":8,"tub_weight_g":[630,630],"hands_on_minutes":13,"total_minutes":380,"storage_tier":"freezes","freezer_note":"Freezes 3 months. Instant mash freezes well, unlike potato chunks in a stew.","reheat":"Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75 °C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Mash-topped tubs heat best with the lid ajar and a 1-minute rest before eating.","divide":"8 tubs, each about 1½ ladles / 320 g of filling topped with a big scoop / 250 g of mash","side":"nothing; the mash is on top","leftovers":"Half a 1 L milk carton is treated as a fridge staple."},"site":{"section":"batch","breakfast":false,"dessert":false,"quick_or_made_ahead":true,"blender":false},"variants":[],"app_image_filename":"cottage_pie.png","shown":{"cottage_pie_tub":{"slow_cooker":{"title":"Cottage Pie","store_line":"1 pot · Fridge 3 days · Freezer 3 months","portions":8,"steps_line":"9 steps · slow cooker · 13m hands-on","base":[{"name":"Beef mince, lean (~90/10)","qty":"1500 g","note":"Raw, broken up into the sauce."},{"name":"Cottage pie or shepherd's pie recipe base (sachet)","qty":"40 g"},{"name":"Tomato paste","qty":"140 g","note":"The whole tub."},{"name":"Brown onion","qty":"150 g","note":"Diced."},{"name":"Worcestershire sauce","qty":"30 ml"},{"name":"Dried thyme","qty":"1 tsp"},{"name":"Ground black pepper","qty":"1 tsp"},{"name":"Dried bay leaves","qty":"2 (for the batch)"},{"name":"Water","qty":"650 ml"},{"name":"Peas (frozen)","qty":"1000 g","note":"Two bags."},{"name":"Instant mashed potato flakes (dry)","qty":"350 g","note":"Made up with 1.1 L boiling water and 500 ml milk."},{"name":"Water","qty":"1100 ml","note":"Boiling, for the mash."},{"name":"Milk, reduced fat (lite)","qty":"500 ml"},{"name":"Parmesan (grated)","qty":"100 g","note":"Over the mash."}],"plate":[],"kit":["Slow cooker, 5.5 to 6 L","Kettle","Bowl","Board and knife","Jug and measuring spoons","Wooden spoon","Ladle","Masher","Tubs"],"prep_note":"Cook the whole pot: 8 tubs.","base_steps":[{"title":"Prep","text":"Peel and dice the brown onion.","food":[{"name":"Brown onion","qty":"150 g"}]},{"title":"Gravy first","text":"Pour 650 ml water into the slow cooker. Add the whole sachet. Stir until no dry powder is left. Add the whole tub of tomato paste. Add 30 ml (6 tsp) Worcestershire sauce. Add 1 tsp dried thyme. Add 1 tsp black pepper. Add 2 bay leaves. Add all the diced brown onion. Add both bags of frozen peas.","food":[{"name":"Water","qty":"650 ml"},{"name":"Water","qty":"1100 ml"},{"name":"Tomato paste","qty":"140 g"},{"name":"Worcestershire sauce","qty":"30 ml"},{"name":"Dried thyme","qty":"1 tsp"},{"name":"Ground black pepper","qty":"1 tsp"},{"name":"Dried bay leaves","qty":"2 (for the batch)"},{"name":"Brown onion","qty":"from step 1"},{"name":"Peas (frozen)","qty":"1000 g"}]},{"title":"Mince in raw","text":"Crumble all 3 packs of mince (1.5 kg) into the sauce in small pieces. Stir hard with the masher until no big lumps are left.","food":[{"name":"Beef mince, lean (~90/10)","qty":"1500 g"},{"name":"Worcestershire sauce","qty":"from step 2"}]},{"title":"Cook","text":"Lid on, LOW for 6 hours (or HIGH for 3½), until the mince is cooked through with no pink left.","food":[{"name":"Beef mince, lean (~90/10)","qty":"from step 3"}]},{"title":"Skim","text":"Fish out both bay leaves. Skim the fat off the top with the ladle. Mash a few times to break up any clumps.","food":[{"name":"Dried bay leaves","qty":"from step 2"}]},{"title":"Divide the filling","text":"Share the filling between the 8 tubs (about 2½ ladles each).","food":[]},{"title":"Make the mash","text":"If the pack gives different amounts, follow the pack. Stir the whole pack of potato flakes into 1.1 L boiling water and 500 ml milk until smooth.","food":[{"name":"Instant mashed potato flakes (dry)","qty":"350 g"},{"name":"Water","qty":"from step 2"},{"name":"Water","qty":"from step 2"},{"name":"Milk, reduced fat (lite)","qty":"500 ml"}]},{"title":"Top the tubs","text":"Spread an eighth of the mash over each tub. Share the whole 100 g bag of parmesan between the tubs, a small handful on each. Lids off until the steam stops (no more than an hour). Lid on: 3 days' tubs in the fridge, the rest in the freezer. Don't stack them.","food":[{"name":"Parmesan (grated)","qty":"100 g"}]}],"plate_steps":[{"title":"On the day","text":"Microwave, lid ajar, 3–4 minutes, stir, then 1–2 minutes until steaming hot (75°C). Reheat once only. From frozen: thaw overnight in the fridge; eat within 24 hours. Mash-topped tubs heat best with the lid ajar and a 1-minute rest before eating.","food":[]}]}}}}};</script>
 
 <script>
 (function(){
@@ -384,12 +391,11 @@ footer{border-top:1px solid var(--border);padding:1.5rem;text-align:center}
   };
 
   // ── State ──
-  var meal = null, plateIdx = 0, methodIdx = 0, servings = 1, variantIdx = 0;
+  var meal = null, plateIdx = 0, methodIdx = 0, variantIdx = 0;
 
   // ── Helpers ──
   function esc(s){ if(s==null) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
   function titleCase(s){ return String(s||'').replace(/(^|[\s_-])(\w)/g,function(_,sep,ch){return sep.replace(/[_-]/,' ')+ch.toUpperCase();}); }
-  function clampPortions(n){ n=parseInt(n,10); if(isNaN(n)||n<1) return 1; return Math.min(n,CONFIG.MAX_PORTIONS); }
 
   function slugifyImage(f){
     if(!f) return '';
@@ -453,46 +459,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem;text-align:center}
     return CONFIG.IMAGE_BASE+slugifyImage(file).replace(/\.(png|jpe?g)$/i,'.webp');
   }
 
-  // Ingredient display name — prefer explicit names, fall back to title-cased id
-  function ingName(ing){
-    // Just what the ingredient is: the part before any comma or bracket.
-    var n=String(ing.display_name || ing.name || titleCase(ing.ingredient_id || ing.id || 'Ingredient'));
-    var short=n.split(/[,(]/)[0].trim();
-    return short || n;
-  }
-  // Plain-text fractions for counts and spoon units — "1 1/2", not the tiny
-  // unicode "\u00bd" glyphs, which are unreadable at ingredient-row size.
-  // Never renders a nonzero amount as 0 — 2 eggs across 5 servings shows 1/3, not 0.
-  function niceFraction(n){
-    var whole=Math.floor(n), frac=n-whole;
-    var table=[[0,''],[0.25,'1/4'],[1/3,'1/3'],[0.5,'1/2'],[2/3,'2/3'],[0.75,'3/4'],[1,'']];
-    var best=table[0], bd=99;
-    for(var i=0;i<table.length;i++){var d=Math.abs(frac-table[i][0]); if(d<bd){bd=d;best=table[i];}}
-    if(best[0]===1){whole+=1; best=[0,''];}
-    if(whole===0&&!best[1]) return n>0?String(Math.round(n*100)/100):'0';
-    if(!best[1]) return String(whole);
-    return whole>0 ? whole+' '+best[1] : best[1];
-  }
-  function formatAmount(amt, unit){
-    if(amt==null) return '';
-    var u=String(unit||'').toLowerCase();
-    if(u===''||u==='unit'||u==='count') return niceFraction(amt);
-    if(u==='tsp'||u==='tbsp') return niceFraction(amt)+' '+u;
-    if(u==='cloves'||u==='clove'){ var c=niceFraction(amt); return c+(amt===1?' clove':' cloves'); }
-    if(u!=='g'&&u!=='ml'&&u!=='kg'&&u!=='l') return niceFraction(amt)+' '+unit;
-    var rounded=Math.round(amt*10)/10;
-    return rounded+unit;
-  }
-
-  // A step may be a string, {summary,...}, or {text,...}
-  function stepText(step){
-    if(typeof step==='string') return step;
-    return (step && (step.summary||step.text)) || '';
-  }
-  function stepHTML(step){
-    var t=esc(stepText(step));
-    return (step && step.title) ? '<b>'+esc(step.title)+'.</b> '+t : t;
-  }
+  // No amount or name formatting here: ingredient rows and steps arrive formatted by the app (meal.shown).
   function isBatch(){ return !!(meal && meal.batch); }
   function storageText(){
     var st=(meal.meal_prep||{}).storage; if(!st) return '';
@@ -571,7 +538,8 @@ footer{border-top:1px solid var(--border);padding:1.5rem;text-align:center}
     }
 
     // Title (plate name) + cuisine line
-    document.getElementById('title').textContent = plate.display_name || meal.display_name;
+    var _sh=shownFor(plate, method);
+    document.getElementById('title').textContent = (_sh&&_sh.title) || plate.display_name || meal.display_name;
     var sec=(meal.site||{}).section;
     var cuisineLine = isBatch() ? 'Batch meal \u00b7 '+meal.batch.tubs+' tubs' : (sec==='backup' ? 'Backup meal' : titleCase(meal.cuisine||'Meal'));
     if((meal.plates||[]).length>1) cuisineLine += ' \u00b7 '+meal.plates.length+' ways to serve';
@@ -610,94 +578,62 @@ footer{border-top:1px solid var(--border);padding:1.5rem;text-align:center}
     return '<div class="macro-cell"><div class="macro-val'+(hl?' hl':'')+'">'+esc(String(v))+'</div><div class="macro-lbl">'+esc(label)+'</div></div>';
   }
 
+  // Ingredients and steps are the APP's own output (meal.shown[plate][method], made by
+  // scripts/app-meals/entry.ts with the app's formatting functions in the app's default view:
+  // one pot / one portion). Printed as they are: nothing is formatted or scaled here, so the
+  // page says exactly what the app's recipe screen says.
+  function shownFor(plate, method){
+    var s=meal.shown||{}; var byPlate=s[plate.id]||{};
+    return (method&&byPlate[method.id])||byPlate[Object.keys(byPlate)[0]]||null;
+  }
+  function ingRow(r){
+    return '<div class="ing-row"><span class="ing-name">'+esc(r.name)+(r.note?'<small>'+esc(r.note)+'</small>':'')+'</span>'+(r.qty?'<span class="ing-amt">'+esc(r.qty)+'</span>':'')+'</div>';
+  }
   function renderIngredients(plate, method){
     var sec=document.getElementById('ing-section');
-    var vd=variantMethodData(method);
-    var baseIngs=(vd&&vd.ingredients)||(method&&method.ingredients)||meal.ingredients||[];
-    var plateIngs=plate.additional_ingredients||[];
-    if(!baseIngs.length && !plateIngs.length){ sec.style.display='none'; return; }
+    var sh=shownFor(plate, method);
+    if(!sh || (!sh.base.length && !sh.plate.length)){ sec.style.display='none'; return; }
     sec.style.display='';
-
-    var baseServings = meal.produces_servings || 1;
     var html='';
-    if(isBatch()){
-      // Whole-pot amounts, exactly as the app lists them, with the shop pack under each.
-      var b=meal.batch;
-      var brow=function(ing, each){
-        var amt=formatAmount(ing.base_amount, ing.unit)+(each?' per tub':'');
-        var pack=(ing.pack&&ing.pack!=='pantry')?ing.pack:'';
-        return '<div class="ing-row"><span class="ing-name">'+esc(ingName(ing))+(ing.pack==='pantry'?'<span class="pantry">pantry</span>':'')+'</span><span class="ing-amt">'+esc(amt)+'</span></div>';
-      };
-      html+=baseIngs.map(function(i){return brow(i,false);}).join('');
-      if(plateIngs.length){
-        html+='<div class="sub-eyebrow" style="margin-top:1.25rem">On the day, per tub</div>';
-        html+=plateIngs.map(function(i){return brow(i,true);}).join('');
-      }
-      document.getElementById('ing-list').innerHTML=html;
-      document.getElementById('servings-ctrl').style.display='none';
-      return;
-    }
-    function rows(list, perServing){
-      return list.map(function(ing){
-        var raw=(ing.base_amount!=null)?ing.base_amount:null;
-        var amtStr;
-        if(raw!=null){
-          var u=String(ing.unit||'').toLowerCase();
-          if(ing.scaling==='fixed' && (u===''||u==='unit'||u==='count') && perServing>1){
-            // Batch-fixed aromatics (bay leaves etc.): whole-batch amount, never divided.
-            amtStr=formatAmount(raw, ing.unit)+' (for the batch)';
-          } else {
-            var scaled = raw * servings / Math.max(1, perServing);
-            amtStr=formatAmount(scaled, ing.unit);
-          }
-        } else {
-          amtStr = ing.amount!=null ? formatAmount(ing.amount*servings, ing.unit) : '';
-        }
-        return '<div class="ing-row"><span class="ing-name">'+esc(ingName(ing))+'</span>'+(amtStr?'<span class="ing-amt">'+esc(amtStr)+'</span>':'')+'</div>';
-      }).join('');
-    }
-    if(baseIngs.length){
-      if(plateIngs.length) html+='<div class="sub-eyebrow">For the base</div>';
-      html+=rows(baseIngs, baseServings);
-    }
-    if(plateIngs.length){
+    html+='<p class="store-line">'+esc([sh.portions+' '+(sh.portions===1?'portion':'portions'), sh.store_line].filter(Boolean).join(' \u00b7 '))+'</p>';
+    if(sh.plate.length) html+='<div class="sub-eyebrow">For the base</div>';
+    html+=sh.base.map(ingRow).join('');
+    if(sh.plate.length){
       html+='<div class="sub-eyebrow" style="margin-top:1.25rem">To plate it up</div>';
-      html+=rows(plateIngs, 1);
+      html+=sh.plate.map(ingRow).join('');
     }
+    if(sh.kit.length){
+      html+='<div class="sub-eyebrow" style="margin-top:1.25rem">Kit</div>';
+      html+=sh.kit.map(function(k){return ingRow({name:k,qty:''});}).join('');
+    }
+    if(sh.prep_note) html+='<p class="prep-note">'+esc(sh.prep_note)+'</p>';
     document.getElementById('ing-list').innerHTML=html;
-
-    // Show/hide servings stepper depending on whether amounts are scalable
-    var scalable = baseIngs.concat(plateIngs).some(function(i){return i.base_amount!=null||i.amount!=null;});
-    document.getElementById('servings-ctrl').style.display = scalable ? '' : 'none';
-    document.getElementById('servings-val').textContent = servings;
   }
 
+  function stepFoodHTML(food){
+    if(!food||!food.length) return '';
+    return '<div class="step-food">'+food.map(function(f){
+      return '<div class="step-food-row"><span>'+esc(f.name)+'</span><span class="'+(/^from step /.test(f.qty)?'from':'qty')+'">'+esc(f.qty)+'</span></div>';
+    }).join('')+'</div>';
+  }
   function renderSteps(plate, method){
     var sec=document.getElementById('step-section');
-    var vds=variantMethodData(method);
-    var baseSteps=(vds&&vds.instructions)||(method&&method.instructions)||meal.instructions||[];
-    var plateSteps=plate.additional_instructions||[];
-    if(!baseSteps.length && !plateSteps.length){ sec.style.display='none'; return; }
+    var sh=shownFor(plate, method);
+    if(!sh || (!sh.base_steps.length && !sh.plate_steps.length)){ sec.style.display='none'; return; }
     sec.style.display='';
-
-    var total=baseSteps.length+plateSteps.length;
-    var t = method ? ((method.time_total_minutes||0)+variantExtraTotal()) : 0;
-    t += (plate.assembly_time_minutes||0);
-    var metaTxt = total+' step'+(total===1?'':'s')+(formatTime(t)?' · ~'+formatTime(t):'');
-    document.getElementById('step-meta').textContent = metaTxt;
-
+    document.getElementById('step-meta').textContent = sh.steps_line;
     var html='', n=0;
     function block(list,label){
       var s='';
-      if(label && (baseSteps.length&&plateSteps.length)) s+='<div class="sub-eyebrow" style="margin-top:1rem">'+esc(label)+'</div>';
+      if(label && sh.plate_steps.length) s+='<div class="sub-eyebrow" style="margin-top:1rem">'+esc(label)+'</div>';
       list.forEach(function(st){
         n++;
-        s+='<div class="step-row"><div class="step-num">'+n+'</div><div class="step-text">'+stepHTML(st)+'</div></div>';
+        s+='<div class="step-row"><div class="step-num">'+n+'</div><div class="step-text">'+(st.title?'<b class="step-title">'+esc(st.title)+'</b>':'')+'<span>'+esc(st.text)+'</span>'+stepFoodHTML(st.food)+'</div></div>';
       });
       return s;
     }
-    html+=block(baseSteps,isBatch()?'Cook day':'Cook the base');
-    html+=block(plateSteps,isBatch()?'On the day':'Plate it up');
+    html+=block(sh.base_steps,'Cook the base');
+    html+=block(sh.plate_steps,'Plate it up');
     document.getElementById('step-list').innerHTML=html;
   }
 
@@ -765,8 +701,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem;text-align:center}
         (bb.side?'<p><b>With it:</b> '+esc(bb.side.replace(/\.?$/,'.'))+'</p>':'')+
       '</div></div>';
     } else if(stTxt){
-      var pn=(meal.meal_prep||{}).prep_note;
-      keepsBlock='<div class="section"><span class="eyebrow">Fridge and freezer</span><div class="keeps"><p><b>Keeps:</b> '+esc(stTxt)+'.</p>'+(pn?'<p>'+esc(pn)+'</p>':'')+'</div></div>';
+      keepsBlock='<div class="section"><span class="eyebrow">Fridge and freezer</span><div class="keeps"><p><b>Keeps:</b> '+esc(stTxt)+'.</p></div></div>';
     }
 
     var html =
@@ -798,12 +733,6 @@ footer{border-top:1px solid var(--border);padding:1.5rem;text-align:center}
       // Ingredients
       '<div class="section" id="ing-section" style="display:none">'+
         '<div class="section-head"><span class="eyebrow">Ingredients</span>'+
-          '<div class="servings" id="servings-ctrl">'+
-            '<span class="servings-lbl">Portions</span>'+
-            '<button class="step-btn" id="serv-minus">\u2212</button>'+
-            '<span class="servings-val" id="servings-val">1</span>'+
-            '<button class="step-btn" id="serv-plus">+</button>'+
-          '</div>'+
         '</div>'+
         '<div id="ing-list"></div>'+
       '</div>'+
@@ -887,9 +816,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem;text-align:center}
     });
 
     // Servings stepper
-    var minus=document.getElementById('serv-minus'), plus=document.getElementById('serv-plus');
-    if(minus) minus.addEventListener('click',function(){ servings=clampPortions(servings-1); renderDynamic(); });
-    if(plus) plus.addEventListener('click',function(){ servings=clampPortions(servings+1); renderDynamic(); });
+
 
     // Steps accordion (button — toggles aria-expanded for screen readers)
     var stepHeader=document.getElementById('step-header');
@@ -906,12 +833,12 @@ footer{border-top:1px solid var(--border);padding:1.5rem;text-align:center}
     var m=activeMacros(plate)||{};
     var img=imageUrl(plate);
     var ingredients=[];
-    var baseI=(method&&method.ingredients)||meal.ingredients||[];
-    var plateI=plate.additional_ingredients||[];
-    baseI.concat(plateI).forEach(function(i){ ingredients.push(ingName(i)); });
     var steps=[];
-    var baseS=(method&&method.instructions)||meal.instructions||[];
-    (baseS).concat(plate.additional_instructions||[]).forEach(function(s){ var t=stepText(s); if(t) steps.push({"@type":"HowToStep","text":t}); });
+    var sh=shownFor(plate, method);
+    if(sh){
+      sh.base.concat(sh.plate).forEach(function(r){ ingredients.push([r.qty,r.name].filter(Boolean).join(' ')); });
+      sh.base_steps.concat(sh.plate_steps).forEach(function(st){ var t=(st.title?st.title+'. ':'')+st.text; if(t) steps.push({"@type":"HowToStep","text":t}); });
+    }
 
     var data={
       "@context":"https://schema.org","@type":"Recipe",
@@ -1056,7 +983,6 @@ footer{border-top:1px solid var(--border);padding:1.5rem;text-align:center}
     meal=data;
     plateIdx=initialPlateIdx(wantedPlateId); methodIdx=0;
     // Made-ahead recipes (brownies, egg muffins) open on the whole batch, as the app lists them.
-    servings=Math.min(Math.max(1,meal.produces_servings||1),CONFIG.MAX_PORTIONS);
     renderShell();
     renderDynamic();
     showState('state-content');

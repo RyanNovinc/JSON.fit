@@ -40,6 +40,8 @@ const QUALITY_LADDER = [82, 76, 70, 64, 58, 52, 45];
 
 const FORCE = process.argv.includes('--force');
 const MEALS_ONLY = process.argv.includes('--meals-only');
+// --side-photos <dir>: the full-size per-side PNGs (<main>__<plate>.png), better card sources than the 760 px webps.
+const SIDE_DIR = process.argv.includes('--side-photos') ? process.argv[process.argv.indexOf('--side-photos') + 1] : null;
 const APP_DIR = process.argv.includes('--app') ? process.argv[process.argv.indexOf('--app') + 1] : null;
 
 /* ---------- helpers ---------- */
@@ -126,7 +128,8 @@ for (const [slug, meal] of Object.entries(meals)) {
   for (const plate of meal.plates || []) {
     // Only worth its own card when the plate actually looks different.
     if (!plate.image_filename || plate.image_filename === meal.image_filename) continue;
-    const plateSrc = resolveSource(plate.image_filename);
+    const sidePng = SIDE_DIR ? path.join(SIDE_DIR, `${slug}__${plate.id}.png`) : null;
+    const plateSrc = (sidePng && existsSync(sidePng)) ? sidePng : resolveSource(plate.image_filename);
     if (plateSrc) {
       jobs.push({
         out: path.join(OUT_DIR, slug, `${plate.id}.jpg`),

@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 /**
+ * DO NOT USE (superseded): it writes raw recipe data the recipe pages no longer render. Use
+ * scripts/app-meals/dump.sh + scripts/refresh-offered-meals.mjs (see that file's header).
+ *
  * refresh-meals.cjs — rebuild r/meals.json from the app's source data.
  *
  *   node scripts/refresh-meals.cjs --app ~/Desktop/AI-Workout-Generator
