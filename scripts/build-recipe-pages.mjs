@@ -32,7 +32,9 @@
  * Run npm run build:social first if images/meals/ changed — the og:image URLs
  * written here assume images/social/ is current.
  *
- * Then commit r/<meal-slug>/, r/index.html and sitemap.xml.
+ * It also writes the meal cards into meals.html (see the meals.html block below).
+ *
+ * Then commit r/<meal-slug>/, r/index.html, meals.html and sitemap.xml.
  */
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
@@ -438,6 +440,37 @@ if (existsSync(SITEMAP)) {
   sitemapNote = `sitemap.xml — ${sitemapUrls.length} recipe URLs`;
 }
 
+/* ---------- meals.html: the meal cards and filter chips, written into the HTML ---------- */
+
+// The cards were drawn only by JavaScript, so crawlers found no link to any recipe. The page's
+// own <script id="meal-cards"> (pure builders) runs here on r/meals.json, the same file the page
+// fetches, and its output goes into #chips and #grid. On load the page keeps them as they are.
+const MEALS_HTML = path.resolve('meals.html');
+let mealsNote = 'meals.html not found — skipped';
+if (existsSync(MEALS_HTML)) {
+  let page = readFileSync(MEALS_HTML, 'utf8');
+  const cardsSrc = (page.match(/<script id="meal-cards">([\s\S]*?)<\/script>/) || [])[1];
+  if (!cardsSrc) { console.error('meals.html: no <script id="meal-cards">. The build needs it to write the meal list.'); process.exit(1); }
+  const ctx = { window: {} };
+  vm.runInNewContext(cardsSrc, ctx, { filename: 'meals.html#meal-cards' });
+  const all = ctx.mealList(JSON.parse(readFileSync(MEALS_JSON, 'utf8')));
+  const swap = (re, fn, what) => {
+    if (!re.test(page)) { console.error(`meals.html: ${what} not found. Update the meals.html block in build-recipe-pages.mjs.`); process.exit(1); }
+    page = page.replace(re, fn);
+  };
+  swap(/(<div class="chips" id="chips" aria-label="Filter meals">)[\s\S]*?(<\/div><!-- \/chips)/, (_, a, b) => a + ctx.chipsHTML(all, 'all') + b, 'the #chips region');
+  swap(/<div class="loading" id="loading"[^>]*>/, () => '<div class="loading" id="loading" style="display:none">', 'the #loading element');
+  swap(/<div class="grid" id="grid"[^>]*>[\s\S]*?(<\/div><!-- \/grid)/, (_, b) => '<div class="grid" id="grid">' + ctx.featuredOrder(all).map(ctx.cardHTML).join('') + b, 'the #grid region');
+  const schemaTag = `<script type="application/ld+json" id="meal-list-schema">${jsonForScript(ctx.listSchema(all))}</script>`;
+  if (/<script type="application\/ld\+json" id="meal-list-schema">[\s\S]*?<\/script>/.test(page)) {
+    page = page.replace(/<script type="application\/ld\+json" id="meal-list-schema">[\s\S]*?<\/script>/, () => schemaTag);
+  } else {
+    page = page.replace('</head>', () => `${schemaTag}\n</head>`);
+  }
+  writeFileSync(MEALS_HTML, addSecurityHead(page), 'utf8');
+  mealsNote = `meals.html — ${all.length} meal cards written into the HTML`;
+}
+
 /* ---------- llms-full.txt: the "## All N meals" list ---------- */
 
 // One line per offered meal from r/meals.json, so the list for AI crawlers changes with the app.
@@ -494,6 +527,7 @@ console.log(`  r/<meal-slug>/<plate-id>/index.html   static head + inlined meal`
 console.log(`  r/<meal-slug>/index.html              -> canonical plate (noindex)`);
 console.log(`  r/index.html                          ROUTES table refreshed`);
 console.log(`  ${sitemapNote}`);
+console.log(`  ${mealsNote}`);
 if (missingImages) {
   console.warn(`\n⚠ ${missingImages} page(s) fell back to ${FALLBACK_OG_IMAGE} — run "npm run build:social" first.`);
 }
