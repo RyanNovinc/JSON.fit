@@ -1230,10 +1230,10 @@ function renderCTA(type) {
       <p class="cta-secondary-text">${type === 'plan' ? 'Get Coast free, then come back here and tap Add my plan to the app.' : 'Get Coast free to import this ' + (type === 'meal' ? 'meal plan' : 'workout') + '.'}</p>
 
       <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;align-items:center;">
-        <a href="${APP_STORE_URL}" class="app-store-link" onclick="gtag('event','share_page_app_store_click',{type:'${type}',platform:'ios'})">
+        <a href="${APP_STORE_URL}" class="app-store-link" data-store="ios" onclick="gtag('event','share_page_app_store_click',{type:'${type}',platform:'ios'})">
           <img src="https://getcoast.fit/images/App_Store.svg" alt="Download on the App Store" onerror="this.outerHTML='<span style=&quot;display:inline-block;padding:0.75rem 1.5rem;border:1px solid var(--border);border-radius:10px;color:var(--text);font-weight:600;font-size:0.9rem;&quot;>Download on the App Store</span>'">
         </a>
-        <a href="${PLAY_STORE_URL}" class="app-store-link" onclick="gtag('event','share_page_app_store_click',{type:'${type}',platform:'android'})">
+        <a href="${type === 'plan' ? playStoreUrlFor(getShareId()) : PLAY_STORE_URL}" class="app-store-link" data-store="android" onclick="gtag('event','share_page_app_store_click',{type:'${type}',platform:'android'})">
           <img src="https://getcoast.fit/en_badge_web_generic.png" alt="Get it on Google Play" style="height:64px;margin:-10px 0;" onerror="this.outerHTML='<span style=&quot;display:inline-block;padding:0.75rem 1.5rem;border:1px solid var(--border);border-radius:10px;color:var(--text);font-weight:600;font-size:0.9rem;&quot;>Get it on Google Play</span>'">
         </a>
       </div>
@@ -1344,9 +1344,45 @@ function setupDebugPanel() {
   window.addEventListener('beforeunload', () => dlog('beforeunload event'));
 }
 
+// ── A plan that survives the install (12 Dec 2026) ──
+// Most people who tap an AI assistant's "Open in Coast" do not have Coast yet. So the plan
+// link goes with them to the store, and the app's first open finds it (app
+// utils/installPlanLink.ts) and opens the plan instead of starting from scratch:
+//   Android  the Play link carries referrer=coast_plan=<id> (Google Play Install Referrer)
+//   iOS      the link is copied as they leave for the App Store; the first open looks once
+// Nothing else is copied, and only on a plan page.
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+function playStoreUrlFor(shareId) {
+  return shareId ? PLAY_STORE_URL + '&referrer=' + encodeURIComponent('coast_plan=' + shareId) : PLAY_STORE_URL;
+}
+function keepPlanLink(shareId) {
+  if (!shareId || !/^[A-Za-z0-9]{8}$/.test(shareId)) return;
+  const url = 'https://getcoast.fit/p/' + shareId;
+  dlog('keepPlanLink', url);
+  try {
+    // Must run inside the tap. As a URL and as text, so iOS sees a link on the clipboard.
+    if (navigator.clipboard && window.ClipboardItem && ClipboardItem.supports && ClipboardItem.supports('text/uri-list')) {
+      navigator.clipboard.write([new ClipboardItem({
+        'text/plain': new Blob([url], { type: 'text/plain' }),
+        'text/uri-list': new Blob([url], { type: 'text/uri-list' }),
+      })]).catch(function (e) { dlog('clipboard.write failed', String(e)); });
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).catch(function (e) { dlog('writeText failed', String(e)); });
+    }
+  } catch (e) { dlog('keepPlanLink error', String(e)); }
+}
+function setupPlanStoreLinks() {
+  if (!document.body.classList.contains('type-plan')) return;
+  const id = getShareId();
+  document.querySelectorAll('a[data-store="ios"]').forEach(function (a) {
+    a.addEventListener('click', function () { keepPlanLink(id); });
+  });
+}
+
 function setupOpenInAppButton() {
   const btn = document.getElementById('open-in-app-btn');
   if (!btn) return;
+  const isPlan = document.body.classList.contains('type-plan');
 
   // IMPORTANT: use the app's custom scheme (json-app://), NOT the universal link.
   // iOS refuses to hand a universal link to the app when it targets the SAME
@@ -1360,6 +1396,8 @@ function setupOpenInAppButton() {
     const shareId = getShareId();
     const appUrl = 'json-app://p/' + shareId;
     const wasHidden = document.hidden;
+    // Copied now, while this is still the tap: the store fallback below runs 2 s later.
+    if (isPlan && !IS_ANDROID) keepPlanLink(shareId);
 
     if (typeof gtag === 'function') {
       gtag('event', 'share_page_open_in_app_click');
@@ -1379,7 +1417,8 @@ function setupOpenInAppButton() {
         if (typeof gtag === 'function') {
           gtag('event', 'share_page_fallback_to_app_store');
         }
-        window.location.href = APP_STORE_URL;
+        // Each phone to its own store (Android used to land on the App Store page).
+        window.location.href = IS_ANDROID ? (isPlan ? playStoreUrlFor(shareId) : PLAY_STORE_URL) : APP_STORE_URL;
       }
     }, FALLBACK_DELAY_MS);
   });
@@ -1540,6 +1579,7 @@ async function init() {
     }
 
     setupOpenInAppButton();
+    setupPlanStoreLinks();
     setupInteractions();
     setupDebugPanel();
     showState('state-content');
