@@ -10,8 +10,14 @@
  *
  * HOW: r/index.html is the template, not a thing to duplicate. We read it,
  * swap the block between BUILD:HEAD-START/END for the static head, and drop the
- * meal object into BUILD:DATA. The body, CSS and renderer are byte-identical to
+ * meal object into BUILD:DATA. The CSS and renderer are byte-identical to
  * the interactive page — edit r/index.html and re-run, never edit the output.
+ *
+ * The recipe itself (title, macros, ingredients, steps) is also written into the
+ * body, so crawlers that don't run JavaScript see it. It is not a second renderer:
+ * we run the page's own <script id="recipe-renderer"> here in Node (shellHTML(),
+ * pure strings, no DOM) with the same meal object the page inlines, and on load
+ * the page keeps that HTML as it is and only adds its listeners.
  *
  * The same pass writes the ROUTES table back into r/index.html so the
  * query-string page can bounce ?meal=&plate= straight to the static URL, and
@@ -32,6 +38,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { addSecurityHead } from './security-head.mjs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { platesOf, canonicalPlate } from './meal-plate.mjs';
 
 const SITE = 'https://getcoast.fit';
@@ -135,6 +142,19 @@ function pageMeal(meal) {
 
 /* ---------- head + schema ---------- */
 
+// "<Dish>: Slow Cooker Meal Prep, 54 g Protein | Coast". The kind of recipe comes from
+// the meal's own data (batch method, or the section the app lists it under) and the
+// protein from this plate's own macros, the same number the page shows.
+const BATCH_KIND = { slow_cooker: 'Slow Cooker Meal Prep', oven: 'Oven Bake Meal Prep', stove: 'One Pot Meal Prep' };
+const SECTION_KIND = { breakfast: 'Breakfast', dessert: 'Dessert', backup: 'Protein Shake' };
+function pageTitle(meal, plate) {
+  const name = plate.display_name || meal.display_name;
+  const kind = meal.batch ? BATCH_KIND[meal.batch.method] : SECTION_KIND[(meal.site || {}).section];
+  const p = num((plate.plate_macros || {}).protein_g);
+  const tail = [kind, p != null ? `${Math.round(p)} g Protein` : ''].filter(Boolean).join(', ');
+  return `${name}${tail ? `: ${tail}` : ''} | Coast`;
+}
+
 function recipeSchema(meal, plate, url) {
   const method = fastestMethod(meal);
   const m = plate.plate_macros || {};
@@ -218,7 +238,7 @@ function buildHead(meal, plate, slug, mealCount) {
 
   const schema = recipeSchema(meal, plate, url);
 
-  return `<title>${esc(name)} | Coast</title>
+  return `<title>${esc(pageTitle(meal, plate))}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(url)}">
 <meta property="og:type" content="article">
@@ -283,6 +303,26 @@ if (existsSync(RETIRED_JSON)) {
 const template = readFileSync(TEMPLATE, 'utf8');
 const slugs = Object.keys(meals);
 
+// The page's own renderer, run once in a bare context; it hands back shellHTML() for a plate.
+const rendererSrc = (template.match(/<script id="recipe-renderer">([\s\S]*?)<\/script>/) || [])[1];
+if (!rendererSrc) {
+  console.error('No <script id="recipe-renderer"> in r/index.html. The build needs it to write the recipe into each page.');
+  process.exit(1);
+}
+const prerender = {};
+vm.runInNewContext(rendererSrc, { window: { __PRERENDER__: prerender } }, { filename: 'r/index.html#recipe-renderer' });
+const LOADING_ON = '<div class="state active" id="state-loading">';
+const CONTENT_EMPTY = '<div class="state" id="state-content"><div class="content" id="content-inner"></div></div>';
+function withBody(html, meal, plate) {
+  if (!html.includes(LOADING_ON) || !html.includes(CONTENT_EMPTY)) {
+    console.error('r/index.html: the loading / content states changed. Update withBody() in build-recipe-pages.mjs.');
+    process.exit(1);
+  }
+  return html
+    .replace(LOADING_ON, '<div class="state" id="state-loading">')
+    .replace(CONTENT_EMPTY, `<div class="state active" id="state-content"><div class="content" id="content-inner">${prerender.render(pageMeal(meal), plate.id)}</div></div>`);
+}
+
 const routes = {};
 const sitemapUrls = [];
 let pages = 0, redirects = 0, missingImages = 0, retiredPages = 0;
@@ -334,6 +374,7 @@ for (const slug of slugs) {
       `<script>window.__ROUTES__=null;window.__RECIPE__=${jsonForScript({ slug, plateId: plate.id, meal: pageMeal(meal) })};</script>`,
       'r/index.html',
     );
+    html = withBody(html, meal, plate);
 
     mkdirSync(outDir, { recursive: true });
     writeFileSync(path.join(outDir, 'index.html'), addSecurityHead(html), 'utf8');
