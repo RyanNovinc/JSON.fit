@@ -1,0 +1,6 @@
+# Commits that changed every page without changing what it says.
+# scripts/sitemap-lastmod.mjs skips them when it dates a page (git blame can use this file too:
+# git config blame.ignoreRevsFile .git-blame-ignore-revs).
+
+# Harden the site: CSP + referrer meta on every page (12 Dec 2026)
+01c4038aaa4495d8ed6668ffb5c52d68d8e9bb43

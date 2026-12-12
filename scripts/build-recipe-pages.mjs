@@ -42,6 +42,7 @@ import { addSecurityHead } from './security-head.mjs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { platesOf, canonicalPlate } from './meal-plate.mjs';
+import { gitLastmod } from './sitemap-lastmod.mjs';
 
 const SITE = 'https://getcoast.fit';
 const MEALS_JSON = path.resolve('r/meals.json');
@@ -423,9 +424,11 @@ writeFileSync(TEMPLATE, addSecurityHead(indexOut), 'utf8');
 
 let sitemapNote = 'sitemap.xml not found — skipped';
 if (existsSync(SITEMAP)) {
+  // lastmod: the last commit that changed the page (today if it changed in this build).
   const today = new Date().toISOString().slice(0, 10);
+  const lastmod = (loc) => gitLastmod(path.relative(process.cwd(), path.join(OUT_ROOT, ...loc.slice(`${SITE}/r/`.length).split('/').filter(Boolean)))) || today;
   const block = sitemapUrls.map((loc) =>
-    `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>`
+    `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod(loc)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>`
   ).join('\n');
 
   let xml = readFileSync(SITEMAP, 'utf8');
