@@ -177,10 +177,6 @@ Each with the confidence label the app shows (strong, good, or best estimate) an
 - [Your Rest Timer Is Probably Wrong](https://getcoast.fit/blog/why-rest-periods-matter.html) (2026-04-15): Most fitness apps default to 60-90 seconds between sets. The research says that's too short for trained lifters. Here's what the evidence actually shows.
 - [Why Your Volume Tracking Is Lying to You](https://getcoast.fit/blog/why-volume-counting-matters.html) (2026-04-08): Most fitness apps either ignore secondary muscle work or count it the same as direct work. Both are wrong. Here's the evidence-based middle ground.
 - [Why Your Workout Plan Should Tell You When to Push](https://getcoast.fit/blog/why-rir-matters.html) (2026-04-01): Most fitness apps give you sets and reps but never tell you how hard to actually train. The research is clear: proximity to failure is the variable that drives muscle growth.
-- [Coast vs MyFitnessPal vs MacroFactor vs Hevy](https://getcoast.fit/blog/json-fit-vs-competitors.html) (2026-03-25): An honest comparison of what each app does well, where it falls short, and where Coast fits in.
-- [Why You Don't Need Another AI Subscription for Fitness](https://getcoast.fit/blog/why-no-ai-subscription.html) (2026-03-19): You're already paying for ChatGPT or Claude. Why are fitness apps charging you again for the same thing?
-- [How to Create a Personalised Meal Plan with Claude](https://getcoast.fit/blog/meal-plan-claude.html) (2026-03-14): Optional: have your own AI write a custom meal plan and import it into Coast for the grocery list and meal prep. The app does this itself now; this is for people who want their own AI involved.
-- [How to Generate a 12-Week Hypertrophy Program with ChatGPT](https://getcoast.fit/blog/chatgpt-hypertrophy-program.html) (2026-03-08): A step-by-step tutorial walking through the full workflow, from setup to AI prompt to imported program, ready to track.
 
 ## Training programs
 

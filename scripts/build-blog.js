@@ -23,6 +23,11 @@
  * It only edits the regions between the marker comments in blog.html, so the
  * nav, styles and footer stay hand-editable. Running it with no due changes
  * produces an identical file (nothing for git to commit).
+ *
+ * "noindex": true on a post (posts.json) keeps it on the blog page but out of
+ * sitemap.xml and llms-full.txt (taken out if it is there). Its HTML carries
+ * <meta name="robots" content="noindex,follow">. Used for the old
+ * bring-your-own-AI posts, which no longer describe the app.
  */
 
 const fs = require('fs');
@@ -129,12 +134,16 @@ fs.writeFileSync(blogPath, html);
 // --- 4: sitemap.xml and llms-full.txt (due posts only, added once) ---
 // Oldest first, so that when several are due at once the newest ends on top
 // of the llms-full list.
-const oldestFirst = live.slice().reverse();
+const oldestFirst = live.filter(p => !p.noindex).reverse();
+const hidden = posts.filter(p => p.noindex).map(p => `${SITE_URL}/${LIVE_DIR}/${p.slug}.html`);
 let listed = 0;
 
 const sitemapPath = path.join(ROOT, 'sitemap.xml');
 if (fs.existsSync(sitemapPath)) {
   let sitemap = fs.readFileSync(sitemapPath, 'utf8');
+  for (const loc of hidden) {
+    sitemap = sitemap.replace(/  <url>\n[\s\S]*?  <\/url>\n/g, (block) => (block.includes(`<loc>${loc}</loc>`) ? '' : block));
+  }
   for (const p of oldestFirst) {
     const loc = `${SITE_URL}/${LIVE_DIR}/${p.slug}.html`;
     if (sitemap.includes(`<loc>${loc}</loc>`)) continue;
@@ -150,6 +159,7 @@ if (fs.existsSync(sitemapPath)) {
 const llmsPath = path.join(ROOT, 'llms-full.txt');
 if (fs.existsSync(llmsPath)) {
   let llms = fs.readFileSync(llmsPath, 'utf8');
+  llms = llms.split('\n').filter((line) => !hidden.some((url) => line.includes(`(${url})`))).join('\n');
   const heading = '## Blog posts\n\n';
   for (const p of oldestFirst) {
     const url = `${SITE_URL}/${LIVE_DIR}/${p.slug}.html`;
