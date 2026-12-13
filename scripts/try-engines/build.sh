@@ -21,6 +21,8 @@ mkdir -p "$OUT"
 VER=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$APP/app.json" | head -1)
 REV=$(cd "$APP" && git rev-parse --short HEAD 2>/dev/null || echo '?')
 for f in entry meals-part training-part; do sed "s#APP_DIR#$APP#g" "$HERE/$f.ts" > "$OUT/$f.ts"; done
+# MEAL_PICKS=0: the page asks the snack checklist and "How ready do you want breakfast?" and picks
+# on the old picker, the app's flag-off flow; the app's MealPicks screens are not on the page.
 # esbuild with the shared options. A function, not a $COMMON string, so paths with
 # spaces (the folders under "All things Coast") stay one argument each.
 esb() {
@@ -31,6 +33,7 @@ esb() {
     --define:process.env.EXPO_PUBLIC_BATCH_PLANNER=\"1\" --define:process.env.EXPO_PUBLIC_BATCH_LIBRARY=\"1\" \
     --define:process.env.EXPO_PUBLIC_MEAL_GENERATOR=\"1\" --define:process.env.EXPO_PUBLIC_WORKOUT_GENERATOR=\"1\" \
     --define:process.env.EXPO_PUBLIC_WHOLE_AMOUNTS=\"1\" \
+    --define:process.env.EXPO_PUBLIC_MEAL_PICKS=\"0\" \
     --define:__DEV__=false --define:__APP_VERSION__=\"$VER\" --define:__APP_REV__=\"$REV\"
 }
 # The browser worker bundle.

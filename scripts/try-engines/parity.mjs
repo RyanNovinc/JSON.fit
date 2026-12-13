@@ -37,6 +37,8 @@ execFileSync('npx', ['esbuild', path.join(OUT, 'parity-app.ts'), '--bundle', '--
   `--alias:expo-notifications=${S}/empty.js`, `--alias:expo-file-system=${S}/fs`, `--alias:react=${S}/react.js`, `--alias:@react-navigation/native=${S}/nav.js`,
   '--define:process.env.EXPO_PUBLIC_BATCH_PLANNER="1"', '--define:process.env.EXPO_PUBLIC_BATCH_LIBRARY="1"',
   '--define:process.env.EXPO_PUBLIC_MEAL_GENERATOR="1"', '--define:process.env.EXPO_PUBLIC_WORKOUT_GENERATOR="1"',
+  // The page asks the snack checklist and breakfast question and picks on the old picker: the app's MEAL_PICKS-off flow (build.sh).
+  '--define:process.env.EXPO_PUBLIC_MEAL_PICKS="0"',
   '--define:__DEV__=false', `--outfile=${path.join(OUT, 'parity-app.cjs')}`], { cwd: APP, stdio: 'inherit' });
 
 const say = (...a) => process.stdout.write(a.join(' ') + '\n');
