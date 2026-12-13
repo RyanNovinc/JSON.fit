@@ -172,15 +172,22 @@
     { id: 'keeplower', sec: 'food', r: rKeepLower },
     { id: 'sleep', sec: 'food', r: rSleep },
     { id: 'eat', sec: 'food', r: rEat },
-    { id: 'snacks', sec: 'food', r: rSnacks, when: 'snacks' },
+    // MEAL_PICKS (the app's default since 6 Dec 2026): no snack checklist (N6gSnacks) and no
+    // "How ready do you want breakfast?" (N6iBreakfastReady); the picks flow does both.
     { id: 'appetite', sec: 'food', r: rAppetite, when: 'appetite' },
     { id: 'dessert', sec: 'food', r: rDessert },
     { id: 'kitchen', sec: 'food', r: rKitchen },
-    { id: 'cooking', sec: 'food', r: rCooking },
+    // "How much cooking?" is left out under Let Coast decide (N6MealsSnacking withoutStep('N6jCooking')).
+    { id: 'cooking', sec: 'food', r: rCooking, when: 'cooking' },
     { id: 'shopstore', sec: 'food', r: rShopStore },
-    { id: 'breakfast', sec: 'food', r: rBreakfastReady, when: 'breakfast' },
-    { id: 'picks', sec: 'food', r: rPicks },
-    { id: 'mealsummary', sec: 'food', r: rSummary2 },
+    // MealPicksScreen: How much variety? then one pick screen per kind this person's answers need.
+    { id: 'mpvariety', sec: 'food', r: rPickVariety },
+    { id: 'mpb', sec: 'food', r: rPickKind('b'), when: 'mpb' },
+    { id: 'mpm', sec: 'food', r: rPickKind('m'), when: 'mpm' },
+    { id: 'mps', sec: 'food', r: rPickKind('s'), when: 'mps' },
+    { id: 'mpd', sec: 'food', r: rPickKind('d'), when: 'mpd' },
+    // NutritionSummary sits under MealPicks in the app's stack (finishNutritionQuestionnaire): only Back reaches it.
+    { id: 'mealsummary', sec: 'food', r: rSummary2, side: true },
     { id: 'mealbuild', sec: 'food', r: rMealBuild, build: true },
     { id: 'mealnote', sec: 'food', r: rMealNote, when: 'mealnote', side: true },
     { id: 'mealweek', sec: 'food', r: rMealWeek, when: 'mealweek', side: true },
@@ -194,7 +201,7 @@
   var IDX = {}; SCREENS.forEach(function (s, i) { IDX[s.id] = i; });
   /** The screens that ask something: kept to the question, the choices and the button. */
   var QUESTION = {};
-  'weight sex bodyfat height age lifting goalweight goalbf route bulkto range wayin volume days length refine active sessions diettype meat allergies skip keeplower sleep eat snacks appetite dessert kitchen cooking shopstore breakfast picks'.split(' ').forEach(function (k) { QUESTION[k] = 1; });
+  'weight sex bodyfat height age lifting goalweight goalbf route bulkto range wayin volume days length progress refine active sessions diettype meat allergies skip keeplower sleep eat appetite dessert kitchen cooking shopstore mpvariety mpb mpm mps mpd'.split(' ').forEach(function (k) { QUESTION[k] = 1; });
   var SECS = ['route', 'train', 'food'];
   var SEC_NAME = { route: 'Your route', food: 'Your food', train: 'Training', done: 'Done', intro: '' };
 
@@ -214,7 +221,7 @@
    * Side screens and the end don't count; route steps that depend on the plan count once it's known. */
   var SECS_ON = { weight: 8, sex: 4, bodyfat: 10, height: 7, age: 6, lifting: 5, goalweight: 8, goalbf: 8, route: 10, bulkto: 8, range: 12, wayin: 8, plan: 8, summary: 10, locked: 5,
     volume: 15, days: 10, length: 6, refine: 10, trainsummary: 8, progbuild: 6, program: 8, traindone: 5,
-    active: 6, sessions: 6, diettype: 7, meat: 5, allergies: 6, skip: 7, keeplower: 5, sleep: 15, eat: 12, snacks: 10, appetite: 5, dessert: 8, kitchen: 10, cooking: 6, shopstore: 5, breakfast: 6, picks: 20, mealsummary: 8, mealbuild: 8, mealhome: 6, alldone: 5 };
+    active: 6, sessions: 6, diettype: 7, meat: 5, allergies: 6, skip: 7, keeplower: 5, sleep: 15, eat: 12, appetite: 5, dessert: 8, kitchen: 10, cooking: 6, shopstore: 5, mpvariety: 6, mpb: 15, mpm: 20, mps: 15, mpd: 8, mealsummary: 8, mealbuild: 8, mealhome: 6, alldone: 5 };
   function secsLeft(from) {
     var t = 0;
     for (var j = from; j < SCREENS.length; j++) {
@@ -250,6 +257,19 @@
     lbl.innerHTML = '<span class="sl-g">' + esc(s.grp != null ? s.grp : (SEC_NAME[s.sec] || '')) + '</span><span class="sl-t">' + (eta ? esc(eta) : '&nbsp;') + '</span>';
     backBtn.style.visibility = s.noBack ? 'hidden' : '';
   }
+  /** Direction A's backdrop for screen i: the wall behind the welcome and the questions, dimmed for the picks
+   *  and the builds, gone for the results and the hand-off (html[data-s], try.css). */
+  function setFrame(i) {
+    var s = SCREENS[i], id = s.id, k;
+    if (s.sec === 'intro') k = 'start';
+    else if (/^mp/.test(id)) k = 'picks';
+    else if (s.build) k = 'build';
+    else if (QUESTION[id]) k = 'q';
+    else if (id === 'keep' || id === 'back') k = 'hand';
+    else k = 'res';
+    document.documentElement.setAttribute('data-s', k);
+    if (k === 'start' || k === 'q' || k === 'picks' || k === 'build') buildWall();
+  }
   /** Shows screen i. dir: 1 forward, -1 back, 0 replace in place. */
   function show(i, dir) {
     var my = ++token;
@@ -264,10 +284,12 @@
       stage.innerHTML = '';
       stage.appendChild(el);
       progress(i);
+      setFrame(i);
       trackScreen(i);
       window.scrollTo(0, 0);
       setHelp(null);
       ctaNote('');
+      var below = document.getElementById('ctaBelow'); if (below) { below.hidden = true; below.innerHTML = ''; }
       SCREENS[i].r(el, my);
     };
     closeSheet();
@@ -320,9 +342,10 @@
   /* ---------- option cards ---------- */
   function cards(el, list, current, onPick, opts) {
     opts = opts || {};
-    var html = '<div class="opts' + (opts.chips ? ' chips' : '') + (opts.tiles ? ' tiles' : '') + '" role="group">' + list.map(function (o, k) {
+    var html = '<div class="opts' + (opts.chips ? ' chips' : '') + (opts.tiles ? ' tiles' : '') + (opts.hints ? ' hs' : '') + '" role="group">' + list.map(function (o, k) {
       var on = opts.multi ? current.indexOf(o.v) > -1 : current === o.v;
-      return '<button type="button" class="opt rise' + (opts.multi ? ' multi' : '') + '" style="--i:' + (k + 2) + '" data-v="' + esc(o.v) + '" aria-pressed="' + on + '"><b>' + esc(o.l) + '</b></button>';
+      // ChoiceRow: the label, a tag (Recommended) when the app shows one, and the hint only where the app passes one.
+      return '<button type="button" class="opt rise' + (opts.multi ? ' multi' : '') + '" style="--i:' + (k + 2) + '" data-v="' + esc(o.v) + '" aria-pressed="' + on + '"><b>' + esc(o.l) + (o.t ? '<span class="otag">' + esc(o.t) + '</span>' : '') + '</b>' + (opts.hints && o.h ? '<small' + (opts.mono ? ' class="mono"' : '') + '>' + esc(o.h) + '</small>' : '') + '</button>';
     }).join('') + '</div>';
     el.insertAdjacentHTML('beforeend', html);
     $$('.opt', el).forEach(function (b) {
@@ -340,7 +363,7 @@
   }
   /** A question screen's heading: the question only. The bar shows progress; no step line, no explainer. */
   function head(el, ov, q) {
-    el.insertAdjacentHTML('beforeend', '<h1 class="qh rise" style="--i:1">' + q + '</h1>');
+    el.insertAdjacentHTML('beforeend', (ov ? '<p class="ov rise" style="--i:0">' + esc(ov) + '</p>' : '') + '<h1 class="qh rise" style="--i:1">' + q + '</h1>');
   }
 
   /* ---------- the ruler (the app's ScaleRuler) ---------- */
@@ -429,42 +452,35 @@
   /* ================= intro ================= */
   // A looping preview of the three results (route, meals, training), about 3.4 s a scene.
   // Fixed-height card, so nothing below it moves as the scenes change. Reduced motion: scene one, still.
-  var INTRO_MEALS = ['batch-butter-chicken-and-rice', 'baked-oats', 'batch-beef-and-lentil-bolognese', 'batch-chicken-and-chickpea-curry', 'batch-chipotle-chicken-burritos-or-bowl', 'batch-beef-stroganoff-and-rice', 'batch-chicken-cacciatore-and-pasta', 'batch-bulking-chilli-bowl'];
-  var INTRO_EX = [['barbell-bench-press', 'Bench press', '3 × 6–8'], ['chest-supported-dumbbell-row', 'Supported row', '3 × 8–10'], ['seated-dumbbell-shoulder-press', 'Shoulder press', '3 × 8–10'], ['lat-pulldown', 'Lat pulldown', '2 × 10–12']];
+  /* ---------- WelcomeScreen: the wall, "Fitness, on autopilot.", Build my plan ----------
+   * The app's welcome, word for word: the overline, the two lines with the green full stop, the white
+   * button, Browse meals (the app's meal library; here the site's), and its trust line without
+   * "No card" (no price claims on the site). "What made you download Coast?" (WhyDownloadQuestion) is
+   * for people who downloaded the app, so the web goes straight to the first question. */
+  var WALL = ['batch-butter-chicken-and-rice', 'batch-korean-shredded-beef', 'batch-greek-lemon-chicken-gyro-bowls', 'batch-massaman-beef', 'batch-citrus-pork-carnitas-bowls', 'batch-chicken-cacciatore-and-pasta', 'batch-satay-chicken-and-rice', 'batch-beef-stroganoff-and-rice', 'batch-chipotle-chicken-burritos-or-bowl', 'batch-lamb-keema-and-peas', 'batch-cottage-pie', 'batch-dry-beef-rendang', 'batch-chicken-and-chorizo-jambalaya', 'batch-garlic-butter-chicken-and-rice-tray', 'batch-shawarma-chicken-tray-and-rice', 'batch-coconut-lentils-and-tofu', 'batch-bulking-chilli-bowl', 'batch-beef-and-lentil-bolognese', 'batch-peanut-tofu-trays', 'batch-bbq-pulled-pork-bowl-or-burger'];
+  function buildWall() {
+    var w = document.getElementById('wall');
+    if (!w || w.firstChild) return;
+    var desk = window.innerWidth >= 900, cols = desk ? 7 : 5, k = 0, out = '';
+    for (var c = 0; c < cols; c++) {
+      var imgs = '';
+      // Each column twice over for the endless drift: the first screen's photos load at once, the rest lazily.
+      for (var rep = 0; rep < 2; rep++) for (var i = 0; i < 6; i++) {
+        var stem = WALL[(k + i) % WALL.length];
+        imgs += '<img src="th/' + stem + '.webp" alt=""' + (rep === 0 && i < 4 ? '' : ' loading="lazy"') + ' decoding="async">';
+      }
+      k += 6;
+      out += '<div class="col" style="animation-delay:-' + (c * 7) + 's">' + imgs + '</div>';
+    }
+    w.innerHTML = out;
+  }
   function rStart(el) {
     el.classList.add('start');
-    var meals = INTRO_MEALS.map(function (m, i) { return '<img class="ip-meal" style="animation-delay:' + (0.07 * i).toFixed(2) + 's" src="/images/meals/' + m + '.webp" alt="" width="80" height="80" decoding="async" fetchpriority="low">'; }).join('');
-    var exs = INTRO_EX.map(function (x, i) { return '<div class="ip-ex" style="animation-delay:' + (0.1 + 0.15 * i).toFixed(2) + 's"><img src="/images/exercises/' + x[0] + '/blue/end.webp" alt="" width="160" height="50" decoding="async" fetchpriority="low"><b>' + x[1] + '</b><span>' + x[2] + '</span></div>'; }).join('');
-    el.innerHTML = '<div class="ip-mid">' +
-      '<p class="ip-k rise" style="--i:0">Fitness, on autopilot</p>' +
-      '<h1 class="ip-h rise" style="--i:1">Set it up once.<span>Get hours back.</span></h1>' +
-      '<div class="ip-card rise" style="--i:2" role="img" aria-label="Your route, your meals and your training, built for you">' +
-        '<div class="ip-scene on" aria-hidden="true"><div class="ip-sk" style="color:var(--violet-text,#c084fc)">Your route</div><div class="ip-st">When to cut, when to bulk</div><div class="ip-ss">Phases timed to your body</div>' +
-          '<svg viewBox="0 0 300 140"><line x1="0" y1="128" x2="300" y2="128" stroke="#24242a"/><path class="ip-curve" d="M8 34 C 60 36, 80 78, 120 80 S 180 72, 210 94 S 255 110, 286 108"/><circle class="ip-dot" cx="286" cy="108" r="6"/><text class="ip-lbl" x="282" y="94" text-anchor="end">Your goal</text></svg></div>' +
-        '<div class="ip-scene" aria-hidden="true"><div class="ip-sk" style="color:var(--green-text)">Your meals</div><div class="ip-st">7 days on 2,144 kcal</div><div class="ip-ss">One cook, one shopping list, a prep guide</div>' +
-          '<div class="ip-meals">' + meals + '</div><div class="ip-macro"><span style="flex:32;background:var(--green-text)"></span><span style="flex:42;background:#f59e0b"></span><span style="flex:26;background:#f472b6"></span></div></div>' +
-        '<div class="ip-scene" aria-hidden="true"><div class="ip-sk" style="color:var(--cyan)">Your training</div><div class="ip-st">A 1-year program, built instantly</div><div class="ip-ss">Every set, rep and rest, decided</div>' +
-          '<div class="ip-sess">' + exs + '</div></div>' +
-      '</div>' +
-      '<div class="ip-pips rise" style="--i:2" aria-hidden="true"><i class="on"></i><i></i><i></i></div>' +
-      '</div>';
-    var scenes = $$('.ip-scene', el), pips = $$('.ip-pips i', el), k = 0;
-    function scene(n) {
-      scenes.forEach(function (s, i) {
-        s.classList.toggle('on', i === n);
-        // Restart the scene's entrance animations each time it comes round.
-        if (i === n) $$('.ip-curve,.ip-dot,.ip-lbl,.ip-meal,.ip-ex', s).forEach(function (e) { e.style.animation = 'none'; void e.getBoundingClientRect(); e.style.animation = ''; });
-      });
-      pips.forEach(function (p, i) { p.className = i < n ? 'done' : i === n ? 'on' : ''; });
-    }
-    if (!RM && !root.classList.contains('still')) {
-      var tick = setInterval(function () {
-        if (!el.isConnected) { clearInterval(tick); return; }
-        if (document.hidden) return;
-        k = (k + 1) % 3; scene(k);
-      }, 3400);
-    }
-    primary('Build my free plan', function () { startWorker(); ensureAbout().then(function () { go('weight'); }, function (e) { el.insertAdjacentHTML('beforeend', errBox(e.message)); }); });
+    el.innerHTML = '<div class="wl"><p class="ov rise" style="--i:0">Science-backed training and food</p>' +
+      '<h1 class="wl-h rise" style="--i:1"><span>Fitness,</span><span>on autopilot<i>.</i></span></h1></div>';
+    primary('Build my plan', function () { startWorker(); ensureAbout().then(function () { go('weight'); }, function (e) { el.insertAdjacentHTML('beforeend', errBox(e.message)); }); });
+    var below = document.getElementById('ctaBelow');
+    if (below) { below.innerHTML = '<a class="wl-alt" href="/meals.html">Browse meals</a><p class="wl-trust">No account · No ads</p>'; below.hidden = false; }
     startWorker();
     fitIntro();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitIntro);
@@ -512,8 +528,8 @@
     var w = function (l) { return l / (1 - a.goalBodyFatPct / 100); };
     return Math.round(((w(lean(fem ? 16 : 19)) + w(lean(fem ? 21 : 24))) / 2) * 2) / 2;
   }
-  /** "Pick one to continue" while a choice beat has no answer, as the app's CTA says. */
-  function pickCta(on) { primary(on ? 'Continue' : 'Pick one to continue', null, !on); }
+  /** A choice beat: Continue, off until there is an answer (RouteScreen ctaBlocked; "Pick one to continue" is gone from the app). */
+  function pickCta(on) { primary('Continue', null, !on); }
 
   /* ---------- help, the (i) in the top bar (RouteScreen helpFor) ---------- */
   var HELP_SEX = {
@@ -729,8 +745,8 @@
   function rLifting(el, my) {
     needAbout(el, my, function () {
       el.classList.add('beat');
-      el.insertAdjacentHTML('beforeend', '<h1 class="expq rise" style="--i:1">How long have you lifted?</h1>');
-      cards(el, LIFT, S.about.trainingState, function (v) { S.about.trainingState = v; pickCta(true); });
+      el.insertAdjacentHTML('beforeend', '<p class="ov rise" style="--i:0">Experience</p><h1 class="expq rise" style="--i:1">Where are you with lifting?</h1>');
+      cards(el, LIFT, S.about.trainingState, function (v) { S.about.trainingState = v; pickCta(true); }, { hints: true });
       pickCta(!!S.about.trainingState);
     });
   }
@@ -879,7 +895,7 @@
     needAbout(el, my, function () {
       withRV(el, my, function (rv) {
         var a = S.about;
-        el.insertAdjacentHTML('beforeend', '<h1 class="rq rise" style="--i:0">How do you want to grow?</h1><p class="rs rise" style="--i:1">You are at ' + Math.round(a.bodyFatPct) + '% body fat today. Both finish at ' + Math.round(a.goalBodyFatPct) + '%.</p>' +
+        el.insertAdjacentHTML('beforeend', '<h1 class="rq rise" style="--i:0">Do you want to stay lean while you grow?</h1><p class="rs rise" style="--i:1">You are at ' + Math.round(a.bodyFatPct) + '% body fat today. Both finish at ' + Math.round(a.goalBodyFatPct) + '%.</p>' +
           '<div class="opts rise" style="--i:2" role="radiogroup">' + ROUTES.map(function (x) {
             var pv = rv.previews[x.v], on = a.route === x.v;
             return '<button type="button" class="opt ropt" role="radio" data-v="' + x.v + '" aria-checked="' + on + '" aria-pressed="' + on + '">' +
@@ -929,7 +945,7 @@
       withRV(el, my, function (rv) {
         var a = S.about, r = rv.range, lo = r.bottom, hi = r.top;
         var atStop = lo <= r.leanStop, atMin = hi - lo <= r.minWidth, onSug = lo === r.suggestedBottom && hi === r.suggestedTop;
-        el.insertAdjacentHTML('beforeend', '<h1 class="rq rise" style="--i:0">What body fat range?</h1>' +
+        el.insertAdjacentHTML('beforeend', '<h1 class="rq rise" style="--i:0">What body fat do you want to sit at?</h1>' +
           '<button type="button" class="rec rise" style="--i:1"' + (onSug ? ' disabled' : '') + '><span>We recommend ' + r.suggestedBottom + ' to ' + r.suggestedTop + '%</span><b>' + (onSug ? 'In use' : 'Use') + '</b></button>' +
           '<div class="rise" style="--i:2">' + journeyChart(a.bodyFatPct, rv.roadmap, { bare: true, bandOnly: true, frame: true, leanStopPct: rv.leanStop }) + '</div>' +
           '<div class="erows rise" style="--i:3">' + edgeRow('hi', 'Top', hi, atMin) + edgeRow('lo', 'Bottom', lo, atStop) + '</div>' +
@@ -1045,9 +1061,13 @@
     sessions: function () { return !(S.mv && S.mv.trainingKnown); },
     // The meal flow's conditional steps (nutritionSteps): no snacks a day steps over the checklist,
     // the appetite question is for gaining, How ready breakfast needs a breakfast (3 meals or more).
-    snacks: function () { return S.food.snackFrequency !== '0'; },
     appetite: function () { return !!(S.mv && S.mv.gaining); },
-    breakfast: function () { var n = Number(S.food.mealsPerDay); return !(isFinite(n) && n > 0 && n < 3); },
+    cooking: function () { return S.food.mealsDecide === false; },
+    // MealPicksScreen steps: which pick screens this person's answers need (the engine's mealPicksView).
+    mpb: function () { return pickSteps().indexOf('b') > -1; },
+    mpm: function () { return pickSteps().indexOf('m') > -1; },
+    mps: function () { return pickSteps().indexOf('s') > -1; },
+    mpd: function () { return pickSteps().indexOf('d') > -1; },
     mealnote: function () { return !!(S.meals && S.meals.note); },
     mealweek: function () { return !!(S.meals && S.meals.week); },
     mealgap: function () { return !!(S.meals && S.meals.gap); },
@@ -1118,14 +1138,15 @@
       customMacros: f.dietType === 'custom' ? { protein: parseInt(c.p, 10), carbs: parseInt(c.c, 10), fat: parseInt(c.f, 10) } : null,
       dietPattern: f.dietPattern, allergies: f.allergies.slice(), skip: f.skip.slice(), keepLower: f.keepLower,
       sleep: sl.skipped ? { skipped: true } : { bed: sl.bed, wake: sl.wake, strictness: sl.strictness, overrides: sl.overrides },
-      mealsPerDay: f.mealsPerDay, snackFrequency: f.snackFrequency, mealVariety: f.mealVariety,
+      mealsPerDay: f.mealsPerDay, snackFrequency: f.snackFrequency, mealsDecide: f.mealsDecide !== false,
       snacks: { ticked: f.snacks.ticked || [], own: f.snacks.own.slice() },
       lowAppetite: f.lowAppetite, dessertFrequency: f.dessertFrequency, dessertDays: f.dessertDays.slice(),
       // N6kKitchen's tiles (slow cooker off = 'none'; with no cooker the oven stays on).
       slowCooker: k ? (k.slow ? k.size : 'none') : null, slowCookerCount: k && k.slow ? k.count : 1,
       oven: k ? k.oven || (!k.slow && !k.pot) : true, bigPot: k ? k.pot : true, fryingPan: k ? k.pan : true, blender: k ? k.blender : false, freezerTubs: f.freezerTubs,
       potsChoice: f.potsChoice, shopCountry: f.shopCountry, shopStore: f.shopCountry === 'au' ? f.shopStore : null, breakfastReady: f.breakfastReady,
-      picks: { saved: p.saved, keys: p.keys.slice(), ours: p.ours.slice(), allergenOk: p.allergenOk, versionChoices: p.versionChoices, useUp: p.useUp.slice() },
+      // MealPicksScreen's ticks, saved exactly as its Save writes them (meals-part exactPicks).
+      mealPicks: !f.mp.done ? { skip: true } : { exact: true, variety: f.mp.variety, b: f.mp.b.slice(), m: f.mp.m.slice(), s: f.mp.s.slice(), d: f.mp.d.slice(), fruit: f.mp.fruit.slice(), veg: f.mp.veg.slice(), sides: f.mp.sides, ours: f.mp.ours.slice() },
       // The workout plan built first (the program as the importer saved it): calories count its minutes.
       plan: S.program ? { program: S.program.program, totalTrainingDays: S.training.days } : null,
     };
@@ -1137,12 +1158,14 @@
       mealsPerDay: null, snackFrequency: null, mealVariety: 'balanced', snacks: { ticked: null, own: [] }, lowAppetite: null,
       dessertFrequency: null, dessertDays: [], kitchen: null, freezerTubs: null,
       potsChoice: null, shopCountry: null, shopStore: null, breakfastReady: null,
-      picks: { saved: false, keys: [], ours: [], allergenOk: {}, versionChoices: {}, useUp: [] },
+      picks: { saved: false, keys: [], ours: [], allergenOk: {}, versionChoices: {}, useUp: [] }, mealsDecide: null,
+      mp: { variety: null, b: [], m: [], s: [], d: [], fruit: [], veg: [], sides: {}, ours: [], why: {}, chips: { b: [], m: [], s: [], d: [] }, done: false },
     };
   }
   /** One question screen: the question and nothing else (27 Oct: people came here to answer, not to read). */
-  function qhead(el, line, q) {
-    el.insertAdjacentHTML('beforeend', '<h1 class="qh rise" style="--i:0">' + q + '</h1><div style="height:16px"></div>');
+  function qhead(el, ov, q) {
+    // OneQuestion: the overline (grey mono: WORKOUT, MEALS, MEAL PREP), then the question in a two-line slot.
+    el.insertAdjacentHTML('beforeend', (ov ? '<p class="ov rise" style="--i:0">' + esc(ov) + '</p>' : '') + '<h1 class="qh rise" style="--i:0">' + q + '</h1><div style="height:16px"></div>');
   }
   /** The CTA in edit mode (opened from the summary's rows) reads "Save" and goes back there. */
   function foodCta(label, disabled, onClick) {
@@ -1184,8 +1207,8 @@
   function rActive(el, my) {
     needAbout(el, my, function () {
       withData(el, my, function () { return Promise.all([loadIndex(), mealView('active')]); }, '', function () {
-        qhead(el, stepLine('active', 'Activity'), 'How active are you<br>outside the gym?', 'Work, errands, getting around. Leave out your training. We count that separately.');
-        cards(el, ACTIVE, S.about.activityLevel, function (v) { S.about.activityLevel = v; enable(true); });
+        qhead(el, S.edit ? 'Activity' : 'Meals', 'How active are you<br>outside the gym?');
+        cards(el, ACTIVE, S.about.activityLevel, function (v) { S.about.activityLevel = v; enable(true); }, { hints: true });
         foodCta('Continue', !S.about.activityLevel);
       });
     });
@@ -1195,7 +1218,7 @@
     needAbout(el, my, function () {
       withData(el, my, function () { return mealView('sessions'); }, '', function (v) {
         var tr = v.training, plan = tr.plan, a = S.about;
-        qhead(el, stepLine('sessions', 'Training'), 'Are you training<br>right now?', 'Lifting, classes or sport. Your calories count the time you train each week, on top of your day-to-day activity.');
+        qhead(el, S.edit ? 'Training' : 'Meals', 'Are you training<br>right now?');
         // An earlier answer opens selected. From the summary's row the answer is saved there (trainingEdit).
         var key = S.edit ? 'trainingEdit' : 'trainingChoice';
         var shown = S.edit ? a.trainingEdit || a.trainingChoice : a.trainingChoice;
@@ -1205,11 +1228,10 @@
         }
         var pick = shown || null;
         var opts = [
-          { v: 'yes', l: 'Yes, most weeks', h: plan ? 'Your workout plan: ' + plan.label.toLowerCase() : 'We count about 3 hours a week until you build a workout plan' },
-          { v: 'no', l: 'Not right now', h: 'No structured sessions' },
+          { v: 'yes', l: 'Yes, most weeks', h: plan ? 'Your workout plan: ' + plan.label.toLowerCase() : null },
+          { v: 'no', l: 'Not right now' },
         ];
-        cards(el, opts, pick, function (x) { pick = x; enable(true); });
-        if (plan) el.insertAdjacentHTML('beforeend', '<p class="nfoot plnote">' + IC.bar + '<span>Worked out from your plan\'s sessions. It updates whenever your plan changes.</span></p>');
+        cards(el, opts, pick, function (x) { pick = x; enable(true); }, { hints: true });
         // Saved on Continue / Save only, as handleNext writes it (Back leaves the answer as it was).
         primary(S.edit ? 'Save' : 'Continue', function () {
           a[key] = pick;
@@ -1243,7 +1265,7 @@
   function rDietType(el, my) {
     var f = S.food;
     withData(el, my, function () { return mealView('diettype'); }, '', function (v) {
-      qhead(el, stepLine('diettype', 'How you eat'), 'How do you want to eat?', 'Sets how your calories split across protein, carbs, and fat.');
+      qhead(el, S.edit ? 'Diet' : 'Meals', 'How do you want to eat?');
       var box = document.createElement('div'); box.className = 'rise'; box.style.setProperty('--i', 2); el.appendChild(box);
       var list = document.createElement('div'); list.className = 'opts'; el.appendChild(list);
       var custom = document.createElement('div'); el.appendChild(custom);
@@ -1285,7 +1307,7 @@
   /* ---------- N5aDietPattern ---------- */
   function rMeat(el, my) {
     withData(el, my, needCopy, '', function (c) {
-      qhead(el, stepLine('meat', 'Diet'), 'Do you eat meat?', 'We only show you meals that fit.');
+      qhead(el, S.edit ? 'How you eat' : 'Meals', 'Do you eat meat?');
       cards(el, c.dietPatterns.map(function (p) { return { v: p.value, l: p.label, h: p.hint }; }), S.food.dietPattern, function (v) { S.food.dietPattern = v; enable(true); });
       foodCta('Continue', !S.food.dietPattern);
     });
@@ -1296,18 +1318,17 @@
   var LABEL_REMINDER = 'Check the labels. Products change, so always check ingredients for your allergies.';
   function rAllergies(el) {
     var f = S.food;
-    qhead(el, stepLine('allergies', 'Allergies'), 'Any allergies?', 'Meals with these are left out of your plan. Always check ingredient labels yourself. Skip if none apply.');
+    qhead(el, S.edit ? 'Allergies' : 'Meals', 'Any allergies?');
     el.insertAdjacentHTML('beforeend', '<div class="chipwrap rise" style="--i:2" id="alChips"></div>' +
-      '<div class="addf rise" style="--i:3"><input type="text" id="alIn" placeholder="Add another allergy" maxlength="40" autocomplete="off" aria-label="Add another allergy"><button type="button" id="alAdd" aria-label="Add">' + PLUS + '</button></div>' +
-      '<p class="remind" id="alRem"><span>' + INFO + '</span>' + LABEL_REMINDER + '</p>');
+      '<div class="addf rise" style="--i:3"><input type="text" id="alIn" placeholder="Add another allergy" maxlength="40" autocomplete="off" aria-label="Add another allergy"><button type="button" id="alAdd" aria-label="Add">' + PLUS + '</button></div>' );
     var draw = function () {
       var custom = f.allergies.filter(function (a) { return ALLERGENS.indexOf(a) < 0; });
       $('#alChips', el).innerHTML = ALLERGENS.map(function (a) { return '<button type="button" class="fchip" data-a="' + esc(a) + '" aria-pressed="' + (f.allergies.indexOf(a) > -1) + '">' + esc(a) + '</button>'; }).join('') +
         custom.map(function (a) { return '<button type="button" class="fchip" data-a="' + esc(a) + '" aria-pressed="true">' + esc(a) + ' <i>' + XS + '</i></button>'; }).join('');
       $$('[data-a]', el).forEach(function (b) { b.onclick = function () { toggle(f.allergies, b.getAttribute('data-a')); draw(); }; });
-      // LabelReminder: shown once anything is ticked; its line is reserved so nothing below jumps.
-      $('#alRem', el).style.visibility = f.allergies.length ? 'visible' : 'hidden';
       foodCta(f.allergies.length ? 'Continue' : 'None of these');
+      // OneQuestion dockLine (labelReminderFor): above the button once an allergy is listed; the line's room is kept.
+      ctaNote('<span class="dockl"' + (f.allergies.length ? '' : ' style="visibility:hidden"') + '>Always check ingredient labels yourself.</span>');
     };
     var inp = $('#alIn', el), add = $('#alAdd', el);
     var typed = function () { var t = inp.value.trim().length > 0; add.classList.toggle('on', t); inp.parentNode.classList.toggle('on', t); };
@@ -1326,7 +1347,7 @@
   function rSkip(el, my) {
     var f = S.food, q = '';
     withData(el, my, needCatalogue, '', function (cat) {
-      qhead(el, stepLine('skip', 'Foods you skip', true), 'Anything you<br>won’t eat?', 'Those meals still show, just lower down and marked. Allergies are the step before.');
+      qhead(el, S.edit ? 'Foods you skip' : 'Meals · optional', 'Anything you<br>won’t eat?');
       el.insertAdjacentHTML('beforeend', '<div class="search rise" style="--i:3"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="#71717a" stroke-width="2"/><path d="M16 16l4 4" stroke="#71717a" stroke-width="2" stroke-linecap="round"/></svg><input type="text" id="skQ" placeholder="Search any food, like cinnamon" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Search foods"><button type="button" id="skX" aria-label="Clear search" hidden>' + XS + '</button></div><div id="skBody"></div>');
       var body = $('#skBody', el), inp = $('#skQ', el), clr = $('#skX', el), results = [], seq2 = 0;
       var row = function (r, last) {
@@ -1377,7 +1398,7 @@
   function rKeepLower(el, my) {
     var f = S.food, help = false;
     withData(el, my, needCopy, '', function (c) {
-      qhead(el, stepLine('keeplower', 'Keep lower'), 'Anything to keep lower?', 'Optional. Tick any that apply.');
+      qhead(el, S.edit ? 'Keep lower' : 'Meals · optional', 'Anything to keep lower?');
       var box = document.createElement('div'); el.appendChild(box);
       var draw = function () {
         var picked = f.keepLower;
@@ -1416,7 +1437,7 @@
     var f = S.food, sl = f.sleep, open = null, shape = null, BED_MIN = 1080, BED_MAX = 1620, WAKE_MIN = 180, WAKE_MAX = 720;
     withData(el, my, function () { return mealView('sleep'); }, '', function (v) {
       shape = v.shape;
-      qhead(el, stepLine('sleep', 'Sleep'), 'When do you sleep?', 'Your meals are timed around it, and the big ones finish before bed.');
+      qhead(el, S.edit ? 'Sleep' : 'Meals', 'When do you sleep?');
       el.insertAdjacentHTML('beforeend', '<div class="tpair rise" style="--i:2"></div><div class="barcard rise" style="--i:3"></div>' +
         '<div class="rise" style="--i:4"><p class="flbl">Meal timing</p><div class="seg"></div></div>' +
         '<div class="rise" style="--i:5"><p class="ov" style="margin-top:26px">Your day</p><p class="dtitle">Your meal times</p><p class="dsub">Worked out from these times. Tap one to move it.</p><div class="mtl"></div><p class="guide">' + MEAL_TIMES_GUIDE + '</p></div>');
@@ -1509,116 +1530,237 @@
     var f = S.food;
     withData(el, my, function () { return mealView('eat'); }, '', function (v) {
       var ss = v.savedSleep, wake = (ss && toHours(ss.wakeTime)) != null ? toHours(ss.wakeTime) : 7, bed = (ss && toHours(ss.bedtime)) != null ? toHours(ss.bedtime) : 23;
-      qhead(el, stepLine('eat', 'Meals & snacks'), 'How do you like to eat?', "Sets the shape of your day. We'll handle hitting your targets.");
-      el.insertAdjacentHTML('beforeend', '<div class="rise" style="--i:2" id="dsh"></div><p class="flbl">Meals per day</p><div class="mgrid"></div><div class="hint" id="mh"></div>' +
-        '<p class="flbl" style="margin-top:28px">Snacks per day</p><div class="snk" id="sk"></div><div class="hint"><span>' + INFO + '</span>' + esc(SNACK_NOTE) + '</div>' +
-        '<p class="flbl" style="margin-top:28px">Variety</p><div class="snk" id="vr"></div><div class="hint" id="vh"></div>');
+      var d = v.decided || { meals: 3, snacks: 2, snackFrequency: '2' };
+      // Let Coast decide is the first, pre-selected answer on a first visit (no meals answer yet).
+      if (f.mealsDecide == null) f.mealsDecide = f.mealsPerDay == null;
+      qhead(el, S.edit ? 'Meals & snacks' : 'Meals', 'How do you like to eat?');
+      el.insertAdjacentHTML('beforeend', '<div class="rise" style="--i:2" id="dsh"></div><div id="dch"></div><div id="dmine"></div>');
       var draw = function () {
-        $('#dsh', el).innerHTML = dayShape(wake, bed, f.mealsPerDay, f.snackFrequency);
-        $('.mgrid', el).innerHTML = [2, 3, 4, 5, 6].map(function (n) { return '<button type="button" data-n="' + n + '" aria-pressed="' + (f.mealsPerDay === n) + '">' + n + '</button>'; }).join('');
-        // The hint box keeps its place before a pick (no jump when it fills).
-        $('#mh', el).innerHTML = '<span>' + INFO + '</span>' + esc(MEAL_HINTS[f.mealsPerDay] || MEAL_HINTS[3]);
-        $('#mh', el).style.visibility = f.mealsPerDay ? 'visible' : 'hidden';
-        $('#sk', el).innerHTML = SNACK_OPTS.map(function (o) { return '<button type="button" data-s="' + o.v + '" aria-pressed="' + (f.snackFrequency === o.v) + '">' + o.l + (o.v === '2' ? '<small class="snrec">Recommended</small>' : '') + '</button>'; }).join('');
-        $('#vr', el).innerHTML = VARIETY.map(function (o) { return '<button type="button" data-vr="' + o.v + '" aria-pressed="' + (f.mealVariety === o.v) + '">' + o.l + '</button>'; }).join('');
-        $('#vh', el).innerHTML = '<span>' + INFO + '</span>' + esc(VARIETY.filter(function (o) { return o.v === f.mealVariety; })[0].h);
+        var dec = f.mealsDecide;
+        $('#dsh', el).innerHTML = dayShape(wake, bed, dec ? d.meals : f.mealsPerDay, dec ? d.snackFrequency : f.snackFrequency);
+        $('#dch', el).innerHTML = '<div class="opts hs">' +
+          '<button type="button" class="opt" data-dc="1" aria-pressed="' + dec + '"><b>Let Coast decide<span class="otag">Recommended</span></b><small class="mono">' + d.meals + ' meals · ' + d.snacks + ' ' + (d.snacks === 1 ? 'snack' : 'snacks') + '</small></button>' +
+          '<button type="button" class="opt" data-dc="0" aria-pressed="' + !dec + '"><b>I\'ll choose</b></button></div>';
+        $('#dmine', el).innerHTML = dec ? '' : '<p class="flbl">Meals a day</p><div class="mgrid">' + [2, 3, 4, 5, 6].map(function (n) { return '<button type="button" data-n="' + n + '" aria-pressed="' + (f.mealsPerDay === n) + '">' + n + '</button>'; }).join('') + '</div>' +
+          '<p class="flbl">Snacks a day</p><div class="snk">' + SNACK_OPTS.filter(function (o) { return o.v !== 'ai_decide'; }).map(function (o) { return '<button type="button" data-s="' + o.v + '" aria-pressed="' + (f.snackFrequency === o.v) + '">' + o.l + (o.v === d.snackFrequency ? '<small class="snrec">Recommended</small>' : '') + '</button>'; }).join('') + '</div>';
+        $$('[data-dc]', el).forEach(function (b) { b.onclick = function () { f.mealsDecide = b.getAttribute('data-dc') === '1'; draw(); }; });
         $$('[data-n]', el).forEach(function (b) { b.onclick = function () { f.mealsPerDay = +b.getAttribute('data-n'); draw(); }; });
         $$('[data-s]', el).forEach(function (b) { b.onclick = function () { f.snackFrequency = b.getAttribute('data-s'); draw(); }; });
-        $$('[data-vr]', el).forEach(function (b) { b.onclick = function () { f.mealVariety = b.getAttribute('data-vr'); draw(); }; });
-        foodCta('Continue', !(f.mealsPerDay != null && f.snackFrequency != null));
+        var valid = dec || (f.mealsPerDay != null && f.snackFrequency != null && f.snackFrequency !== 'ai_decide');
+        foodCta('Continue', !valid, function () {
+          // handleNext: Let Coast decide saves its own meals and snacks.
+          if (f.mealsDecide) { f.mealsPerDay = d.meals; f.snackFrequency = d.snackFrequency; }
+          next();
+        });
       };
       draw();
     });
   }
 
-  /* ---------- N6gSnacks: SnackChecklist ---------- */
-  function whySheet(why) {
-    openSheet('<h2 class="sh-t">Why ' + why.n + '?</h2><p class="sh-b">' + esc(why.lead) + '</p>' +
-      why.rows.map(function (r) { return '<div class="whyrow"><b>' + esc(r.title) + '</b><span>' + esc(r.text) + '</span></div>'; }).join('') +
-      '<p class="sh-lede" style="margin-top:14px">' + esc(why.foot) + '</p><button type="button" class="sh-go" data-close="1">Got it</button>', function (sh) { $('[data-close]', sh).onclick = function () { closeSheet(); }; });
-  }
-  function pickCountLine(count, rec, what) {
-    if (count === rec) return null;
-    if (count < rec) return what === 'mains' ? 'Fewer picks means meals repeat more.' : what === 'snacks' ? 'Fewer picks means the same snacks repeat more.' : 'Fewer picks means the same breakfast most days.';
-    return what === 'mains' ? 'More picks is fine. Each one comes round less often.' : 'More picks is fine. Each one shows up less often.';
-  }
-  function addOwnSheet(onSave) {
-    var kinds = [['snack', 'Snack'], ['breakfast', 'Breakfast'], ['drink', 'Drink']], kind = 'snack', two = false;
-    var field = function (k, label, ph, num, half) { return '<label class="af' + (half ? ' half' : '') + '"><span>' + label + '</span><input data-f="' + k + '" placeholder="' + esc(ph) + '"' + (num ? ' inputmode="decimal"' : '') + ' maxlength="60" autocomplete="off"></label>'; };
-    openSheet('<h2 class="sh-t">Add your own</h2><p class="sh-lede">One serve, numbers from the pack.</p>' +
-      field('name', 'Name', 'Chobani yoghurt pot') + field('serve', 'Serve', '1 pot, 170 g') +
-      '<div class="af2">' + field('kcal', 'kcal', '120', true, true) + field('protein', 'Protein (g)', '15', true, true) + '</div>' +
-      '<div class="af2">' + field('carbs', 'Carbs (g), optional', '', true, true) + field('fat', 'Fat (g), optional', '', true, true) + '</div>' +
-      '<div class="kinds">' + kinds.map(function (k) { return '<button type="button" data-kd="' + k[0] + '" aria-pressed="' + (k[0] === kind) + '">' + k[1] + '</button>'; }).join('') + '</div>' +
-      '<label class="swr" id="afTwo"><span>I sometimes have 2</span><input type="checkbox"></label>' + field('shop', 'Shopping list line, optional', 'Yoghurt pots, 4-pack') +
-      '<p class="aferr" id="afErr"></p><button type="button" class="sh-go" id="afSave">Add to My foods</button>', function (sh) {
-      var num = function (k) { var s = $('[data-f="' + k + '"]', sh).value, n = Number(String(s).replace(',', '.').trim()); return s.trim() !== '' && isFinite(n) && n >= 0 ? n : undefined; };
-      $$('[data-kd]', sh).forEach(function (b) { b.onclick = function () { kind = b.getAttribute('data-kd'); $$('[data-kd]', sh).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); $('#afTwo', sh).style.display = kind === 'breakfast' ? 'none' : ''; }; });
-      $('#afSave', sh).onclick = function () {
-        var name = $('[data-f="name"]', sh).value.trim(), k = num('kcal'), p = num('protein');
-        var missing = !name ? 'Add a name.' : k == null ? 'Add the kcal per serve.' : p == null ? 'Add the protein per serve (0 is fine).' : null;
-        if (missing) { $('#afErr', sh).textContent = missing; return; }
-        two = $('#afTwo input', sh).checked;
-        onSave({ name: name, serve: $('[data-f="serve"]', sh).value.trim() || undefined, kcal: k, protein: p, carbs: num('carbs'), fat: num('fat'), kind: kind, canDouble: kind !== 'breakfast' && two, shoppingLine: $('[data-f="shop"]', sh).value.trim() || undefined });
-        closeSheet();
-      };
+  /* ================= MealPicksScreen (MEAL_PICKS, the app's default since 6 Dec 2026) =================
+   * One screen, steps: 0 How much variety?, then Pick your breakfasts / mains / snacks (with the
+   * Fruit and Veg rows) / desserts, each only when this person's answers need it. Ticks stay on the
+   * page until "See my week", which saves them as the screen's Save does and runs the build
+   * (MealBuild replaces the picks; the summary, "Looking good.", sits under it). "Pick X for me",
+   * "Pick my whole week for me" and the Fruit / Veg "Pick for me" run the app's own fill
+   * (meals-part mealPicksFill / mealPicksProduce). */
+  var PICK_TITLE = { b: 'Pick your breakfasts', m: 'Pick your mains', s: 'Pick your snacks', d: 'Pick your desserts' };
+  var FOR_ME = { b: 'Pick breakfasts for me', m: 'Pick mains for me', s: 'Pick snacks for me', d: 'Pick desserts for me' };
+  var PICK_MAX = { b: 4, m: 7, s: 7, d: 4 };
+  var PCHIPS = {
+    b: [['prep', 'Preppable'], ['time', 'Time to make'], ['liked', 'Liked']],
+    m: [['time', 'Time to make'], ['liked', 'Liked'], ['chicken', 'Chicken'], ['beef', 'Beef'], ['veggie', 'Veggie'], ['slow', 'Slow cooker'], ['oven', 'Oven'], ['pot', 'Pot']],
+    s: [['liked', 'Liked'], ['shakes', 'Shakes'], ['dairy', 'Dairy'], ['savoury', 'Savoury']],
+    d: [['time', 'Time to make'], ['liked', 'Liked'], ['oven', 'Oven'], ['nobake', 'No-bake']],
+  };
+  var VARIETY_NAME = { simple: 'Least effort', bal: 'Balanced', most: 'Most variety' };
+  var VDOTS = {
+    simple: [[3, 'Least to make'], [1, 'Close to target'], [3, 'Easier shop']],
+    bal: [[2, 'A bit more to make'], [2, 'Closer to target'], [2, 'A bit more to buy']],
+    most: [[1, 'Most to make'], [3, 'Closest to target'], [1, 'Most to buy']],
+  };
+  var VROW = ['Prep', 'Macros', 'Shopping'];
+  var SPARK = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor"/></svg>';
+  var HEART = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  function pickSteps() { return S.pv ? S.pv.steps : ['variety', 'b', 'm', 's', 'd']; }
+  /** The picks view for these answers (the questions' answers, not the ticks). */
+  function needPicks() {
+    var fe = foodForEngine(); delete fe.mealPicks;
+    var k = keyOf([aboutForEngine(), fe]);
+    if (S.pvKey === k && S.pv) return Promise.resolve(S.pv);
+    return Promise.all([call('mealPicksView', aboutForEngine(), fe), loadIndex()]).then(function (r) {
+      var pv = r[0], mp = S.food.mp;
+      S.pv = pv; S.pvKey = k;
+      if (!mp.variety) mp.variety = pv.variety || 'bal';
+      // Ticks the new answers no longer offer go, as the screen's hydrate drops them.
+      ['b', 'm', 's', 'd'].forEach(function (kk) { var ids = pv.items[kk].map(function (i) { return i.id; }); mp[kk] = mp[kk].filter(function (id) { return ids.indexOf(id) > -1; }); });
+      if (!mp.liked) mp.liked = pv.liked.slice();
+      return pv;
     });
   }
-  /** SnackChecklist's held tile: the serve and its numbers. */
-  function snackDetail(d) {
-    var note = [d.canDouble ? '2 at once is fine' : null, d.needsPrep ? 'Needs prep' : null].filter(Boolean).join(' · ');
-    openSheet('<h2 class="sh-t">' + esc(d.name) + '</h2><p class="sh-b">' + esc(d.serve || '1 serve') + '</p><p class="sh-b"><b>' + Math.round(d.kcal) + ' kcal · ' + Math.round(d.protein) + ' g protein</b></p>' + (note ? '<p class="sh-lede">' + esc(note) + '</p>' : ''), function () {});
+  function pickTarget(k) { var t = S.pv.targets[S.food.mp.variety]; return k === 'produce' ? t.produce : t[k]; }
+  function thumbOf(file) {
+    var stem = file && INDEX && INDEX.__files && INDEX.__files[file];
+    return stem ? '<img src="th/' + stem + '.webp" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'/images/meals/' + stem + '.webp\'">' : '<span class="noimg">' + ICONS.meal + '</span>';
   }
-  /** A tile: tap ticks it, hold (300 ms) shows the serve. */
-  function holdTap(b, onTap, onHold) {
-    var t = null, held = false;
-    var clear = function () { if (t) { clearTimeout(t); t = null; } };
-    b.addEventListener('pointerdown', function () { held = false; clear(); t = setTimeout(function () { held = true; t = null; onHold(); }, 300); });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (e) { b.addEventListener(e, clear); });
-    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    b.onclick = function () { if (held) { held = false; return; } (onTap || onHold)(); };
+  /** utils/mealPicks applyChips. */
+  function applyPickChips(items, on, liked) {
+    var out = items;
+    if (on.indexOf('liked') > -1) out = out.filter(function (i) { return liked.indexOf(i.id) > -1; });
+    if (on.indexOf('prep') > -1) out = out.filter(function (i) { return i.preppable; });
+    var meats = ['chicken', 'beef', 'veggie'].filter(function (c) { return on.indexOf(c) > -1; });
+    if (meats.length) out = out.filter(function (i) { return meats.indexOf(i.meat) > -1; });
+    var ways = ['slow', 'oven', 'pot', 'nobake'].filter(function (c) { return on.indexOf(c) > -1; });
+    if (ways.length) out = out.filter(function (i) { return ways.some(function (w) { return w === 'slow' ? i.slow : w === 'oven' ? i.oven : w === 'pot' ? i.pot : i.noBake; }); });
+    var groups = ['shakes', 'dairy', 'savoury'].filter(function (c) { return on.indexOf(c) > -1; });
+    if (groups.length) out = out.filter(function (i) { return groups.indexOf(i.group) > -1; });
+    // "Time to make": quickest first, then safeFirst (ad4c1fc2): anything carrying one of their allergens after the safe ones.
+    if (on.indexOf('time') > -1) { out = out.slice().sort(function (a, b) { return a.mins - b.mins || a.name.localeCompare(b.name); }); out = out.filter(function (i) { return !i.allergen; }).concat(out.filter(function (i) { return i.allergen; })); }
+    return out;
   }
-  function rSnacks(el, my) {
-    var f = S.food;
-    withData(el, my, function () { return mealView('snacks'); }, '', function (v) {
-      var sv = v.snacks, offered = {};
-      sv.groups.forEach(function (g) { g.items.forEach(function (s) { offered[s.id] = 1; }); });
-      if (f.snacks.ticked == null) f.snacks.ticked = sv.initial.slice();
-      // Only the snacks this diet and these allergies offer count (and are saved).
-      f.snacks.ticked = f.snacks.ticked.filter(function (id) { return offered[id]; });
-      el.insertAdjacentHTML('beforeend', '<p class="ov rise" style="--i:0">' + esc(stepLine('snacks', 'Snacks')) + '</p><h1 class="qh rise" style="--i:0">Snacks you already eat</h1>' +
-        '<p class="sub rise" style="--i:1">Tap what you buy. We recommend ' + sv.recommended + '.</p><button type="button" class="linkb small whyl rise" style="--i:1" id="snWhy">Why ' + sv.recommended + '? ›</button><div id="snList"></div>');
-      $('#snWhy', el).onclick = function () { whySheet(sv.why); };
-      var box = $('#snList', el);
-      var tile = function (attr, name, number, photo, on) {
-        return '<button type="button" class="stile" ' + attr + ' aria-pressed="' + on + '" aria-label="' + esc(name + ', ' + number) + '"><span class="stp">' + (photo ? photoFile(photo, '') : '<span class="noimg">' + ICONS.meal + '</span>') + (on ? '<span class="stc">' + CHECK + '</span>' : '') + '</span><b>' + esc(name) + '</b><small>' + esc(number) + '</small></button>';
-      };
+  function rPickVariety(el, my) {
+    withData(el, my, needPicks, '', function (pv) {
+      var mp = S.food.mp, st = pv.steps;
+      qhead(el, null, 'How much variety?');
+      var box = document.createElement('div'); box.className = 'vtiers'; el.appendChild(box);
       var draw = function () {
-        var t = f.snacks.ticked, own = f.snacks.own.filter(function (o) { return o.kind !== 'breakfast'; });
-        box.innerHTML = sv.groups.map(function (g) {
-          return '<div class="sgroup"><div class="sgh"><p class="sgt">' + esc(g.title) + '</p>' + (g.hint ? '<span class="sgk">' + esc(g.hint) + '</span>' : '') + '</div><div class="sgrid">' +
-            g.items.map(function (s) { return tile('data-sn="' + s.id + '"', s.name, s.number, s.photo, t.indexOf(s.id) > -1); }).join('') + '</div></div>';
-        }).join('') +
-          (own.length ? '<div class="sgroup"><div class="sgh"><p class="sgt">Your own</p></div><div class="sgrid">' + own.map(function (o, i) { return tile('data-own="' + i + '"', o.name, Math.round(o.kcal) + ' kcal', null, true); }).join('') + '</div></div>' : '') +
-          '<button type="button" class="addown" id="snAdd">' + PLUS + ' Add your own</button>';
-        var seeds = {}; sv.groups.forEach(function (g) { g.items.forEach(function (s) { seeds[s.id] = s; }); });
-        $$('[data-sn]', box).forEach(function (b) {
-          var id = b.getAttribute('data-sn');
-          holdTap(b, function () { toggle(f.snacks.ticked, id); draw(); }, function () { snackDetail(seeds[id]); });
-        });
-        $$('[data-own]', box).forEach(function (b) { holdTap(b, null, function () { snackDetail(own[+b.getAttribute('data-own')]); }); });
-        $('#snAdd', box).onclick = function () { addOwnSheet(function (input) { f.snacks.own.push(input); draw(); }); };
-        var count = t.length + own.length, line = pickCountLine(count, sv.recommended, 'snacks');
-        ctaNote('<p class="gentle"' + (line ? '' : ' style="visibility:hidden"') + '>' + esc(line || '.') + '</p>');
-        foodCta('Continue · ' + count + ' of ' + sv.recommended);
+        box.innerHTML = ['simple', 'bal', 'most'].map(function (v) {
+          var t = pv.targets[v], nb = st.indexOf('b') > -1 ? t.b : 0, nm = st.indexOf('m') > -1 ? t.m : 0;
+          var parts = [nb ? nb + ' breakfast' + (nb === 1 ? '' : 's') : null, nm ? nm + ' mains' : null].filter(Boolean);
+          var photos = pv.items.b.filter(function (i) { return !i.smoothie && i.photo; }).slice(0, nb).concat(pv.items.m.filter(function (i) { return i.photo; }).slice(0, nm));
+          return '<button type="button" class="vtier" data-vt="' + v + '" role="radio" aria-checked="' + (mp.variety === v) + '"><span class="vth"><b>' + VARIETY_NAME[v] + '</b>' + (v === 'bal' ? '<span class="otag">Recommended</span>' : '') + (parts.length ? '<small>' + esc(parts.join(' · ')) + '</small>' : '') + '</span>' +
+            '<span class="vph">' + photos.map(function (i) { return '<span>' + thumbOf(i.photo) + '</span>'; }).join('') + '</span></button>';
+        }).join('') + '<div class="vdet">' + VDOTS[mp.variety].map(function (r, i) {
+          return '<div class="vrow"><span class="vk">' + VROW[i] + '</span><span class="vdots">' + [0, 1, 2].map(function (dd) { return '<i' + (dd < r[0] ? ' class="on"' : '') + '></i>'; }).join('') + '</span><span class="vv">' + esc(r[1]) + '</span></div>';
+        }).join('') + '</div>';
+        $$('[data-vt]', box).forEach(function (b) { b.onclick = function () { mp.variety = b.getAttribute('data-vt'); draw(); }; });
       };
       draw();
+      primary('Next', function () { next(); });
     });
   }
+  function rPickKind(k) {
+    return function (el, my) {
+      withData(el, my, needPicks, '', function (pv) {
+        var mp = S.food.mp, st = pv.steps, items = pv.items[k], busy = false;
+        var pickIdx = st.indexOf(k), lastPick = pickIdx === st.length - 1;
+        var restKinds = st.slice(pickIdx).filter(function (x) { return x !== 'variety'; });
+        qhead(el, null, PICK_TITLE[k]);
+        var chipsEl = document.createElement('div'); chipsEl.className = 'pchips'; el.appendChild(chipsEl);
+        var grid = document.createElement('div'); el.appendChild(grid);
+        var tray = document.createElement('div'); tray.className = 'ptray'; el.appendChild(tray);
+        var n = function () { return pickTarget(k); };
+        var tile = function (i, on, full, why, onTap) {
+          var line = i.flag ? i.flag : why ? String(why).split('\n')[0] : '';
+          return '<div class="ptile' + (full ? ' full' : '') + '"><button type="button" class="pph" data-id="' + esc(i.id) + '" aria-pressed="' + on + '" aria-label="' + esc(i.name) + '">' + thumbOf(i.photo) + '<span class="ptick">' + CHECK + '</span></button>' +
+            '<div class="pnr"><b>' + esc(i.name) + '</b><button type="button" class="pheart" data-h="' + esc(i.id) + '" aria-pressed="' + (mp.liked.indexOf(i.id) > -1) + '" aria-label="' + (mp.liked.indexOf(i.id) > -1 ? 'Unlike' : 'Like') + '">' + HEART + '</button></div>' +
+            (i.kind !== 's' && i.mins > 0 ? '<span class="ptm">' + i.mins + ' min</span>' : '') +
+            '<span class="pm">' + i.kcal + ' kcal · ' + i.protein + ' g protein</span><span class="pwhy' + (i.flag ? ' flag' : '') + '">' + (line ? esc(line) : '&nbsp;') + '</span></div>';
+        };
+        var draw = function () {
+          var chosen = mp[k], on = mp.chips[k], nn = n();
+          var noSnacks = k === 's' && nn === 0;
+          chipsEl.innerHTML = noSnacks ? '' : PCHIPS[k].map(function (c) { return '<button type="button" data-chip="' + c[0] + '" aria-pressed="' + (on.indexOf(c[0]) > -1) + '">' + c[1] + '</button>'; }).join('');
+          var list = applyPickChips(items, on, mp.liked);
+          var split = k === 'b' && on.indexOf('time') < 0;
+          var main = split ? list.filter(function (i) { return !i.smoothie; }) : list, smoothies = split ? list.filter(function (i) { return i.smoothie; }) : [];
+          var tiles = function (rows) { return '<div class="pgrid">' + rows.map(function (i) { var c = chosen.indexOf(i.id) > -1; return tile(i, c, !c && chosen.length >= PICK_MAX[k], c ? mp.why[i.id] : null); }).join('') + '</div>'; };
+          var html = (main.length && !noSnacks ? tiles(main) : '') + (smoothies.length ? '<p class="plbl">Smoothies</p>' + tiles(smoothies) : '') + (!list.length && !noSnacks ? '<p class="psub">Nothing here yet.</p>' : '');
+          if (k === 's') {
+            var pt = pickTarget('produce');
+            ['fruit', 'veg'].forEach(function (row) {
+              var rows = pv.produce[row]; if (!rows.length) return;
+              var ticked = mp[row].filter(function (id) { return rows.some(function (i) { return i.id === id; }); });
+              html += '<div class="prow"><p class="plbl">' + (row === 'fruit' ? 'Fruit' : 'Veg') + '</p><span class="prec">We recommend ' + pt + '</span><button type="button" class="pauto small" data-prod="' + row + '"' + (ticked.length < pt ? '' : ' style="visibility:hidden"') + '>' + SPARK + 'Pick for me</button></div>' +
+                '<div class="pgrid">' + rows.map(function (i) { return tile(i, ticked.indexOf(i.id) > -1, false, null).replace('data-id=', 'data-pr="' + row + '" data-id='); }).join('') + '</div>';
+            });
+          }
+          grid.innerHTML = html;
+          // The plates: one disc per pick to make, filled with the picks; "Pick X for me" while short.
+          var count = Math.max(nn, chosen.length), plates = '';
+          for (var pi = 0; pi < count; pi++) { var it = chosen[pi] && items.filter(function (x) { return x.id === chosen[pi]; })[0]; plates += '<span class="plate' + (it ? ' on' : '') + '">' + (it ? thumbOf(it.photo) : '') + '</span>'; }
+          tray.innerHTML = '<span class="plates">' + plates + '</span><button type="button" class="pauto" id="pFor"' + (chosen.length < nn ? '' : ' style="visibility:hidden"') + '>' + SPARK + esc(FOR_ME[k]) + '</button>';
+          $$('[data-chip]', chipsEl).forEach(function (b) { b.onclick = function () { var c = b.getAttribute('data-chip'), ix = on.indexOf(c); if (ix > -1) on.splice(ix, 1); else { on.push(c); try { if (window.track) window.track('meal_picks_filter', { screen: k, chip: c }); } catch (e) {} } draw(); }; });
+          $$('.pph', grid).forEach(function (b) {
+            b.onclick = function () {
+              var id = b.getAttribute('data-id'), row = b.getAttribute('data-pr');
+              if (row) { toggle(mp[row], id); draw(); return; }
+              var list2 = mp[k], had = list2.indexOf(id) > -1;
+              if (had) { list2.splice(list2.indexOf(id), 1); delete mp.why[id]; mp.ours = mp.ours.filter(function (x) { return x !== id; }); if (k === 'm') delete mp.sides[id]; }
+              else if (list2.length < PICK_MAX[k]) {
+                list2.push(id);
+                // A main with a choice of sides asks which as it is ticked (ServeWithSheet).
+                var item = items.filter(function (x) { return x.id === id; })[0];
+                if (k === 'm' && item && item.sides) serveWith(item);
+              }
+              draw();
+            };
+          });
+          $$('.pheart', grid).forEach(function (b) { b.onclick = function () { toggle(mp.liked, b.getAttribute('data-h')); draw(); }; });
+          $$('[data-prod]', grid).forEach(function (b) {
+            b.onclick = function () {
+              if (busy) return; busy = true;
+              var row = b.getAttribute('data-prod');
+              call('mealPicksProduce', aboutForEngine(), foodNoPicks(), row, mp[row].slice(), mp.variety).then(function (ids) { busy = false; mp[row] = ids; draw(); }, function () { busy = false; });
+            };
+          });
+          $('#pFor', tray).onclick = function () { fill([k], function () { draw(); }); };
+          var canGo = chosen.length > 0 || (k === 's' && nn === 0);
+          primary(lastPick ? 'See my week' : 'Next', function () {
+            if (!canGo) return;
+            if (lastPick) {
+              // MealBuild replaces MealPicks: Back from the week goes to the summary under it.
+              mp.done = true;
+              while (stack.length && /^mp/.test(SCREENS[stack[stack.length - 1]].id)) stack.pop();
+              go('mealbuild'); stack.pop();
+              return;
+            }
+            next();
+          }, !canGo);
+          ctaNote(!lastPick ? '<button type="button" class="linkb small plink" id="pWeek">' + SPARK + (pickIdx === 1 ? 'Pick my whole week for me' : 'Pick the rest of my week') + '</button>' : '');
+          var lk = document.getElementById('pWeek');
+          if (lk) lk.onclick = function () {
+            fill(restKinds, function () {
+              var go2 = function () { var last = st[st.length - 1]; mp.done = false; go('mp' + last); };
+              // The Fruit and Veg rows, when empty, are picked too.
+              if (restKinds.indexOf('s') > -1) {
+                var fr = mp.fruit.length ? Promise.resolve(mp.fruit) : call('mealPicksProduce', aboutForEngine(), foodNoPicks(), 'fruit', [], mp.variety);
+                var vg = mp.veg.length ? Promise.resolve(mp.veg) : call('mealPicksProduce', aboutForEngine(), foodNoPicks(), 'veg', [], mp.variety);
+                Promise.all([fr, vg]).then(function (r) { mp.fruit = r[0]; mp.veg = r[1]; go2(); }, go2);
+              } else go2();
+            });
+          };
+        };
+        var fill = function (kinds, then) {
+          if (busy) return; busy = true; enable(false);
+          var cur = { b: mp.b.slice(), m: mp.m.slice(), s: mp.s.slice(), d: mp.d.slice() };
+          call('mealPicksFill', aboutForEngine(), foodNoPicks(), kinds, cur, mp.variety, mp.liked.slice()).then(function (r) {
+            busy = false;
+            kinds.forEach(function (kk) { mp[kk] = r.cur[kk]; });
+            Object.keys(r.why).forEach(function (id) { mp.why[id] = r.why[id]; });
+            r.ours.forEach(function (id) { if (mp.ours.indexOf(id) < 0) mp.ours.push(id); });
+            then();
+          }, function () { busy = false; draw(); });
+        };
+        draw();
+      });
+    };
+  }
+  function foodNoPicks() { var fe = foodForEngine(); delete fe.mealPicks; return fe; }
+  /** ServeWithSheet: SERVE WITH, the main's name, one row per side (the first "suggested"). */
+  function serveWith(item) {
+    var mp = S.food.mp, sel = mp.sides[item.id] || item.sides[0].id;
+    openSheet('<p class="sh-ov">SERVE WITH</p><h2 class="sh-t">' + esc(item.name) + '</h2><div class="swrows">' + item.sides.map(function (p, idx) {
+      return '<button type="button" class="swrow" data-pl="' + esc(p.id) + '" aria-pressed="' + (sel === p.id) + '"><span class="swp">' + thumbOf(p.photo) + '</span><span class="swb"><b>' + esc(p.label) + (idx === 0 ? '<span class="otag">suggested</span>' : '') + '</b><small>' + p.kcal + ' cal · ' + p.protein + 'g protein</small></span><span class="sring">' + (sel === p.id ? CHECK : '') + '</span></button>';
+    }).join('') + '</div>', function (sh) {
+      $$('[data-pl]', sh).forEach(function (b) { b.onclick = function () { mp.sides[item.id] = b.getAttribute('data-pl'); closeSheet(); }; });
+    });
+  }
+
 
   /* ---------- N6eAppetite ---------- */
   function rAppetite(el) {
-    qhead(el, stepLine('appetite', 'Eating enough'), 'Is eating enough hard for you?', "Gaining takes a lot of food. Tell us if that's a struggle.");
+    qhead(el, S.edit ? 'Eating enough' : 'Meals', 'Is eating enough hard for you?');
     cards(el, [{ v: 'yes', l: 'Yes', h: "Most days it's hard to finish what you need. We lean on denser food." }, { v: 'no', l: 'No', h: 'Big plates are fine.' }],
       S.food.lowAppetite == null ? null : S.food.lowAppetite ? 'yes' : 'no', function (v) { S.food.lowAppetite = v === 'yes'; enable(true); });
     foodCta('Continue', S.food.lowAppetite == null);
@@ -1640,7 +1782,7 @@
   function rDessert(el) {
     var f = S.food;
     if (!f.dessertDays.length && f.dessertFrequency) f.dessertDays = (SPREAD[f.dessertFrequency] || []).slice();
-    qhead(el, stepLine('dessert', 'Dessert'), 'Want dessert in your plan?', 'A small treat on top of your meals: protein ice cream, mug cakes. Tap the nights you want it, or pick how often.');
+    qhead(el, S.edit ? 'Dessert' : 'Meals', 'Want dessert in your plan?');
     el.insertAdjacentHTML('beforeend', '<div class="rise" style="--i:2" id="dn"></div><div id="dopts"></div>');
     var draw = function () {
       var sel = f.dessertFrequency, ai = sel === 'ai_decide', nights = sel && !ai && sel !== '0' ? f.dessertDays : [];
@@ -1689,7 +1831,7 @@
     var f = S.food, k = kitchenState();
     withData(el, my, function () { return Promise.all([needCopy(), mealView('kitchen')]); }, '', function (r) {
       var c = r[0], v = r[1];
-      qhead(el, prepLine('kitchen', 'Kitchen'), "What's in your kitchen?");
+      qhead(el, S.edit ? 'Kitchen' : 'Meal prep', 'What’s in your kitchen?');
       var box = document.createElement('div'); el.appendChild(box);
       var sizeSheet = function () {
         var drawSheet = function (sh) {
@@ -1744,15 +1886,14 @@
     var f = S.food;
     withData(el, my, function () { return mealView('cooking'); }, '', function (v) {
       var cv = v.cooking;
-      qhead(el, prepLine('cooking', 'How much cooking'), 'How much cooking?');
+      qhead(el, S.edit ? 'How much cooking' : 'Meal prep', 'How much cooking?');
       var box = document.createElement('div'); el.appendChild(box);
       var blocked = function (val) { var o = cv.options.filter(function (x) { return x.value === val; })[0]; return o && o.blocked; };
       var draw = function () {
         var shown = f.potsChoice && !blocked(f.potsChoice) ? f.potsChoice : cv.shown;
         box.innerHTML = '<div class="opts">' + cv.options.map(function (o) {
           var on = shown === o.value;
-          return '<button type="button" class="opt kcook" data-pc="' + o.value + '" role="radio" aria-checked="' + on + '" aria-pressed="' + on + '"' + (o.blocked ? ' disabled' : '') + '><span class="om"><b>' + esc(o.label) + '</b><small>' + esc((o.blocked || o.sub).toUpperCase()) +
-            (!o.blocked && o.value === cv.recommended ? '<span class="krec">  RECOMMENDED</span>' : '') + '</small></span>' + potIcons(o.pots, on) + '</button>';
+          return '<button type="button" class="opt kcook" data-pc="' + o.value + '" role="radio" aria-checked="' + on + '" aria-pressed="' + on + '"' + (o.blocked ? ' disabled' : '') + '><span class="om"><b>' + esc(o.label) + (!o.blocked && o.value === cv.recommended ? '<span class="otag">Recommended</span>' : '') + '</b><small class="mono">' + esc(o.blocked || o.sub) + '</small></span>' + potIcons(o.pots, on) + '</button>';
         }).join('') + '</div>';
         $$('[data-pc]', box).forEach(function (b) { b.onclick = function () { f.potsChoice = b.getAttribute('data-pc'); draw(); }; });
         primary(S.edit ? 'Save' : 'Continue', function () { f.potsChoice = shown; if (S.edit) { S.edit = false; go('mealsummary'); return; } next(); }, !shown);
@@ -1765,7 +1906,7 @@
     withData(el, my, function () { return Promise.all([needCopy(), mealView('shop')]); }, '', function (r) {
       var c = r[0], seed = r[1].shop;
       if (f.shopCountry == null) { f.shopCountry = seed.country; f.shopStore = seed.store; }
-      qhead(el, prepLine('shopstore', 'Where you shop'), 'Where do you shop?');
+      qhead(el, S.edit ? 'Where you shop' : 'Meal prep', 'Where do you shop?');
       var box = document.createElement('div'); el.appendChild(box);
       var CHIP = { coles: 'Coles', woolworths: 'Woolworths', aldi: 'Aldi', other: 'Other' };
       var draw = function () {
@@ -1777,39 +1918,19 @@
         }).join('') + '</div>';
         $$('[data-sc]', box).forEach(function (b) { b.onclick = function () { f.shopCountry = b.getAttribute('data-sc'); draw(); }; });
         $$('[data-ss]', box).forEach(function (b) { b.onclick = function () { f.shopStore = b.getAttribute('data-ss'); draw(); }; });
-        foodCta('Done', !ready, function () { WHEN.breakfast() ? next() : finishFood(); });
+        foodCta('Done', !ready, finishFood);
       };
       draw();
     });
   }
   /**
-   * nutritionFlowEnd.finishNutritionQuestionnaire: the plan is saved, then "Foods you like" opens on a stack of
-   * [Main, NutritionSummary, CuratedFavorites], so back from the picker is the summary, never the questions.
+   * nutritionFlowEnd.finishNutritionQuestionnaire: the plan is saved, then MealPicks opens on a stack of
+   * [Main, NutritionSummary, MealPicks], so back from the picks is the summary, never the questions.
    */
   function finishFood() {
-    go('picks');
+    go('mpvariety');
     stack[stack.length - 1] = IDX.mealsummary;
   }
-  function rBreakfastReady(el, my) {
-    var f = S.food;
-    withData(el, my, function () { return Promise.all([needCopy(), mealView('breakfast')]); }, '', function (r) {
-      var c = r[0];
-      if (f.breakfastReady == null) f.breakfastReady = r[1].breakfastReady;
-      qhead(el, 'Breakfast', 'How ready do you want breakfast?');
-      var box = document.createElement('div'); el.appendChild(box);
-      var draw = function () {
-        box.innerHTML = '<div class="opts">' + c.breakfast.map(function (o) {
-          var on = f.breakfastReady === o.value;
-          return '<button type="button" class="opt kbf" data-br="' + o.value + '" role="radio" aria-checked="' + on + '" aria-pressed="' + on + '" aria-label="' + esc(o.label + ', ' + o.sub) + '"><span class="kbfp">' + photoFile(o.photo, '') + '</span><span class="om"><b>' + esc(o.label) + '</b><small>' + esc(o.sub) + '</small></span><span class="sring">' + (on ? CHECK : '') + '</span></button>';
-        }).join('') + '</div>';
-        $$('[data-br]', box).forEach(function (b) { b.onclick = function () { f.breakfastReady = b.getAttribute('data-br'); draw(); }; });
-        // The flow ends here (nutritionFlowEnd): the plan is saved, then the picker opens.
-        foodCta('Next', false, finishFood);
-      };
-      draw();
-    });
-  }
-
   /* ---------- dates (the week's labels) ---------- */
   var MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   function midnight(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
@@ -2114,380 +2235,9 @@
     setTimeout(function () { c.classList.add('out'); done(); setTimeout(function () { c.remove(); }, 300); }, still ? 700 : 2100);
   }
   /* ---------- RouteReveal's finish line ---------- */
-  function rLocked(el) {
-    el.classList.add('finish');
-    var t = new Date(); t.setDate(t.getDate() + 1);
-    var day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][t.getDay()];
-    var row = function (mark, num, title, sub, meta, to) {
-      return '<' + (to ? 'button type="button" data-to="' + to + '"' : 'div') + ' class="sp ' + mark + '"><span class="sd">' + (mark === 'done' ? '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#0a0a0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : mark === 'goal' ? '<i></i>' : num) + '</span><span class="sb"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + (meta ? '<em>' + meta + '</em>' : '') + '</' + (to ? 'button' : 'div') + '>';
-    };
-    el.innerHTML = '<p class="fov rise" style="--i:0">You’re 60% of the way</p><div class="fbar rise" style="--i:0"><i></i></div>' +
-      '<h1 class="ftl rise" style="--i:1">Two short steps<br>to day one.</h1><div class="spine">' +
-      '<div class="rise" style="--i:2">' + row('done', 0, 'Your route', 'Goal, timeline and phases set', 'DONE') + '</div>' +
-      '<div class="rise" style="--i:3">' + row('next', 2, 'Your training', 'Days, length, volume, extras', '~1 MIN', 'volume') + '</div>' +
-      '<div class="rise" style="--i:4">' + row('todo', 3, 'Your meals', 'Diet, allergies, the meals you like', '~3 MIN', 'active') + '</div>' +
-      '<div class="rise" style="--i:5">' + row('goal', 0, 'Day one: ' + day, 'Your first session and your first day of meals, ready to follow.', '') + '</div></div>' +
-      '<p class="free rise" style="--i:6">Free to build. Nothing to pay at the end.</p><p class="later rise" style="--i:7"><button type="button" class="linkb small" data-to="keep">I’ll do this later</button></p>';
-    requestAnimationFrame(function () { var f = $('.fbar i', el); if (f) f.style.transform = 'scaleX(.6)'; });
-    $$('[data-to]', el).forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-to')); }; });
-    // finishLineFor: training first, then meals.
-    primary('Next: my training', function () { go('volume'); });
-  }
+  function rLocked(el) { finishLine(el); }
 
   function toggle(arr, v) { var i = arr.indexOf(v); i > -1 ? arr.splice(i, 1) : arr.push(v); }
-
-  /* ---------- CuratedFavorites: "Foods you like" ---------- */
-  function tabRhythm(t, dessertFreq) {
-    if (t.kind === 'core' && t.shelf === 'snacks') return 'mix';
-    if (t.kind === 'core' && t.shelf === 'dessert') return dessertFreq === 'every_night' ? 'daily' : 'mix';
-    if (t.kind === 'exotic' && /^(morning|afternoon|evening)_snack$/.test(t.slot)) return 'mix';
-    return 'daily';
-  }
-  var WHEN_CORE = { breakfast: 'every morning', lunch: 'every lunchtime', dinner: 'every evening', snacks: 'your go-to snack', dessert: 'your dessert' };
-  var WHEN_SLOT = { brunch: 'every late morning', second_lunch: 'every afternoon', early_dinner: 'every early evening', morning_snack: 'your morning snack', afternoon_snack: 'your afternoon snack', evening_snack: 'your evening snack', pre_workout: 'before every workout', post_workout: 'after every workout' };
-  var NOUN = { breakfast: 'breakfasts', lunch: 'lunches', dinner: 'dinners', snacks: 'snacks', dessert: 'desserts' };
-  function singularWhen(t) { return t.kind === 'core' ? WHEN_CORE[t.shelf] || 'every day' : WHEN_SLOT[t.slot] || 'every day'; }
-  function tabNoun(t) { return t.kind === 'core' ? NOUN[t.shelf] : t.label.toLowerCase() + ' options'; }
-  function isShelf(t, s) { return t.kind === 'core' && t.shelf === s; }
-  /** CuratedFavoritesScreen.slotSentence. */
-  function slotSentence(t, units, dessertFreq, variety, inSheet) {
-    var n = units.length, rhythm = tabRhythm(t, dessertFreq), noun = tabNoun(t), isDessert = isShelf(t, 'dessert');
-    var isSnacks = isShelf(t, 'snacks') || (t.kind === 'exotic' && /^(morning|afternoon|evening)_snack$/.test(t.slot));
-    if (n === 0) {
-      if (inSheet) return isDessert ? "We'll keep dessert covered for you." : "We'll pick your " + noun + ' for you.';
-      return isDessert ? "Dessert's covered either way. Pick favourites to make it yours." : "We'll choose your " + noun + '. Pick anything to take over.';
-    }
-    if (n === 1) return units[0].name + ', ' + singularWhen(t) + '.';
-    if (units.every(function (u) { return u.slug === units[0].slug; })) return units[0].name + ', ' + n + ' ways. ' + (rhythm === 'daily' ? "We'll rotate them." : "We'll mix them in.");
-    if (rhythm === 'daily') {
-      if (variety === 'convenience') return n + ' ' + noun + " picked. We'll keep the week simple and repeat what works.";
-      if (variety === 'variety') return n + ' ' + noun + ". We'll rotate through all of them.";
-      return n + ' ' + noun + " on rotation. We'll set the order.";
-    }
-    return n + ' ' + noun + ' to mix in.';
-  }
-  function batchMainsFooter(n) { return n <= 0 ? "We'll pick your mains. Pick anything to take over." : n === 1 ? "1 main for your tubs. We'll plan the cooks." : n + " mains for your tubs. We'll plan the cooks."; }
-  function batchMainsRecap(n) { return n <= 0 ? "We'll pick your mains for you." : n === 1 ? "1 main for lunch and dinner. We'll plan the cooks." : n + " mains for lunch and dinner. We'll plan the cooks."; }
-  function uniq(units) { var seen = {}; return units.filter(function (u) { if (seen[u.slug]) return false; seen[u.slug] = 1; return true; }); }
-
-  function rPicks(el, my) {
-    var f = S.food, P = f.picks;
-    // Chips (several can be on) and hearts (Saved) live in the page only; they never change the plan.
-    S.pk = S.pk || { tab: null, chips: [], saved: [] };
-    var V = null, toastT = 0;
-    // The grid under the chips (pickerLists), the live fit line and the This week / Later look-ahead (pickerLive).
-    var curL = null, live = { fit: null, turns: null }, liveRun = 0, liveT = 0, liveSig = null;
-    var MAINS_SLOTS = { lunch: 1, second_lunch: 1, dinner: 1, early_dinner: 1 };
-    var load = function () { return Promise.all([needCatalogue(), mealView('picks'), loadIndex()]).then(function (r) { V = r[1].picker; return V; }); };
-    withData(el, my, load, 'Loading the meals…', function () {
-      el.classList.add('pk');
-      var keysHas = function (k) { return P.keys.indexOf(k) > -1; };
-      var unitsFor = function (t) {
-        var out = [];
-        t.eligible.forEach(function (slug) {
-          var m = V.meals[slug];
-          if (keysHas(t.planSlot + '|' + slug)) out.push({ slug: slug, name: m.name, image: m.image });
-          m.plates.forEach(function (p) { if (keysHas(t.planSlot + '|' + slug + ':' + p.id)) out.push({ slug: slug, name: m.name, image: p.image || m.image }); });
-        });
-        return out;
-      };
-      S.pkMeals = V.meals;
-      var activeTab = function () { return V.tabs.filter(function (t) { return t.id === S.pk.tab; })[0] || V.tabs[0]; };
-      var mainsPicked = function () { var s = {}; V.tabs.forEach(function (t) { unitsFor(t).forEach(function (u) { if (V.meals[u.slug].full) s[u.slug] = 1; }); }); return Object.keys(s).length; };
-      var hasAny = function () { return V.tabs.some(function (t) { return unitsFor(t).length > 0; }); };
-      var mealKeys = function (slot, slug) { return P.keys.filter(function (k) { return k === slot + '|' + slug || k.indexOf(slot + '|' + slug + ':') === 0; }); };
-      var plateClash = function (m, plateId) { var p = m.plates.filter(function (x) { return x.id === plateId; })[0]; return p ? p.clash : []; };
-      var heroKey = function (slot, m) { return m.plates.length > 1 ? slot + '|' + m.slug + ':' + m.plates[0].id : slot + '|' + m.slug; };
-      var pickHero = function (slot, m) { var k = heroKey(slot, m); toggle(P.keys, k); };
-      var refetch = function () { return load().then(function () { if (my !== token) return; if (S.pk.chips.length) relist(); else { curL = null; draw(); } }); };
-      var listsOf = function (t) { return S.pk.chips.length && curL && curL.tab === t.id ? curL.lists : t.lists; };
-      /** applyChips and the sorts, from the engine (the same list functions the screen runs). */
-      var relist = function () {
-        var t = activeTab();
-        if (!S.pk.chips.length) { curL = null; draw(); return; }
-        var want = S.pk.chips.slice();
-        call('pickerLists', t.id, want, S.pk.saved.slice()).then(function (r) {
-          if (my !== token || activeTab().id !== t.id || want.join() !== S.pk.chips.join()) return;
-          V.meals = r.meals; S.pkMeals = V.meals; curL = { tab: t.id, lists: r.lists }; draw();
-        });
-      };
-      var toggleChip = function (c) {
-        var ch = S.pk.chips;
-        if (ch.indexOf(c) > -1) S.pk.chips = ch.filter(function (x) { return x !== c; });
-        else S.pk.chips = (c === 'protein' || c === 'kcal' ? ch.filter(function (x) { return x !== 'protein' && x !== 'kcal'; }) : ch).concat([c]);
-        relist();
-      };
-      /** The fit line and the look-ahead, re-run 450 ms after the picks change (kept while the next one runs). */
-      var liveCheck = function () {
-        var sig = P.keys.join(',') + '|' + P.ours.join(',') + '|' + P.useUp.join(',');
-        if (sig === liveSig) return;
-        liveSig = sig;
-        clearTimeout(liveT);
-        var run = ++liveRun;
-        liveT = setTimeout(function () {
-          call('pickerLive', aboutForEngine(), foodForEngine()).then(function (r) { if (run !== liveRun || my !== token) return; live = r; draw(); }, function () {});
-        }, 450);
-      };
-      var pickForMe = function () {
-        call('pickForMeView', aboutForEngine(), foodForEngine(), V.mainsRec).then(function (chosen) {
-          if (my !== token || !chosen || !chosen.length) return;
-          var mainsTabs = V.tabs.filter(function (x) { return isShelf(x, 'lunch') || isShelf(x, 'dinner'); });
-          var home = mainsTabs.filter(function (x) { return isShelf(x, 'dinner'); })[0] || mainsTabs[0];
-          var slot = home ? home.planSlot : 'dinner';
-          // The mains picked so far give way; breakfasts, snacks and desserts stay.
-          P.keys = P.keys.filter(function (k) { var i = k.indexOf('|'), sl = k.slice(0, i), slug = k.slice(i + 1).split(':')[0]; return !(MAINS_SLOTS[sl] && V.meals[slug] && V.meals[slug].full); });
-          chosen.forEach(function (slug) { P.keys.push(slot + '|' + slug); });
-          P.ours = chosen.slice();
-          if (home) { S.pk.tab = home.id; S.pk.chips = []; curL = null; }
-          draw();
-        });
-      };
-
-      var onCard = function (slug) {
-        var t = activeTab(), slot = t.planSlot, m = V.meals[slug], keys = mealKeys(slot, slug);
-        if (keys.length) {
-          P.keys = P.keys.filter(function (k) { return keys.indexOf(k) < 0; });
-          var still = P.keys.some(function (k) { var key = k.slice(k.indexOf('|') + 1); return key === slug || key.indexOf(slug + ':') === 0; });
-          if (!still && P.allergenOk[slug]) { delete P.allergenOk[slug]; return refetch(); }
-          return draw();
-        }
-        if (m.catch && plateClash(m, m.hero).length > 0 && !(P.allergenOk[slug] && P.allergenOk[slug].mode === 'anyway')) return catchSheet(m, slot);
-        if (m.skip && m.skip.kind === 'version' && m.skip.safe) { P.versionChoices[slug] = m.skip.variantId; pickHero(slot, m); return refetch(); }
-        pickHero(slot, m); draw();
-      };
-
-      var catchSheet = function (m, slot) {
-        var c = m.catch, o = c.offer, words = c.heroWords, culprits = c.culprits;
-        var plur = function (n) { return n.length <= 1 ? (n[0] || '') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; };
-        var ov = culprits.length ? 'Contains ' + words + ' · ' + (culprits.length === 1 ? 'the ' + culprits[0] : culprits.length + ' ingredients') : 'Contains ' + words;
-        var l1 = o.kind === 'leave_out' ? 'It’s topped with <b>' + esc(plur(o.names)) + '</b>.' : culprits.length ? 'The <b>' + esc(plur(culprits)) + '</b> ' + (culprits.length === 1 ? 'has' : 'have') + ' ' + esc(words) + '.' : 'It’s labelled as containing ' + esc(words) + '.';
-        var l2 = '', why = '', yes = 'Leave it out';
-        if (o.kind === 'plate') { l2 = 'The ' + o.plateName.toLowerCase() + ' doesn’t.'; why = 'Same meal, served another way' + (o.variantName ? ', made ' + o.variantName.toLowerCase() : '') + '.'; yes = 'Pick the ' + o.plateName.toLowerCase(); }
-        else if (o.kind === 'variant') { l2 = 'Made ' + o.variantName.toLowerCase() + ', it doesn’t.'; why = o.extraActiveMinutes > 0 ? 'Same plate. About ' + o.extraActiveMinutes + ' more minutes hands-on.' : 'Same plate, no extra work.'; yes = 'Pick it ' + o.variantName.toLowerCase(); }
-        else if (o.kind === 'leave_out') { l2 = 'Without it, it’s safe.'; why = 'It’s only a topping, so your macros barely change. Leave it off when you plate up.'; yes = 'Pick it without the ' + plur(o.names); }
-        else why = 'There’s no ' + words + '-free version of this one yet, so it stays out of your plan unless you say otherwise.';
-        var alt = o.kind === 'plate' ? m.plates.filter(function (p) { return p.id === o.ref.plateId; })[0] : null;
-        var strike = o.kind === 'leave_out' ? '+ ' + plur(o.names) : culprits[0] || words;
-        openSheet('<div class="cphoto">' + photoFile(m.image, m.name) + (alt && alt.image && alt.image !== m.image ? '<div class="cwipe">' + photoFile(alt.image, alt.name) + '</div>' : '') + '<span class="strike">' + WARN + '<s' + (o.kind === 'none' ? ' class="no"' : '') + '>' + esc(strike) + '</s></span></div>' +
-          '<p class="sh-ov amber">' + esc(ov) + '</p><p class="cl1">' + l1 + '</p>' + (l2 ? '<p class="cl2"><span>' + CHECK + '</span>' + esc(l2) + '</p>' : '') + '<p class="sh-lede">' + esc(why) + '</p>' +
-          '<button type="button" class="sh-go" data-a="safe">' + esc(yes) + '</button><button type="button" class="sh-ghost two" data-a="anyway">' + (o.kind === 'none' ? 'Pick it anyway' : 'Pick the original anyway') + '<small>I have a safe swap at home</small></button>', function (sh) {
-          $$('[data-a]', sh).forEach(function (b) {
-            b.onclick = function () {
-              var a = b.getAttribute('data-a'); closeSheet();
-              if (a === 'safe' && o.kind === 'none') return;
-              if (a === 'anyway') { P.allergenOk[m.slug] = { mode: 'anyway' }; pickHero(slot, m); return refetch(); }
-              if (o.kind === 'leave_out') { P.allergenOk[m.slug] = { mode: 'leave_out', leaveOut: o.ingredientIds }; pickHero(slot, m); }
-              else if (o.kind === 'variant') { if (o.ref.variantId) P.versionChoices[m.slug] = o.ref.variantId; pickHero(slot, m); }
-              else if (o.kind === 'plate') { if (o.ref.variantId && o.ref.variantId !== c.heroVariant) P.versionChoices[m.slug] = o.ref.variantId; toggle(P.keys, slot + '|' + m.slug + ':' + o.ref.plateId); }
-              refetch();
-            };
-          });
-        });
-      };
-
-      var plateSheet = function (slug) {
-        var t = activeTab(), slot = t.planSlot, m = V.meals[slug];
-        var body = function () {
-          return '<p class="sh-ov acc">Pick a plate</p><h2 class="sh-t">' + esc(m.name) + '</h2><p class="sh-lede">How would you eat it? Pick one or a few. A few ways keeps one batch interesting.</p>' +
-            m.plates.map(function (p, i) {
-              var on = keysHas(slot + '|' + slug + ':' + p.id), notes = [];
-              if (p.clash.length) notes.push('<small class="amber">Has ' + esc(allergenList(p.clash)) + '</small>');
-              if (p.skipHas) notes.push('<small>Has ' + esc(p.skipHas) + '</small>');
-              return '<button type="button" class="plrow' + (on ? ' on' : '') + '" data-pl="' + esc(p.id) + '" aria-pressed="' + on + '"><span class="plth">' + photoFile(p.image || m.image, p.name) + '</span><span class="plb"><span class="pn"><b>' + esc(p.name) + '</b>' + (p.stunt ? '<i class="treat">treat</i>' : '') + (i === 0 ? '<i class="herop">in the photo</i>' : '') + '</span><small>' + p.kcal + ' cal · ' + p.protein + 'g protein</small>' + notes.join('') + '</span><span class="pck">' + (on ? CHECK : '') + '</span></button>';
-            }).join('') + '<button type="button" class="sh-go" data-close="1">Done</button>';
-        };
-        openSheet('<div id="plBody">' + body() + '</div>', function (sh) {
-          var wire = function () {
-            $$('[data-pl]', sh).forEach(function (b) {
-              b.onclick = function () {
-                var id = b.getAttribute('data-pl'), k = slot + '|' + slug + ':' + id, turningOn = !keysHas(k);
-                if (turningOn && plateClash(m, id).length && !P.allergenOk[slug]) P.allergenOk[slug] = { mode: 'anyway' };
-                toggle(P.keys, k); $('#plBody', sh).innerHTML = body(); wire(); draw();
-              };
-            });
-            $('[data-close]', sh).onclick = function () { closeSheet(); };
-          };
-          wire();
-        });
-      };
-
-      var notesFor = function (m, view) {
-        var out = [], c = m.catch;
-        if (c) {
-          var picked = [];
-          view.forEach(function (k) { if (k === m.slug) picked.push(m.hero); else if (k.indexOf(m.slug + ':') === 0) picked.push(k.slice(m.slug.length + 1)); });
-          if (picked.length) {
-            var unsafe = picked.some(function (pid) { return plateClash(m, pid).length > 0; });
-            out.push(unsafe ? ['amber', 'Has ' + c.words + ' · your call'] : ['green', 'No ' + c.words]);
-          } else {
-            var hc = plateClash(m, m.hero);
-            out.push(hc.length ? ['amber', 'Has ' + allergenList(hc)] : ['green', 'No ' + c.words]);
-          }
-        }
-        var v = m.skip;
-        if (v && v.kind === 'has') out.push(['plain', 'Has ' + v.foods]);
-        else if (v && v.kind === 'leave_out') out.push(['green', 'No ' + v.foods]);
-        else if (v && v.kind === 'version') { var nm = String(v.variantName).toLowerCase(); out.push(['green', nm.charAt(0).toUpperCase() + nm.slice(1) + ': no ' + v.foods]); }
-        return out;
-      };
-      var turnOf = null;
-      var cardHtml = function (slug, view, salt) {
-        var m = V.meals[slug], multi = m.plates.length > 1, picks = 0, ov = null;
-        if (view.indexOf(slug) > -1) picks++;
-        view.forEach(function (k) { if (k.indexOf(slug + ':') === 0) picks++; });
-        if (m.catch) { var pk = view.filter(function (k) { return k.indexOf(slug + ':') === 0; }); if (pk.length === 1) { var pl = m.plates.filter(function (p) { return slug + ':' + p.id === pk[0]; })[0]; if (pl && pl.id !== m.hero) ov = pl; } }
-        var notes = notesFor(m, view);
-        if (m.store) notes.push(['plain', m.store]);
-        if (salt != null) notes.push(['plain', String(Math.round(salt)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' mg sodium a tub']);
-        var turn = picks && turnOf ? turnOf[slug] : null, hearted = S.pk.saved.indexOf(slug) > -1;
-        var label = !multi ? '' : (function () { var p = m.plates.filter(function (x) { return view.indexOf(slug + ':' + x.id) > -1; }); return p.length === 0 ? m.plates.length + ' ways' : p.length === 1 ? p[0].name : p.length + ' of ' + m.plates.length + ' ways'; })();
-        var rp = recipe(slug);
-        return '<div class="mcard' + (picks ? ' on' : '') + (m.skip && m.skip.kind === 'has' && !picks ? ' mdim' : '') + '"><button type="button" class="mtp" data-card="' + slug + '" aria-pressed="' + (picks > 0) + '" aria-label="' + esc((ov ? ov.name : m.name) + ', ' + (m.effort === 0 ? 'no cooking' : m.effort + ' minutes hands-on') + ', ' + m.ings + ' ingredients' + notes.map(function (n) { return ', ' + n[1]; }).join('')) + '">' +
-          '<span class="mimg">' + photoFile(ov ? ov.image : m.image, '') + '</span>' +
-          (notes.length ? '<span class="notes2">' + notes.map(function (n) { return '<span class="np ' + n[0] + '">' + (n[0] === 'amber' ? WARN : n[0] === 'green' ? CHECK : '') + esc(n[1]) + '</span>'; }).join('') + '</span>' : '') +
-          '<span class="cb">' + (picks ? (multi && picks > 1 ? '<b>' + picks + '</b>' : CHECK) : '') + '</span>' +
-          (turn ? '<span class="tbadge' + (turn.week === 1 ? ' now' : '') + '">' + esc(turn.tag + (turn.ours ? ' · OUR PICK' : '')) + '</span>' : '') + '<span class="mt2">' + esc(ov ? ov.name : m.name) + '</span>' +
-          '<span class="pst"><span class="mp' + (m.ings >= 11 ? ' warn' : '') + '">' + m.ings + ' ings</span><span class="mp">' + (m.effort === 0 ? 'No cook' : m.effort + ' min') + '</span></span></button>' +
-          (multi ? '<button type="button" class="mfoot" data-ways="' + slug + '">' + esc(label) + CHEVR + '</button>' : '') +
-          (rp ? '<a class="minfo" href="../r/' + rp + '/" target="_blank" rel="noopener" aria-label="More about ' + esc(m.name) + '">' + INFO + '</a>' : '') +
-          '<button type="button" class="mheart" data-heart="' + slug + '" aria-pressed="' + hearted + '" aria-label="' + (hearted ? 'Remove ' + esc(m.name) + ' from Saved' : 'Save ' + esc(m.name)) + '">' + (hearted ? '♥' : '♡') + '</button></div>';
-      };
-
-      var draw = function () {
-        var t = activeTab(); S.pk.tab = t.id;
-        // A main unticked leaves "ours", so ticking it again by hand makes it the person's own.
-        P.ours = P.ours.filter(function (slug) { return P.keys.some(function (k) { return k.slice(k.indexOf('|') + 1).split(':')[0] === slug; }); });
-        liveCheck();
-        turnOf = null;
-        if (t.mainsTab && V.batchPlanOn && live.turns) { turnOf = {}; live.turns.turns.forEach(function (x) { turnOf[x.slug] = x; }); }
-        var view = P.keys.filter(function (k) { return k.indexOf(t.planSlot + '|') === 0; }).map(function (k) { return k.slice(t.planSlot.length + 1); });
-        var L = listsOf(t), rows = [];
-        var chunk = function (slugs) {
-          var quick = slugs.filter(function (s) { return V.meals[s].quick; }), slow = slugs.filter(function (s) { return !V.meals[s].quick; });
-          if (!slow.length) { rows.push(['grid', slugs]); return; }
-          if (quick.length) { rows.push(['head', 'Quick or made ahead', 'About 5 minutes with no stove, or made once and kept for the week.', true]); rows.push(['grid', quick]); }
-          rows.push(['div', 'Cooked fresh, 10 min or more']); rows.push(['grid', slow]);
-        };
-        var saltMg = {};
-        if (L.goal.length || L.salt.length) {
-          var on = {}; L.goal.concat(L.salt).forEach(function (x) { on[x.slug] = 1; });
-          if (L.goal.length) { rows.push(['head', V.shelf.title, V.shelf.sub, true, true]); chunk(L.goal.map(function (x) { return x.slug; })); }
-          if (L.salt.length) { L.salt.forEach(function (x) { saltMg[x.slug] = x.mg; }); rows.push(['head', 'Lower in salt', 'Least sodium a tub, made with salt-reduced tins and sauces.', true]); chunk(L.salt.map(function (x) { return x.slug; })); }
-          rows.push(['div', 'All mains']); chunk(L.top.filter(function (s) { return !on[s]; }));
-          if (L.low.length) rows.push(['div', 'Has foods you skip · ' + L.low.length]);
-          rows.push(['grid', L.low]);
-        } else if (L.low.length) { chunk(L.top); rows.push(['div', 'Has foods you skip · ' + L.low.length]); rows.push(['grid', L.low]); }
-        else chunk(L.top);
-        var have = P.useUp.map(function (id) { return { id: id, name: S.cat.names[id] }; });
-        var extra = have.filter(function (h) { return !S.cat.quickUseUp.some(function (q) { return q.id === h.id; }); });
-        var chip = function (label, id) { return '<button type="button" class="fchip sm" data-uu="' + esc(id) + '" aria-pressed="' + (P.useUp.indexOf(id) > -1) + '">' + esc(label) + '</button>'; };
-        var shortName = function (n) { return String(n).split(/[,(]/)[0].trim().split(' ')[0].toLowerCase(); };
-        var y = window.scrollY;
-        var forMe = V.mainsRec != null && V.batchPlanOn;
-        var savedHere = t.eligible.filter(function (sl) { return S.pk.saved.indexOf(sl) > -1; }).length, ch = S.pk.chips;
-        var chipList = (savedHere > 0 || ch.indexOf('saved') > -1 ? [['saved', 'Saved ' + savedHere]] : []).concat(t.mainsTab
-          ? [['chicken', 'Chicken'], ['beef', 'Beef'], ['veggie', 'Veggie'], ['slow', 'Slow cooker'], ['oven', 'Oven']].concat(t.hasSoup || ch.indexOf('soup') > -1 ? [['soup', 'Soup']] : [], [['protein', 'Most protein']], V.wantsMore ? [['kcal', 'Most calories']] : [])
-          : [['quick', 'Quick'], ['no_cook', 'No-cook']]);
-        el.innerHTML = '<div class="pktop"><span></span>' + (forMe ? '<button type="button" class="linkb small strong" id="forMe" aria-label="Pick for me. Ticks ' + V.mainsRec + ' mains">Pick for me</button>' : '<button type="button" class="linkb small" id="chooseMe" aria-label="Choose for me. Skip picking and let the app choose your meals">Choose for me</button>') + '</div>' +
-          '<h1 class="ptitle">Foods you like</h1><p class="sub">Pick what you’ll eat this week.</p>' +
-          (V.mainsRec != null ? '<p class="sub" style="margin-top:2px">' + esc(V.mainsLine) + '</p><button type="button" class="linkb small whyl" id="whyN">Why ' + V.mainsRec + '? ›</button>' : '') +
-          (V.avoid ? '<p class="avoid"><span>You avoid</span><i></i>' + esc(V.avoid) + '</p>' : '') +
-          V.unlabelled.map(function (a) { return '<p class="unl">' + esc(a) + " isn't on our meal labels. Check ingredients yourself.</p>"; }).join('') +
-          '<div class="tabs" role="tablist">' + V.tabs.map(function (x) { var hp = unitsFor(x).length > 0; return '<button type="button" role="tab" data-tab="' + x.id + '" aria-selected="' + (x.id === t.id) + '">' + esc(x.label) + '<i class="' + (hp ? 'on' : '') + '"></i></button>'; }).join('') + '</div>' +
-          '<div class="uucard"><div class="uuh"><b>Got food to use up?</b><button type="button" class="linkb small" id="allFoods">All foods ›</button></div><p>Tap what\'s in your fridge or pantry. Meals that use it go first.</p><div class="uuchips">' +
-            extra.map(function (h) { return chip(h.name, h.id); }).join('') + S.cat.quickUseUp.map(function (q) { return chip(q.label, q.id); }).join('') + '</div>' +
-            (have.length ? '<div class="uuse"><span>Using <b>' + esc(have.slice(0, 3).map(function (h) { return shortName(h.name); }).join(', ') + (have.length > 3 ? ' +' + (have.length - 3) : '')) + '</b></span><button type="button" id="fillWeek">Fill my week</button></div>' : '') + '</div>' +
-          (t.useUp.length ? '<p class="rowt">Uses what you have</p><div class="mtrowx">' + t.useUp.map(function (u) { var m = V.meals[u.slug], pk = view.some(function (k) { return k === u.slug || k.indexOf(u.slug + ':') === 0; }); return '<button type="button" class="mcmini' + (pk ? ' on' : '') + '" data-card="' + u.slug + '"><span class="mimg">' + photoFile(m.image, '') + '<span class="cb">' + (pk ? CHECK : '') + '</span></span><b>' + esc(m.name) + '</b><small>' + esc(u.sub) + '</small></button>'; }).join('') + '</div>' : '') +
-          // Does it fit: green when the picks make your plan, amber when short on protein (mains tabs).
-          (live.fit && t.mainsTab ? '<p class="fitl"><span class="fitd ' + live.fit + '">' + (live.fit === 'fits' ? CHECK : '!') + '</span>' + (live.fit === 'fits' ? 'Fits your calories and protein' : 'Short on protein') +
-            (live.fit === 'short' && ch.indexOf('protein') < 0 ? '<button type="button" class="linkb small" id="fitFix">Most protein ›</button>' : '') + '</p>' : '') +
-          '<div class="filt">' + chipList.map(function (q) { return '<button type="button" data-qf="' + q[0] + '" aria-pressed="' + (ch.indexOf(q[0]) > -1) + '">' + (q[0] === 'saved' ? '<span class="fh">♥</span>' : '') + q[1] + '</button>'; }).join('') + '</div>' +
-          (L.top.length + L.low.length === 0 ? '<div class="pempty"><p>No matches with this filter.</p><button type="button" class="linkb small" id="clrF">Clear filter</button></div>' :
-            rows.map(function (r) {
-              if (r[0] === 'grid') return '<div class="mgrid2">' + r[1].map(function (s) { return cardHtml(s, view, saltMg[s]); }).join('') + '</div>';
-              if (r[0] === 'div') return '<p class="sdiv"><span>' + esc(r[1]) + '</span><i></i></p>';
-              return '<div class="shead"><p class="sdiv acc"><span>' + esc(r[1]) + '</span><i></i>' + (r[4] ? '<button type="button" class="linkb small" id="whyThese">Why these ›</button>' : '') + '</p><small>' + esc(r[2]) + '</small></div>';
-            }).join(''));
-        window.scrollTo(0, y);
-        $$('[data-tab]', el).forEach(function (b) { b.onclick = function () { S.pk.tab = b.getAttribute('data-tab'); S.pk.chips = []; curL = null; draw(); window.scrollTo(0, 0); }; });
-        $$('[data-card]', el).forEach(function (b) { b.onclick = function () { onCard(b.getAttribute('data-card')); }; });
-        $$('[data-ways]', el).forEach(function (b) { b.onclick = function () { plateSheet(b.getAttribute('data-ways')); }; });
-        $$('[data-qf]', el).forEach(function (b) { b.onclick = function () { toggleChip(b.getAttribute('data-qf')); }; });
-        $$('[data-heart]', el).forEach(function (b) { b.onclick = function () { var sl = b.getAttribute('data-heart'); toggle(S.pk.saved, sl); if (S.pk.chips.indexOf('saved') > -1) relist(); else draw(); }; });
-        var ff = $('#fitFix', el); if (ff) ff.onclick = function () { S.pk.chips = ['protein']; relist(); };
-        $$('[data-uu]', el).forEach(function (b) { b.onclick = function () { toggle(P.useUp, b.getAttribute('data-uu')); refetch(); }; });
-        var cf = $('#clrF', el); if (cf) cf.onclick = function () { S.pk.chips = []; curL = null; draw(); };
-        var wn = $('#whyN', el); if (wn) wn.onclick = function () { whySheet(V.mainsWhy); };
-        var wt = $('#whyThese', el); if (wt) wt.onclick = function () {
-          var L2 = listsOf(activeTab());
-          openSheet('<h2 class="sh-t">' + esc(V.shelf.title) + '</h2><p class="sh-lede">' + esc(V.shelf.sub) + '</p>' + L2.goal.map(function (x) { return '<div class="whyrow"><b>' + esc(V.meals[x.slug].name) + '</b><span>' + esc(x.reason) + '</span></div>'; }).join('') + '<button type="button" class="sh-go" data-close="1">Done</button>', function (sh) { $('[data-close]', sh).onclick = function () { closeSheet(); }; });
-        };
-        var cm = $('#chooseMe', el); if (cm) cm.onclick = function () { P.saved = false; go('mealsummary'); };
-        var fm = $('#forMe', el); if (fm) fm.onclick = pickForMe;
-        $('#allFoods', el).onclick = allFoods;
-        var fw = $('#fillWeek', el); if (fw) fw.onclick = function () {
-          call('fillWeek', aboutForEngine(), foodForEngine()).then(function (r) {
-            if (my !== token) return;
-            P.keys = r.keys; draw();
-            toast(r.added ? 'Picked ' + plural(r.added, 'meal') + ' that use ' + r.names + '. The build fills the rest and keeps your macros.' : 'Nothing new to fill: every tab has picks, or no meal uses those foods.');
-          });
-        };
-        footer();
-      };
-      var toast = function (text) {
-        var old = document.querySelector('.ptoast'); if (old) old.remove();
-        var d = document.createElement('div'); d.className = 'ptoast'; d.innerHTML = '<span>' + CHECK + '</span>' + esc(text); document.body.appendChild(d);
-        clearTimeout(toastT); toastT = setTimeout(function () { d.remove(); }, 4200);
-      };
-      var allFoods = function () {
-        var q = '';
-        var body = function () {
-          var query = q.trim().toLowerCase();
-          var groups = S.cat.aisles.map(function (a) { return { label: a.label, items: a.items.filter(function (r) { return !query || r.name.toLowerCase().indexOf(query) > -1 || (r.syn || []).some(function (s) { return s.toLowerCase().indexOf(query) > -1; }); }) }; }).filter(function (g) { return g.items.length; });
-          return groups.length ? groups.map(function (g) { return '<p class="letter">' + esc(g.label) + '</p>' + g.items.map(function (r) { var on = P.useUp.indexOf(r.id) > -1; return '<button type="button" class="frow' + (on ? ' got' : '') + '" data-af="' + esc(r.id) + '" role="checkbox" aria-checked="' + on + '"><span class="ft"><span class="fn">' + esc(r.name) + '</span></span><span class="fc">in ' + plural(r.meals, 'meal') + '</span><span class="fp">' + (on ? CHECK : '') + '</span></button>'; }).join(''); }).join('') : '<p class="nores">Nothing matches “' + esc(q.trim()) + "”. Our meals don't use it.</p>";
-        };
-        openSheet('<h2 class="sh-t">What\'s in your kitchen?</h2><p class="sh-lede">Every food our meals use, by aisle. Tick what you want to use up.</p><div class="search"><input type="text" id="afQ" placeholder="Filter, like spin" autocomplete="off" aria-label="Filter foods"></div><div id="afL" class="alist"></div><button type="button" class="sh-go" data-close="1">Done</button>', function (sh) {
-          var wire = function () { $('#afL', sh).innerHTML = body(); $$('[data-af]', sh).forEach(function (b) { b.onclick = function () { toggle(P.useUp, b.getAttribute('data-af')); wire(); }; }); };
-          $('#afQ', sh).oninput = function () { q = this.value; wire(); };
-          $('[data-close]', sh).onclick = function () { closeSheet(); refetch(); };
-          wire();
-        }, function () { refetch(); });
-      };
-      var footer = function () {
-        var t = activeTab(), units = unitsFor(t), rhythm = tabRhythm(t, V.dessertFrequency);
-        var dot = function (u, i, overlap) { return '<span class="sdot' + (u ? '' : ' empty') + (overlap && i > 0 ? ' ov' : '') + '">' + (u ? photoFile(u.image, '') : '') + '</span>'; };
-        var dots = rhythm === 'daily' ? [0, 1, 2, 3, 4, 5, 6].map(function (i) { return dot(units.length ? units[i % units.length] : null, i, false); }).join('') : (units.length ? units.slice(0, 5) : [null, null, null]).map(function (u, i) { return dot(u, i, true); }).join('');
-        var mainsTabs = V.tabs.filter(function (x) { return isShelf(x, 'lunch') || isShelf(x, 'dinner'); });
-        var batchN = V.batchPlanOn && (isShelf(t, 'lunch') || isShelf(t, 'dinner')) ? uniq([].concat.apply([], mainsTabs.map(unitsFor))).length : null;
-        var any = hasAny(), mp = mainsPicked(), line = V.mainsRec != null && any ? pickCountLine(mp, V.mainsRec, 'mains') : null;
-        var strip;
-        if (batchN != null && V.mainsRec != null) {
-          // PickStrip: THIS WEEK · N POTS and LATER, from the real look-ahead (pickTurns). Fixed height.
-          var T = live.turns, now = T ? T.turns.filter(function (x) { return x.week === 1; }) : [], later = T ? T.turns.filter(function (x) { return x.week !== 1; }) : [];
-          var th = function (x, small) { return '<span class="pth' + (small ? ' sm' : '') + (x ? '' : ' ghost') + '">' + (x ? photoFile(x.image, '') : '') + (x && x.ours ? '<i>OUR PICK</i>' : '') + '</span>'; };
-          strip = '<div class="pstrip"><div><p>' + (T ? 'THIS WEEK · ' + T.potsThisWeek + ' POT' + (T.potsThisWeek === 1 ? '' : 'S') : '&nbsp;') + '</p><div class="pths">' + (now.length ? now.slice(0, 4) : [null, null]).map(function (x) { return th(x, false); }).join('') + '</div></div>' +
-            '<div class="pl"><p>' + (later.length ? 'LATER' : '&nbsp;') + '</p><div class="pths">' + later.slice(0, 3).map(function (x) { return th(x, true); }).join('') + (later.length > 3 ? '<em>+' + (later.length - 3) + '</em>' : '') + '</div></div></div>';
-        } else strip = '<div class="strip"><div class="sdots">' + dots + '</div><p>' + esc(batchN != null ? batchMainsFooter(batchN) : slotSentence(t, units, V.dessertFrequency, V.mealVariety, false)) + '</p></div>';
-        ctaNote(strip + '<p class="gentle"' + (line ? '' : ' style="visibility:hidden"') + '>' + esc(line || '.') + '</p>');
-        primary(V.mainsRec != null && any ? 'Save · ' + mp + ' of ' + V.mainsRec : 'Save', confirm, !any);
-      };
-      var confirm = function () {
-        var tabs = V.tabs.filter(function (x) { return !(V.batchPlanOn && isShelf(x, 'dinner') && V.tabs.some(function (y) { return isShelf(y, 'lunch'); })); });
-        openSheet('<p class="sh-ov acc">Before we build</p><h2 class="sh-t">Your week, then.</h2><div class="rcap">' + tabs.map(function (x) {
-          var mainsRow = V.batchPlanOn && isShelf(x, 'lunch');
-          var units = mainsRow ? uniq(unitsFor(x).concat([].concat.apply([], V.tabs.filter(function (y) { return isShelf(y, 'dinner'); }).map(unitsFor)))) : unitsFor(x);
-          var rhythm = tabRhythm(x, V.dessertFrequency);
-          var mini = rhythm === 'daily' ? [0, 1, 2, 3, 4, 5, 6].map(function (i) { return units.length ? units[i % units.length] : null; }) : units.length ? units.slice(0, 5) : [null, null, null];
-          var nUniq = Object.keys(units.reduce(function (o, u) { o[u.slug] = 1; return o; }, {})).length;
-          return '<div class="rrow"><p class="rl">' + esc(mainsRow ? 'Lunch and dinner' : x.label) + '</p><div><div class="rdots' + (rhythm === 'mix' ? ' mix' : '') + '">' + mini.map(function (u) { return '<span>' + (u ? photoFile(u.image, '') : '') + '</span>'; }).join('') + '</div><p class="rsn">' + esc(mainsRow ? batchMainsRecap(nUniq) : slotSentence(x, units, V.dessertFrequency, V.mealVariety, true)) + '</p></div></div>';
-        }).join('') + '</div><button type="button" class="sh-go" id="cfOk">Looks good</button><button type="button" class="sh-sec" data-close="1">Keep editing</button>', function (sh) {
-          $('#cfOk', sh).onclick = function () { closeSheet(); P.saved = true; S.pk.tab = null; go('mealsummary'); };
-          $('[data-close]', sh).onclick = function () { closeSheet(); };
-        });
-      };
-      draw();
-    });
-  }
 
   /* ---------- NutritionSummary: "Looking good." ---------- */
   var ACTIVITY_LABELS = { sedentary: 'Mostly sitting', light: 'On my feet a bit', moderate: 'On my feet a lot', heavy: 'Physical work', extreme: 'Hard physical work' };
@@ -2555,7 +2305,7 @@
       if (note) $('#ptn', el).onclick = function () {
         openSheet('<p class="sh-ov acc">Weight target · ' + esc(note.title) + '</p><h2 class="sh-t">' + esc(note.head) + '</h2>' + note.body.split('\n\n').map(function (p) { return '<p class="sh-b">' + esc(p) + '</p>'; }).join('') + '<p class="sh-src">' + esc(note.src) + '</p><button type="button" class="sh-ghost" data-close="1">Got it</button>', function (sh) { $('[data-close]', sh).onclick = function () { closeSheet(); }; });
       };
-      $$('#fyl, #fchg, [data-fav]', el).forEach(function (b) { b.onclick = function () { go('picks'); }; });
+      $$('#fyl, #fchg, [data-fav]', el).forEach(function (b) { b.onclick = function () { go('mpvariety'); }; });
       var favr = $('#favr', el);
       if (favr) favr.addEventListener('scroll', function () {
         var k = favr.firstElementChild, w = k ? k.getBoundingClientRect().width + 12 : 1, i = Math.round(favr.scrollLeft / w);
@@ -2604,10 +2354,12 @@
     return out;
   }
   function rMealBuild(el, my) {
-    var favN = S.food.picks.saved ? S.food.picks.keys.length : 0;
+    // The picks MealPicks saved (its favourites): their count and their photos, first on the wall.
+    var mp = S.food.mp, pv = S.pv, picked = mp.done && pv ? ['b', 'm', 's', 'd'].reduce(function (a, k) { return a.concat(mp[k].map(function (id) { return pv.items[k].filter(function (i) { return i.id === id; })[0]; })); }, []).filter(Boolean) : [];
+    var favN = picked.length;
     buildMoment(el, my, {
       word: 'your week.', sub: favN ? favN + ' favourites' : 'Your favourites', stepMs: 520, hold: 2700,
-      wall0: S.food.picks.saved && S.pkMeals ? S.food.picks.keys.map(function (k) { var key = k.slice(k.indexOf('|') + 1), ci = key.indexOf(':'), m = S.pkMeals[ci < 0 ? key : key.slice(0, ci)]; if (!m) return null; var pl = ci < 0 ? null : m.plates.filter(function (p) { return p.id === key.slice(ci + 1); })[0]; return (pl && pl.image) || m.image; }).filter(Boolean) : [],
+      wall0: picked.map(function (i) { return i.photo; }).filter(Boolean),
       wall: function (M) { return M.wall; },
       work: function () { return needMeals(S.accepted ? { accepted: S.accepted } : null); },
       over: function (M) { return M.plan.name || 'Your week'; },
@@ -2641,7 +2393,7 @@
         '<button type="button" class="' + (n.offer || n.empty ? 'pghost' : 'pgo') + '" id="nKeep">' + esc(n.keepLabel) + '</button></div></div>';
       primary(null);
       var add = $('#nAdd', el); if (add) add.onclick = function () { add.disabled = true; S.accepted = n.offer.recipe; S.mealsKey = ''; go('mealbuild'); };
-      var ch = $('#nCh', el); if (ch) ch.onclick = function () { go('picks'); };
+      var ch = $('#nCh', el); if (ch) ch.onclick = function () { go('mpvariety'); };
       $('#nKeep', el).onclick = function () { var M2 = S.meals; if (M2.week) go('mealweek'); else afterWeek(); };
     });
   }
@@ -2745,7 +2497,7 @@
             (chosen ? '<button type="button" class="linkb small" id="gFav2">Choose other favourites</button>' : '') + '</div>' : '') + '</div>';
         $$('[data-o]', el).forEach(function (b) { b.onclick = function () { picked = +b.getAttribute('data-o'); draw(); }; });
         var u = $('#gUse', el); if (u) u.onclick = function () { u.disabled = true; call('useGapOption', picked).then(function (r) { S.meals = Object.assign({}, S.meals, r, { note: null, week: null, gap: null }); handoffMeals(); }, function (e) { el.insertAdjacentHTML('beforeend', errBox(e.message)); }); };
-        [$('#gFav', el), $('#gFav2', el)].forEach(function (b) { if (b) b.onclick = function () { go('picks'); }; });
+        [$('#gFav', el), $('#gFav2', el)].forEach(function (b) { if (b) b.onclick = function () { go('mpvariety'); }; });
         var kp = $('#gKeep', el); if (kp) kp.onclick = function () { handoffMeals(); };
       };
       draw();
@@ -2937,38 +2689,43 @@
   }
 
   /* ---------- RouteReveal's finish line, back from a build (finishLineFor + dayOnePreview) ---------- */
-  function rFinish(el) {
+  function rFinish(el) { finishLine(el); }
+  /**
+   * RouteRevealScreen's DAY ONE (10 Dec 2026, finishLineFor): the thin steps line, the headline, the done
+   * rows, one photo for the next step with its name and line, the meals row while training is the
+   * picture, "Day one: <weekday>", the white pill, and "I'll do this later". The percent, the minute
+   * labels and the line about paying are gone from the app, so they are gone here. "Save my route as a
+   * PDF" is the app's file export; the page has no file to give, so it is left out.
+   */
+  function finishLine(el) {
     el.classList.add('finish');
     var workoutBuilt = !!S.program, mealsBuilt = !!S.meals;
-    var built = (workoutBuilt ? 1 : 0) + (mealsBuilt ? 1 : 0), left = 2 - built, pct = 60 + built * 20;
+    var left = 2 - (workoutBuilt ? 1 : 0) - (mealsBuilt ? 1 : 0);
     var next = !workoutBuilt ? 'workout' : !mealsBuilt ? 'nutrition' : null;
     var headline = left === 2 ? 'Two short steps<br>to day one.' : left === 1 ? 'One short step<br>to day one.' : 'Ready for<br>day one.';
-    // dayOnePreview: the meal plan's first day (else tomorrow), the plan's first session and the first meal.
+    var STEP = { workout: { title: 'Your training', sub: 'Days, length, volume, extras' }, nutrition: { title: 'Your meals', sub: 'Diet, allergies, the meals you like' } };
+    var heroStep = next || 'nutrition';
+    var MEAL_HERO = '/images/meals/batch-chicken-and-chickpea-curry.webp', TRAIN_HERO = '/images/exercises/hack-squat/blue/start.webp';
+    var later = heroStep === 'workout' && !mealsBuilt ? 'nutrition' : null;
+    var done = [{ t: 'Your route' }].concat(workoutBuilt ? [{ t: 'Your training' }] : [], mealsBuilt ? [{ t: 'Your meals' }] : []);
+    // dayOnePreview: the meal plan's first day, else tomorrow.
     var M = S.meals, dates = M ? Object.keys(M.plan.dailyMeals).sort() : [], first = dates.length ? M.plan.dailyMeals[dates[0]] : null;
     var t = new Date(); t.setDate(t.getDate() + 1);
     var day = first && first.dayName ? first.dayName : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][t.getDay()];
-    var parts = [], d0 = workoutBuilt && S.program.program.blocks[0] && S.program.program.blocks[0].days[0];
-    if (d0 && d0.day_name) { var n = Array.isArray(d0.exercises) ? d0.exercises.length : 0; parts.push(n > 0 ? d0.day_name + ', ' + n + ' ' + (n === 1 ? 'exercise' : 'exercises') + '.' : d0.day_name + '.'); }
-    var meal = first && (first.meals || []).filter(function (m) { return m && m.name; })[0];
-    if (meal) { var type = typeof meal.type === 'string' ? meal.type.replace(/_/g, ' ') : ''; parts.push(type ? type.charAt(0).toUpperCase() + type.slice(1) + ' is ' + meal.name + '.' : 'First meal: ' + meal.name + '.'); }
-    var line = parts.length ? parts.join(' ') : 'Your first session and your first day of meals, ready to follow.';
-    var row = function (mark, num, title, sub, meta, to) {
-      return '<' + (to ? 'button type="button" data-to="' + to + '"' : 'div') + ' class="sp ' + mark + '"><span class="sd">' + (mark === 'done' ? '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#0a0a0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : mark === 'goal' ? '<i></i>' : num) + '</span><span class="sb"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + (meta ? '<em>' + meta + '</em>' : '') + '</' + (to ? 'button' : 'div') + '>';
-    };
-    var mark = function (isBuilt, id) { return isBuilt ? 'done' : next === id ? 'next' : 'todo'; };
-    el.innerHTML = '<p class="fov rise" style="--i:0">' + (next ? 'You’re ' + pct + '% of the way' : 'You’re all set') + '</p><div class="fbar rise" style="--i:0"><i></i></div>' +
-      '<h1 class="ftl rise" style="--i:1">' + headline + '</h1><div class="spine">' +
-      '<div class="rise" style="--i:2">' + row('done', 0, 'Your route', 'Goal, timeline and phases set', 'DONE') + '</div>' +
-      '<div class="rise" style="--i:3">' + row(mark(workoutBuilt, 'workout'), 2, 'Your training', 'Days, length, volume, extras', workoutBuilt ? 'DONE' : '~1 MIN', workoutBuilt ? 'program' : 'volume') + '</div>' +
-      '<div class="rise" style="--i:4">' + row(mark(mealsBuilt, 'nutrition'), 3, 'Your meals', 'Diet, allergies, the meals you like', mealsBuilt ? 'DONE' : '~3 MIN', mealsBuilt ? 'today' : 'active') + '</div>' +
-      '<div class="rise" style="--i:5">' + row('goal', 0, 'Day one: ' + day, line, '') + '</div></div>' +
-      // Both built: no free note, and the pill already goes to the plan.
-      (next ? '<p class="free rise" style="--i:6">Free to build. Nothing to pay at the end.</p><p class="later rise" style="--i:7"><button type="button" class="linkb small" data-to="keep">I’ll do this later</button></p>' : '');
-    requestAnimationFrame(function () { var f = $('.fbar i', el); if (f) f.style.transform = 'scaleX(' + pct / 100 + ')'; });
+    var segs = ''; for (var i = 0; i < 3; i++) segs += '<i' + (i < done.length ? ' class="on"' : '') + '></i>';
+    el.innerHTML = '<div class="fl-segs rise" style="--i:0">' + segs + '</div><h1 class="ftl rise" style="--i:1">' + headline + '</h1>' +
+      '<div class="fl-done">' + done.map(function (d, k) { return '<div class="fl-row rise" style="--i:' + (2 + k) + '"><i></i><span>' + esc(d.t) + '</span><em>DONE</em></div>'; }).join('') + '</div>' +
+      '<button type="button" class="fl-hero rise" style="--i:3" data-fl="hero" aria-label="' + esc(next ? STEP[heroStep].title : 'Go to my plan') + '"><img src="' + (heroStep === 'workout' ? TRAIN_HERO : MEAL_HERO) + '" alt=""></button>' +
+      (next ? '<p class="fl-name rise" style="--i:4">' + STEP[heroStep].title + '</p><p class="fl-sub rise" style="--i:4">' + STEP[heroStep].sub + '</p>' : '') +
+      (later ? '<button type="button" class="fl-later rise" style="--i:5" data-fl="later"><img src="' + MEAL_HERO + '" alt=""><span><b>' + STEP[later].title + '</b><small>' + STEP[later].sub + '</small></span></button>' : '') +
+      '<div class="fl-row fl-day rise" style="--i:6"><i class="g"></i><span>Day one: ' + esc(day) + '</span></div>' +
+      (next ? '<p class="later rise" style="--i:7"><button type="button" class="linkb small" data-to="keep">I’ll do this later</button></p>' : '');
+    var go1 = function (step) { go(step === 'workout' ? 'volume' : 'active'); };
+    var primaryGo = function () { if (next) go1(next); else go('keep'); };
+    $('[data-fl="hero"]', el).onclick = primaryGo;
+    var lt = $('[data-fl="later"]', el); if (lt) lt.onclick = function () { go1('nutrition'); };
     $$('[data-to]', el).forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-to')); }; });
-    if (next === 'workout') primary('Next: my training', function () { go('volume'); });
-    else if (next === 'nutrition') primary('Next: my meals', function () { go('active'); });
-    else primary('Go to my plan', function () { go('keep'); });
+    primary(next === 'workout' ? 'Next: my training' : next === 'nutrition' ? 'Next: my meals' : 'Go to my plan', primaryGo);
   }
 
   /* ================= training =================
@@ -3299,13 +3056,15 @@
       var weekDays = edit ? T.days : st.volumeDays;
       el.classList.add('vstage');
       // 27 Oct: the time is the question. Hours a week big, growth small beside it, the tier's name small; Less / More plain.
-      head(el, trainStepLine(0), 'How much time <em>do you have?</em>');
-      el.insertAdjacentHTML('beforeend', '<div class="vst lean rise" style="--i:2" aria-live="polite">' +
-        '<div class="vnm" id="vnm"><b></b></div>' +
-        '<div class="vbig" id="vtw"><b class="vt" id="vt"></b><span>a week</span></div>' +
-        '<p class="vgr"><b id="vg"></b> growth</p>' +
+      head(el, edit ? 'Workout · volume' : 'Workout', esc(C.title));
+      // Q6's instrument (10 Dec 2026): tag, the tier's name big, its line, two stat tiles (Muscle growth with
+      // its ⓘ "What does N% mean?", A week), the dots, − Less / More + with the trade under each, Set my own.
+      el.insertAdjacentHTML('beforeend', '<div class="vst rise" style="--i:2" aria-live="polite">' +
+        '<p class="vtag" id="vtag">&nbsp;</p><div class="vnm" id="vnm"><b></b></div><p class="vwhat" id="vwhat">&nbsp;</p>' +
+        '<div class="vstats"><div class="vstat"><b id="vg"></b><span>' + esc(C.growthLabel.toUpperCase()) + '</span><button type="button" class="infod" id="vPct" aria-label=""><i>i</i></button></div>' +
+        '<div class="vstat" id="vtw"><b class="vt" id="vt"></b><span>' + esc(C.weekLabel.toUpperCase()) + '</span></div></div>' +
         '<div class="vdots" id="vdots" aria-hidden="true"></div>' +
-        '<div class="vsteps"><button type="button" class="vsb" data-dir="-1"><b>Less</b></button><button type="button" class="vsb" data-dir="1"><b>More</b></button></div>' +
+        '<div class="vsteps"><button type="button" class="vsb" data-dir="-1"><b>' + esc(C.less) + '</b><small></small></button><button type="button" class="vsb" data-dir="1"><b>' + esc(C.more) + '</b><small></small></button></div>' +
         '<div class="vlinks"><button type="button" id="vOwn">' + esc(C.ownLink) + '</button></div></div>');
       var read = estimator(my, function () { paint(); });
       var ests = {}, lastMins = null, lastKey = null, dir = 0, ownOpen = false;
@@ -3324,6 +3083,9 @@
         }
         var growth = K.growthPercent(cur.sets);
         $('#vg', el).textContent = growth + '%';
+        $('#vtag', el).innerHTML = cur.value === st.volume.custom ? esc(C.tagYourOwn) : cur.value === rec ? esc(C.tagForYou) : '&nbsp;';
+        $('#vwhat', el).textContent = cur.what;
+        $('#vPct', el).setAttribute('aria-label', K.fill(C.pctLink, { n: growth }));
         var m = mins(cur); if (m != null) lastMins = m;
         var shown = m != null ? m : lastMins, t = $('#vt', el);
         if (shown != null) { if (t.getAttribute('data-h') !== K.halfHoursLabel(shown)) { t.textContent = K.halfHoursLabel(shown); t.setAttribute('data-h', t.textContent); } t.classList.toggle('held', m == null); }
@@ -3333,12 +3095,27 @@
         $$('.vsb', el).forEach(function (b) {
           var d = +b.getAttribute('data-dir'), other = d < 0 ? A.lo : A.hi, om = mins(other);
           b.disabled = !other;
+          $('small', b).textContent = other ? K.growthDelta(cur.sets, other.sets) + ' · ' + (om != null && m != null ? K.weekTimeDelta(om - m) : '…') : d < 0 ? C.lowest : C.highest;
           b.setAttribute('aria-label', other ? (d < 0 ? 'Less' : 'More') + ': ' + other.name + ', ' + K.growthDelta(cur.sets, other.sets) + ' growth' + (om != null && m != null ? ', ' + K.weekTimeDelta(om - m) + ' a week' : '') : d < 0 ? 'Less, already the lowest' : 'More, already the highest');
         });
       }
       $$('.vsb', el).forEach(function (b) {
         b.onclick = function () { var d = +b.getAttribute('data-dir'), A = at(), nx = A.s[A.i + d]; if (!nx) return; dir = d; T.volume = nx.value; paint(); };
       });
+      // "What does N% mean?": the % sheet, with How we set this (the sets line is the engine's, for this person).
+      $('#vPct', el).onclick = function () {
+        var cur = at().cur;
+        openSheet('<h2 class="sh-t">' + esc(C.pctSheetTitle) + '</h2>' + C.pctSheet.map(function (p) { return '<p class="sh-b">' + esc(p) + '</p>'; }).join('') +
+          '<hr class="sh-rule"><p class="sh-ov">' + esc(C.howWeSetThis.toUpperCase()) + '</p><p class="sh-b sh-lead" id="vSets">&nbsp;</p>' +
+          '<p class="sh-b">Each extra set adds a little less growth than the one before. About 10 sets a week gives a muscle roughly two-thirds of what 20 would.</p>' +
+          '<p class="sh-b">In one study of trained lifters, 12, 18 and 24 sets a week built about the same thigh muscle over 8 weeks, though other studies found more sets helped a little. High is for lifters who have stopped progressing on Moderate, and it needs the sleep and food to recover from.</p>' +
+          '<p class="sh-b">A long session you skip or rush builds less than a shorter one you finish well. Next you\'ll pick how many days to spread this over.</p>' +
+          '<a class="sh-link" href="/research/">The research behind it</a>', function (sh) {
+          tcall('volumeLines', aboutForEngine(), saved, answers, [{ key: cur.key, value: cur.value, customWeeklySets: cur.customWeeklySets }]).then(function (r) {
+            var x = $('#vSets', sh); if (x) x.textContent = cur.name + ': ' + r.lines[cur.key];
+          });
+        });
+      };
       $('#vOwn', el).onclick = function () {
         ownOpen = true;
         ownSheet(st, my, { start: at().cur.sets, rec: rec, saved: saved, answers: answers, weekDays: weekDays, onUse: function (n) {
@@ -3415,133 +3192,41 @@
       // What Volume saved, and the answers it passed on (DaysScreen's base and answersSoFar).
       // From the summary (edit mode): every saved answer.
       var saved = edit ? savedThrough(4) : savedThrough(1), answers = edit ? savedThrough(4) : volumeFields();
-      head(el, trainStepLine(1), 'How many days a week <em>can you lift?</em>', 'Your muscles grow the same from 2 days up. It’s only about how you like your week.');
-      // The week's total from the volume pick (26 Oct 2026): the real build at the picked count, held while the next builds.
-      el.insertAdjacentHTML('beforeend', '<div class="wtot rise" style="--i:2" id="wtot"><span></span><b></b></div><div class="dtiles rise" style="--i:2" role="radiogroup">' + st.dayOptions.map(function (n) {
+      head(el, edit ? 'Workout · days' : 'Workout', 'How many days a week can you lift?');
+      // Q3 (OneQuestion, 10 Dec 2026): the week strip is the instrument (tap a day), then the 2–6 tiles with each
+      // count's minutes, "About N min a session" and the limit note. The session card, the week total and the
+      // "Fewer, longer / More, shorter" scale are gone from the app.
+      el.insertAdjacentHTML('beforeend', '<div class="q3strip rise" style="--i:2" id="wks"></div><div class="dtiles rise" style="--i:3" role="radiogroup">' + st.dayOptions.map(function (n) {
         return '<button type="button" class="dt" data-v="' + n + '" role="radio"><b>' + n + '</b><span class="dm"></span></button>';
-      }).join('') + '</div><div class="dscale rise" style="--i:2"><span>‹ Fewer, longer sessions</span><span>More, shorter ›</span></div>' +
-        '<div class="dsc rise" style="--i:3" id="dsc"><i class="dsw" aria-hidden="true"></i>' +
-        '<div class="dsh" id="dsh"></div>' +
-        '<div class="dss"><span>a session · <span id="dvl"></span> · </span><button type="button" class="chg" id="chg">Change</button><span class="upd" id="upd" aria-hidden="true"><i class="pdot"></i><span></span></span></div>' +
-        '<div class="dsl" id="dsl"></div>' +
-        '<button type="button" class="each" id="each" aria-expanded="false"><span>See each day</span>' + CHEV + '</button><div class="dsb" id="dsb" hidden></div></div>' +
-        '<div id="wkc" class="rise" style="--i:4"></div><p class="dlim" id="dlim" aria-live="polite">&nbsp;</p>');
-      var C = { lastEst: null, lastLine: null, busy: false, working: false, wt: 0, prevHead: null, open: false, barsKey: '' };
+      }).join('') + '</div><p class="fixl rise" style="--i:4" id="fixl">&nbsp;</p><p class="dlim" id="dlim" aria-live="polite">&nbsp;</p>');
       var read = estimator(my, function () { paint(); });
-      var ests = {};
-      function volLabel() { return volName(); }
-      var lastWeek = null;
-      function weekTotal() {
-        var e = ests['d' + T.days], m = e ? e.week : null, box = $('#wtot', el), b = $('b', box);
-        if (m != null) lastWeek = m;
-        var shown = m != null ? m : lastWeek;
-        $('span', box).textContent = K.fill(st.volume.copy.daysWeekLine, { name: volShort() });
-        if (shown != null) { var t = K.fill(st.volume.copy.daysWeekHours, { hours: K.halfHoursLabel(shown) }); if (b.textContent !== t) b.textContent = t; b.classList.toggle('held', m == null); }
-        else if (!b.firstChild || b.firstChild.nodeType === 3) b.innerHTML = skel('skw');
-        box.setAttribute('aria-label', 'Each week, ' + volName() + (shown != null ? ', about ' + K.halfHoursLabel(shown) + ' of lifting' : ''));
-      }
-      // DaysScreen's one suggestion: fewest extra days under 90 min, else one step
-      // less volume, else one more day if it saves enough. Null while what it needs builds.
-      function line() {
-        var sel = T.days, est = ests['d' + sel], down = K.lowerVolume(T.volume, T.customSets);
-        if (!est) return null;
-        if (est.average < st.longMin) return { kind: 'calm' };
-        for (var n = sel + 1; n <= st.maxDays; n++) {
-          var e = ests['d' + n];
-          if (!e) return null;
-          if (e.average < st.longMin) return { kind: 'suggest', strong: n + ' days', minutes: e.headline, act: 'days', n: n };
-        }
-        if (down) {
-          if (!ests.down) return null;
-          if (est.average - ests.down.average >= st.fixMinSaving) return { kind: 'suggest', strong: K.volumeLabel(down) || down, minutes: ests.down.headline, act: 'down', v: down };
-        }
-        var nx = sel < st.maxDays ? ests['d' + (sel + 1)] : null;
-        if (nx && est.average - nx.average >= st.fixMinSaving) return { kind: 'suggest', strong: (sel + 1) + ' days', minutes: nx.headline, act: 'days', n: sel + 1 };
-        return { kind: 'long' };
-      }
+      var ests = {}, lastHead = null;
       function paint() {
-        var sel = T.days, down = K.lowerVolume(T.volume, T.customSets);
+        var sel = T.days;
         var byDistance = st.dayOptions.slice().sort(function (a, b) { return Math.abs(a - sel) - Math.abs(b - sel) || b - a; });
-        var variants = byDistance.map(function (n) { return { key: 'd' + n, override: Object.assign({ totalTrainingDays: n }, volumeFields()) }; });
-        if (down) variants.splice(2, 0, { key: 'down', override: { totalTrainingDays: sel, volumePreference: down } });
-        ests = read(saved, answers, variants);
-        // The tiles: each count's minutes, a skeleton while it builds.
+        ests = read(saved, answers, byDistance.map(function (n) { return { key: 'd' + n, override: Object.assign({ totalTrainingDays: n }, volumeFields()) }; }));
         $$('.dt', el).forEach(function (b) {
           var n = +b.getAttribute('data-v'), e = ests['d' + n], on = n === sel;
           b.setAttribute('aria-pressed', on); b.setAttribute('aria-checked', on);
           b.setAttribute('aria-label', n + ' days a week' + (e ? ', about ' + e.headline + ' minutes a session' : ''));
           var m = $('.dm', b), h = e ? String(e.headline) : '';
-          if (m.getAttribute('data-h') !== h || !m.firstChild) { m.innerHTML = e ? '<small>' + e.headline + 'm</small>' : skel('skd'); m.setAttribute('data-h', h); }
+          if (m.getAttribute('data-h') !== h || !m.firstChild) { m.innerHTML = e ? '<small>' + e.headline + 'M</small>' : skel('skd'); m.setAttribute('data-h', h); }
         });
-        weekTotal();
-        card();
+        var est = ests['d' + sel];
+        if (est) lastHead = est.headline;
+        // The line keeps its height while the next number builds (the last one stays up, faded).
+        var fx = $('#fixl', el);
+        if (lastHead != null) { fx.innerHTML = 'About <b>' + lastHead + '</b> min a session'; fx.classList.toggle('held', !est); }
         weekCard();
-      }
-      /** DaysSessionCard.tsx: one height while it updates; the last number and line stay up, faded, until new ones land. */
-      function card() {
-        var est = ests['d' + T.days] || null, ln = line();
-        if (est) C.lastEst = est;
-        if (ln) C.lastLine = ln;
-        var shownEst = est || C.lastEst, shownLine = ln || C.lastLine, estBusy = !est, busy = estBusy || !ln;
-        if (busy !== C.busy) {
-          C.busy = busy; clearTimeout(C.wt);
-          if (!busy) C.working = false;
-          else C.wt = setTimeout(function () { if (my === token && C.busy) { C.working = true; card(); } }, SHOW_WORKING_MS);
-        }
-        var animating = C.working || !shownEst, box = $('#dsc', el);
-        box.classList.toggle('working', animating);
-        box.setAttribute('aria-label', shownEst ? 'About ' + shownEst.headline + ' minutes a session at ' + volLabel() + ' volume' : 'Working out your session length');
-        // The number fades up when it changes.
-        var hd = $('#dsh', el), headNow = est ? est.headline : null;
-        if (shownEst) {
-          var long = shownEst.average >= st.longMin;
-          if (!hd.firstChild || hd.firstChild.tagName !== 'B' || (headNow != null && headNow !== C.prevHead)) {
-            hd.innerHTML = '<b class="' + (headNow != null && !RM ? 'fade' : '') + '">About ' + shownEst.headline + ' min</b>';
-          }
-          hd.firstChild.style.color = long ? '#fbbf24' : '#fff';
-          hd.firstChild.classList.toggle('held', C.working && estBusy);
-        } else if (!hd.firstChild || hd.firstChild.tagName === 'B') hd.innerHTML = skel('skh');
-        C.prevHead = headNow;
-        $('#dvl', el).textContent = volLabel();
-        $('#chg', el).setAttribute('aria-label', 'Change volume, now ' + volLabel());
-        var upd = $('#upd', el); upd.classList.toggle('on', C.working); $('span', upd).textContent = estBusy ? 'Updating' : 'Checking';
-        // The line under the number is always there.
-        var L = $('#dsl', el), lkey = shownLine ? keyOf(shownLine) + busy : '';
-        L.classList.toggle('held', C.working);
-        if (L.getAttribute('data-k') !== lkey || !L.firstChild) {
-          L.setAttribute('data-k', lkey);
-          if (!shownLine) L.innerHTML = skel('skl');
-          else if (shownLine.kind === 'calm') L.innerHTML = '<p class="dlr"><span class="ok">' + IC.checkC + '</span>A comfortable session length.</p>';
-          else if (shownLine.kind === 'long') L.innerHTML = '<p class="dlr"><span class="amb">' + IC.time + '</span>A long session. The summary shows other ways to shorten it.</p>';
-          else {
-            L.innerHTML = '<button type="button" class="dlr sug" id="sug"' + (busy ? ' disabled' : '') + ' aria-label="Want shorter sessions? ' + esc(shownLine.strong) + ' brings it to about ' + shownLine.minutes + ' minutes"><span>Want shorter sessions? <b>' + esc(shownLine.strong) + '</b> brings it to about ' + shownLine.minutes + ' min.</span>' + IC.chev + '</button>';
-            var s = shownLine;
-            $('#sug', el).onclick = function () { if (s.act === 'down') lowerTo(s.v); else pickCount(s.n, true); };
-          }
-        }
-        // "See each day": the split's bars, the only thing that changes the card's height.
-        var eb = $('#each', el), bars = $('#dsb', el);
-        eb.setAttribute('aria-expanded', C.open); $('span', eb).textContent = C.open ? 'Hide each day' : 'See each day';
-        bars.hidden = !(C.open && shownEst);
-        if (C.open && shownEst) {
-          var scale = Math.max(120, Math.max.apply(null, shownEst.days.map(function (d) { return d.minutes; })));
-          var names = shownEst.days.map(function (d) { return d.name; }).join('|');
-          if (C.barsKey !== names + shownEst.days.length) {
-            C.barsKey = names + shownEst.days.length;
-            bars.innerHTML = shownEst.days.map(function (d) { return '<div class="slrow"><span class="n">' + esc(d.name) + '</span><span class="tr"><i style="width:0"></i></span><span class="m"></span></div>'; }).join('');
-            bars.offsetWidth; // a new split's bars grow in from empty
-          }
-          $$('.slrow', bars).forEach(function (r, i) { var d = shownEst.days[i]; $('.tr i', r).style.width = Math.round(d.minutes / scale * 1000) / 10 + '%'; $('.m', r).textContent = d.minutes; });
-          bars.classList.toggle('held', C.working && estBusy);
-        }
       }
       function weekCard() {
         var shownDays = T.varies ? (st.spreads && st.spreads[T.days]) || [] : T.week || [];
-        $('#wkc', el).innerHTML = '<div class="icard"><div class="cap"><span>Your week</span><b>' + esc(T.varies ? 'Any ' + T.days + ' days' : T.weekLabel || '') + '</b></div><div class="wkrow">' + MON_FIRST.map(function (dow) {
+        var L = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+        $('#wks', el).innerHTML = MON_FIRST.map(function (dow, i) {
           var on = shownDays.indexOf(dow) > -1;
-          return '<button type="button" class="wkd' + (on ? ' on' : '') + (T.varies ? ' loose' : '') + '" data-dow="' + dow + '" aria-pressed="' + on + '" aria-label="' + DOW_LONG[dow] + '"><span class="dw">' + DOW_SHORT[dow] + '</span><span class="dc">' + (T.varies ? '<i></i>' : on ? IC.bar : 'Rest') + '</span></button>';
-        }).join('') + '</div><p class="disc">' + (T.varies ? 'Train whenever suits. The app learns your days.' : 'Tap a day to change it') + '</p></div>';
-        $$('.wkd', el).forEach(function (b) { b.onclick = function () { toggleDay(+b.getAttribute('data-dow')); }; });
+          return '<button type="button" class="q3day' + (on ? ' on' : '') + (T.varies ? ' loose' : '') + '" data-dow="' + dow + '" aria-pressed="' + on + '" aria-label="' + DOW_LONG[dow] + '">' + L[i] + '</button>';
+        }).join('');
+        $$('.q3day', el).forEach(function (b) { b.onclick = function () { toggleDay(+b.getAttribute('data-dow')); }; });
       }
       function relabel() {
         tcall('weekLabel', T.week, T.days).then(function (l) { if (my !== token) return; T.weekLabel = l; weekCard(); });
@@ -3571,12 +3256,6 @@
           if (fromSuggestion) undoBar('Switched to ' + n + ' days', function () { T.days = prev.days; T.week = prev.week; paint(); relabel(); });
         });
       }
-      // A lower volume is saved straight away, so Volume shows it on the way back.
-      function lowerTo(v) {
-        var prev = T.volume;
-        T.volume = v; paint();
-        undoBar('Switched to ' + (K.volumeLabel(v) || v), function () { T.volume = prev; paint(); });
-      }
       var undoT = 0;
       function undoBar(text, run) {
         var u = $('.undo', el);
@@ -3586,9 +3265,6 @@
         clearTimeout(undoT); undoT = setTimeout(function () { u.remove(); }, UNDO_MS);
       }
       $$('.dt', el).forEach(function (b) { b.onclick = function () { pickCount(+b.getAttribute('data-v')); }; });
-      $('#each', el).onclick = function () { C.open = !C.open; card(); };
-      // "Change" goes back to Volume, the screen before.
-      $('#chg', el).onclick = function () { back(); };
       // The spreads "My days change week to week" shows (set on the summary in the app; kept here).
       if (T.varies && !st.spreads) {
         st.spreads = {};
@@ -3623,15 +3299,14 @@
   }
   function rLength(el, my) {
     withTrain(el, my, function () {
-      head(el, trainStepLine(2), 'How long should it <em>run?</em>', 'Longer programs build deeper adaptations.');
+      head(el, T.edit ? 'Workout · length' : 'Workout', 'How long should it run?');
       el.insertAdjacentHTML('beforeend', '<div id="ltl" class="rise" style="--i:2">' + lengthTimeline(T.length) + '</div>');
-      qcards(el, LENGTHS, T.length, function (v) {
+      // Q4 (10 Dec 2026): five rows, the recommended one tagged (RECOMMENDED_DURATION '1_year', WE RECOMMEND); no descriptions.
+      cards(el, LENGTHS.map(function (x) { return { v: x.v, l: x.l, t: x.v === '1_year' ? 'WE RECOMMEND' : null }; }), T.length, function (v) {
         T.length = v; enable(true);
         var f = $('#ltl .ltrack i', el), c = $('#ltl .cap b', el), w = LENGTHS.filter(function (x) { return x.v === v; })[0].w;
         f.style.width = (w / 52 * 100) + '%'; c.textContent = w + ' weeks';
-        $('#lnote', el).hidden = !(v === '6_months' || v === '1_year');
       });
-      el.insertAdjacentHTML('beforeend', '<p class="tnote" id="lnote"' + (T.length === '6_months' || T.length === '1_year' ? '' : ' hidden') + '><span>' + IC.info + '</span>Long plans run as a series of training blocks, each one building on the last.</p>');
       primary(T.edit ? 'Save' : 'Continue', function () { if (!T.length) return; if (T.edit) { T.edit = false; go('trainsummary'); return; } go('progress'); }, !T.length);
     });
   }
@@ -3641,7 +3316,7 @@
     withTrain(el, my, function (st) {
       // A new questionnaire shows Add weight picked (repProgression NEW_ANSWER); Continue saves what is shown.
       var pick = T.progress || st.newProgression;
-      head(el, trainStepLine(3), 'How do you want to progress each week?');
+      head(el, T.edit ? 'Workout · progress' : 'Workout', 'How do you want to progress each week?');
       el.insertAdjacentHTML('beforeend', '<div class="pgs" role="radiogroup">' + st.progressions.map(function (o, i) {
         return '<button type="button" class="pgc rise" style="--i:' + (i + 1) + '" role="radio" data-v="' + o.value + '" aria-checked="' + (pick === o.value) + '" aria-label="' + esc(o.label + '. ' + o.exampleReps.join(', ') + ' reps. Weight ' + o.tag.replace('↑', 'up').toLowerCase()) + '">' +
           '<span class="pgh"><b>' + esc(o.label) + '</b><i class="pgr"></i></span>' +
@@ -3670,7 +3345,7 @@
       if (!R.variety) R.variety = 'balanced';
       // "Fewer priority muscles" on the summary opens this with More volume open.
       if (T.edit && T.editFocus) { R.open[T.editFocus] = true; T.editFocus = null; }
-      el.insertAdjacentHTML('beforeend', '<p class="ov rise" style="--i:0">Optional</p><h1 class="qh rise" style="--i:1">Want to refine <em>further?</em></h1><div id="rbody"></div><div class="slpin" id="slpin"></div>');
+      el.insertAdjacentHTML('beforeend', '<p class="ov rise" style="--i:0">Optional</p><h1 class="qh rise" style="--i:1">Want to refine further?</h1><div id="rbody"></div><div class="slpin" id="slpin"></div>');
       var body = $('#rbody', el);
       function chips(list, picked, key) {
         return '<div class="rchips">' + list.map(function (o) { var v = o.v || o, l = o.l || o; return '<button type="button" class="rchip" data-g="' + key + '" data-v="' + esc(v) + '" aria-pressed="' + (picked.indexOf(v) > -1) + '">' + esc(l) + '</button>'; }).join('') + '</div>';
@@ -3695,6 +3370,7 @@
               (on ? '<span class="rdet"><span><i class="acc">PROS</i>' + esc(o.pros) + '</span><span><i>CONS</i>' + esc(o.cons) + '</span></span>' : '') + '</button>';
           }).join('') + '<button type="button" class="rwhy" id="repWhy"><span>' + IC.infoO + '</span>Why</button></div>' +
           varietyHtml() +
+          '<p class="rlab">Muscles</p>' +
           group('priority', 'More volume', R.priority.length, chips(PRIORITY, R.priority, 'priority')) +
           group('looks', 'Extra work · for looks', looksN, chips(AUX_LOOKS, R.aux, 'aux')) +
           group('strength', 'Extra work · for strength and injury prevention', strN, chips(AUX_STRENGTH, R.aux, 'aux')) +
@@ -3879,7 +3555,7 @@
           ['Progress', 'progress', (st.progressions.filter(function (o) { return o.value === (T.progress === 'weight' ? 'weight' : 'reps'); })[0] || {}).label],
           ['Equipment', null, equip],
         ];
-        el.innerHTML = '<p class="ov rise" style="--i:0">Your plan</p><h1 class="qh rise" style="--i:0">Here’s your <em>week</em></h1><p class="sub rise" style="--i:1">Tap anything to change it.</p>' +
+        el.innerHTML = '<p class="ov rise" style="--i:0">Your plan</p><h1 class="qh rise" style="--i:0">Here’s your week</h1><p class="sub rise" style="--i:1">Tap anything to change it.</p>' +
           '<div class="ans tsum">' + rows.map(function (r, i) {
             var tap = !!r[1];
             return '<' + (tap ? 'button type="button" data-ed="' + r[1] + '"' : 'div') + ' class="srow2 rise" style="--i:' + (i + 2) + '" aria-label="' + esc(r[0] + ', ' + r[2] + (tap ? '. Tap to change' : '')) + '"><span><small>' + esc(r[0]) + '</small><b>' + esc(r[2]) + '</b></span>' + (tap ? CHEVR : '') + '</' + (tap ? 'button' : 'div') + '>';
@@ -3986,7 +3662,14 @@
     });
   }
   /** Exercise start frames, in the app's default (cyan) theme. */
-  function exSrc(name) { var slug = EXINDEX && EXINDEX[name]; return slug ? '/images/exercises/' + slug + '/blue/start.webp' : null; }
+  /** exercise-index.json: { name: { s: slug, c: [colours on the site] } }; the cyan (blue) set first, as the workout accent. */
+  function exSrc(name) {
+    var x = EXINDEX && EXINDEX[name];
+    if (!x) return null;
+    if (typeof x === 'string') x = { s: x, c: ['blue'] };
+    var c = x.c && x.c.indexOf('blue') < 0 ? x.c[0] : 'blue';
+    return x.s && c ? '/images/exercises/' + x.s + '/' + c + '/start.webp' : null;
+  }
   function exImg(name) { var s = exSrc(name); return s ? '<img src="' + s + '" alt="" loading="lazy" decoding="async" width="112" height="112">' : ''; }
   function rProgBuild(el, my) {
     // Act 1's line under "Building your program." is the answers it reads (WorkoutBuildScreen profileLine).
@@ -4127,7 +3810,7 @@
           (Wk.deload ? '<p class="wbadge amb">DELOAD WEEK</p><p class="wsub">Reduced volume — recover and back off</p>' : '') +
           (Wk.ramp ? '<p class="wbadge">EASING IN</p><p class="wsub">Lighter week ' + (Wk.rampWeeks.indexOf(Wk.week) + 1) + ' of ' + Wk.rampWeeks.length + ' while you ease in. Full sets from week ' + (Math.max.apply(null, Wk.rampWeeks) + 1) + '.</p>' : '') +
           '<p class="wcount rise" style="--i:1"><b>0</b> OF ' + Wk.workouts + ' DONE THIS WEEK</p>' +
-          '<div class="wstrip rise" style="--i:1">' + Array.apply(null, Array(Wk.of)).map(function (_, i) {
+          '<div class="wkstrip rise" style="--i:1">' + Array.apply(null, Array(Wk.of)).map(function (_, i) {
             var w = i + 1, dl = Wk.deloads.indexOf(w) > -1;
             var off = (Wk.off && Wk.off[i]) || [];
             // WeekStrip: a day the week doesn't train (the deload week) keeps its dot's space, empty.
@@ -4432,11 +4115,44 @@
     $('#pnew', el).onclick = function () { forgetPass(); S.passId = null; stack = []; show(0, 1); };
   }
 
+  /* The end (14 Dec 2026, Ryan): their real plan first, the week of meals with its macros and the training
+   * program, straight from the builds; then the hand-off, with what the app adds in a few short lines. */
+  var APP_ADDS = [
+    'One shopping list, sorted by aisle',
+    'Step-by-step cooking, with timers',
+    'Every set, rep and rest in the gym, with a rest timer',
+    'A suggested weight from your last session',
+    'Swap a meal and the rest of the day re-balances',
+    'Reminders, if you want them',
+  ];
+  function planWeekHtml() {
+    var M = S.meals; if (!M || !M.plan) return '';
+    var days = Object.keys(M.plan.dailyMeals).sort().map(function (k) { return M.plan.dailyMeals[k]; });
+    var byDate = {}; (M.report && M.report.days || []).forEach(function (d) { byDate[d.date] = d; });
+    return '<section class="yp rise" style="--i:1"><p class="ov">Your meals</p><h2 class="yp-h">Your week</h2>' + days.map(function (d) {
+      var t = byDate[d.date];
+      return '<div class="yp-day"><div class="yp-dh"><b>' + esc(d.dayName || '') + '</b>' + (t ? '<span>' + n0(t.kcal) + ' kcal · P ' + Math.round(t.protein) + ' g · C ' + Math.round(t.carbs) + ' g · F ' + Math.round(t.fat) + ' g</span>' : '') + '</div>' +
+        '<ul class="yp-meals">' + (d.meals || []).filter(function (m) { return m && m.name; }).map(function (m) {
+          var src = m.curated_meal_slug && INDEX && INDEX[m.curated_meal_slug] && INDEX[m.curated_meal_slug].i;
+          return '<li><span class="yp-ph">' + (src ? '<img src="th/' + src + '.webp" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'/images/meals/' + src + '.webp\'">' : '') + '</span><span class="yp-mt"><small>' + esc(mealTypeLabel(m.type).toUpperCase()) + '</small><b>' + esc(m.name) + '</b></span><em>' + (m.calories ? Math.round(m.calories) + ' kcal' : '') + '</em></li>';
+        }).join('') + '</ul></div>';
+    }).join('') + '</section>';
+  }
+  function planTrainingHtml() {
+    var P = S.program; if (!P || !P.program) return '';
+    var b0 = P.program.blocks[0], days = (b0 && b0.days || []).filter(function (d) { return d.exercises && d.exercises.length; });
+    return '<section class="yp rise" style="--i:2" data-sec="train"><p class="ov">Your training</p><h2 class="yp-h">' + esc(P.program.routine_name) + '</h2>' + days.map(function (d) {
+      return '<div class="yp-day"><div class="yp-dh"><b>' + esc(d.day_name) + '</b>' + (d.estimated_duration ? '<span>About ' + Math.round(d.estimated_duration) + ' min</span>' : '') + '</div><ul class="yp-ex">' +
+        d.exercises.map(function (x) { var src = exSrc(x.exercise); return '<li><span class="yp-xp">' + (src ? '<img src="' + src + '" alt="" loading="lazy" decoding="async">' : '') + '</span><b>' + esc(x.exercise) + '</b><em>' + x.sets + ' × ' + esc(String(x.reps)) + '</em></li>'; }).join('') + '</ul></div>';
+    }).join('') + '</section>';
+  }
   function rKeep(el) {
     el.classList.add('keep', 'passscreen');
     var held = readPass();
     if (held && held.id !== S.passId) held = null; // a pass from an earlier plan on this browser is not this one
-    el.innerHTML = '<h1 class="qh rise" style="--i:1">Your plan is <em>ready.</em></h1>';
+    el.innerHTML = '<h1 class="qh rise" style="--i:0">Your plan.</h1>' + planWeekHtml() + planTrainingHtml() +
+      '<section class="yp yp-hand rise" style="--i:3"><h2 class="yp-h">Open this exact plan in the app.</h2><p class="yp-sub">Your answers come with it. Nothing to re-enter.</p>' +
+      '<ul class="adds">' + APP_ADDS.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></section>';
     var c = passCard();
     if (ON_PHONE) phonePass(el, c);
     else { primary(null); desktopPass(el, c, held); }

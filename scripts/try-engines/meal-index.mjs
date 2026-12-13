@@ -49,7 +49,8 @@ for (const m of E.allMeals()) {
   // The app's image filenames (meal and plate photos) -> site photo, for screens drawn from filenames.
   if (m.image_filename && stem) files[m.image_filename] = files[m.image_filename] || stem;
   for (const p of m.plates || []) {
-    const ps = [slugifyImage(p.image_filename)].find(has);
+    // A plate's own photo (per side): the site names batch plates 'batch-<file>'.
+    const ps = [slugifyImage(p.image_filename), 'batch-' + slugifyImage(p.image_filename)].find(has);
     if (p.image_filename && (ps || stem)) files[p.image_filename] = files[p.image_filename] || ps || stem;
   }
 }
@@ -65,9 +66,14 @@ for (const file of E.questionPhotoFiles()) {
 }
 out.__files = files;
 writeFileSync(path.join(site, 'try/meal-index.json'), JSON.stringify(out));
-// Exercise name -> /exercises/#<slug> (the site's exercise library).
+// Exercise name -> photo slug and colours (images/exercises/<slug>/<blue|pink>/end.webp), only where the photo exists.
 const exFile = path.join(site, 'exercises/exercises.json');
 const ex = existsSync(exFile) ? JSON.parse(readFileSync(exFile, 'utf8')).exercises : [];
-writeFileSync(path.join(site, 'try/exercise-index.json'), JSON.stringify(Object.fromEntries(ex.map((e) => [e.name, e.slug]))));
+const exOut = {};
+for (const e of ex) {
+  const sexes = ['blue', 'pink'].filter((c) => existsSync(path.join(site, 'images/exercises', e.slug, c, 'end.webp')));
+  if (sexes.length) exOut[e.name] = { s: e.slug, c: sexes };
+}
+writeFileSync(path.join(site, 'try/exercise-index.json'), JSON.stringify(exOut));
 const myNo = Object.keys(out).filter((k) => k.startsWith(MYFOOD) && !out[k].i);
 process.stderr.write(`meal-index: ${Object.keys(out).length} meals, ${Object.values(out).filter((x) => x && x.i).length} with photos, ${Object.values(out).filter((x) => x && x.r).length} with recipe pages; no photo (not My foods): ${missing.length}; My foods without a photo: ${myNo.length}${myNo.length ? ' (' + myNo.join(', ') + ')' : ''}\n`);

@@ -23,31 +23,22 @@
 <meta name="twitter:title" content="See your plan in 60 seconds. No sign-up.">
 <meta name="twitter:description" content="Your route, your training and your weekly meals, built on this page.">
 <meta name="twitter:image" content="https://getcoast.fit/og-cover.png">
-<meta name="theme-color" content="#0b0b0e">
+<meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://getcoast.fit/try/">
 <link rel="icon" type="image/x-icon" href="/favicon-4.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="/icon-32-4.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192-4.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icon-180-4.png">
-<link rel="preload" href="engines.min.js?v=af2147c0" as="script">
-<!-- the intro preview's images (training, then meals) -->
-<link rel="preload" href="/images/exercises/barbell-bench-press/blue/end.webp" as="image" type="image/webp" fetchpriority="low">
-<link rel="preload" href="/images/exercises/chest-supported-dumbbell-row/blue/end.webp" as="image" type="image/webp" fetchpriority="low">
-<link rel="preload" href="/images/exercises/seated-dumbbell-shoulder-press/blue/end.webp" as="image" type="image/webp" fetchpriority="low">
-<link rel="preload" href="/images/exercises/lat-pulldown/blue/end.webp" as="image" type="image/webp" fetchpriority="low">
-<link rel="preload" href="/images/meals/batch-butter-chicken-and-rice.webp" as="image" type="image/webp" fetchpriority="low">
-<link rel="preload" href="/images/meals/baked-oats.webp" as="image" type="image/webp" fetchpriority="low">
-<link rel="preload" href="/images/meals/batch-beef-and-lentil-bolognese.webp" as="image" type="image/webp" fetchpriority="low">
-<link rel="preload" href="/images/meals/batch-chicken-and-chickpea-curry.webp" as="image" type="image/webp" fetchpriority="low">
-<link rel="preload" href="/images/meals/batch-chipotle-chicken-burritos-or-bowl.webp" as="image" type="image/webp" fetchpriority="low">
-<link rel="preload" href="/images/meals/batch-beef-stroganoff-and-rice.webp" as="image" type="image/webp" fetchpriority="low">
-<link rel="preload" href="/images/meals/batch-chicken-cacciatore-and-pasta.webp" as="image" type="image/webp" fetchpriority="low">
-<link rel="preload" href="/images/meals/batch-bulking-chilli-bowl.webp" as="image" type="image/webp" fetchpriority="low">
+<link rel="preload" href="engines.min.js?v=cb147af7" as="script">
+<!-- the wall's first photos (the welcome) -->
+<link rel="preload" href="th/batch-butter-chicken-and-rice.webp" as="image" type="image/webp">
+<link rel="preload" href="th/batch-korean-shredded-beef.webp" as="image" type="image/webp">
+<link rel="preload" href="th/batch-greek-lemon-chicken-gyro-bowls.webp" as="image" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="try.css?v=77a3f76f">
+<link rel="stylesheet" href="try.css?v=fb333ddd">
 <script src="/analytics-web.js"
         data-endpoint="https://kmgao3kfmhtqu47poior5mbqce0nyxfx.lambda-url.ap-southeast-2.on.aws/"
         data-app-version="web"
@@ -55,6 +46,8 @@
 </head>
 <body>
 <script>document.body.classList.add('immersive');if(location.hash!=='#start')document.documentElement.classList.add('ip-intro');</script>
+<div class="wallwrap" aria-hidden="true"><div class="wall" id="wall"></div></div>
+<div class="scrim" aria-hidden="true"></div>
 
 <nav class="site-nav" aria-label="Main">
   <a href="/" class="logo" aria-label="Coast home">
@@ -85,7 +78,7 @@
   <div class="stage" id="stage" aria-live="polite">
     <noscript><p class="sub" style="padding-top:40px">This page builds your plan with JavaScript, on your device. Turn JavaScript on to try it, or get the app.</p></noscript>
   </div>
-  <div class="cta" id="cta" hidden><div class="cta-note" id="ctaNote" hidden></div><div class="cta-in"><button type="button" class="go" id="nextBtn">Continue</button></div><div class="cta-trust" id="ctaTrust"><span class="tf">Free</span><span>No sign-up</span><span>No ads</span><span>Built on 42 research papers</span></div></div>
+  <div class="cta" id="cta" hidden><div class="cta-note" id="ctaNote" hidden></div><div class="cta-in"><button type="button" class="go" id="nextBtn">Continue</button></div><div class="cta-below" id="ctaBelow" hidden></div></div>
 </main>
 
 <footer class="site-foot">
@@ -101,6 +94,6 @@
 </footer>
 
 <script src="/assets/site.js"></script>
-<script>window.TRY_ENGINES='engines.min.js?v=af2147c0';</script><script src="try.js?v=fd3109c4"></script>
+<script>window.TRY_ENGINES='engines.min.js?v=cb147af7';</script><script src="try.js?v=f019f845"></script>
 </body>
 </html>

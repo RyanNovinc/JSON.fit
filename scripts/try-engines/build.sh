@@ -20,9 +20,9 @@ OUT=$HERE/out
 mkdir -p "$OUT"
 VER=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$APP/app.json" | head -1)
 REV=$(cd "$APP" && git rev-parse --short HEAD 2>/dev/null || echo '?')
-for f in entry meals-part training-part; do sed "s#APP_DIR#$APP#g" "$HERE/$f.ts" > "$OUT/$f.ts"; done
-# MEAL_PICKS=0: the page asks the snack checklist and "How ready do you want breakfast?" and picks
-# on the old picker, the app's flag-off flow; the app's MealPicks screens are not on the page.
+for f in entry meals-part training-part quick; do sed "s#APP_DIR#$APP#g" "$HERE/$f.ts" > "$OUT/$f.ts"; done
+# MEAL_PICKS=1 (13 Dec 2026): the app's meal picks flow (Let Coast decide, Pick your mains ranked by
+# macro fit, "Pick my whole week for me" for the rest), as the app ships it.
 # esbuild with the shared options. A function, not a $COMMON string, so paths with
 # spaces (the folders under "All things Coast") stay one argument each.
 esb() {
@@ -33,7 +33,7 @@ esb() {
     --define:process.env.EXPO_PUBLIC_BATCH_PLANNER=\"1\" --define:process.env.EXPO_PUBLIC_BATCH_LIBRARY=\"1\" \
     --define:process.env.EXPO_PUBLIC_MEAL_GENERATOR=\"1\" --define:process.env.EXPO_PUBLIC_WORKOUT_GENERATOR=\"1\" \
     --define:process.env.EXPO_PUBLIC_WHOLE_AMOUNTS=\"1\" \
-    --define:process.env.EXPO_PUBLIC_MEAL_PICKS=\"0\" \
+    --define:process.env.EXPO_PUBLIC_MEAL_PICKS=\"1\" \
     --define:__DEV__=false --define:__APP_VERSION__=\"$VER\" --define:__APP_REV__=\"$REV\"
 }
 # The browser worker bundle.
@@ -43,6 +43,8 @@ esb() {
 (cd "$APP" && esb "$OUT/entry.ts" --platform=node --format=cjs --outfile="$OUT/engines.cjs")
 # The slug -> photo / recipe page index the page uses for meal photos and links.
 node "$HERE/meal-index.mjs" "$OUT/engines.cjs" "$SITE"
+# Small copies of those photos for the wall, the picker and the day rows.
+sh "$HERE/thumbs.sh"
 # A browser worker has no `process`: an app flag read from process.env that is not defined above
 # would stop the worker at load (every screen then waits forever). Define it, then build again.
 if grep -q 'process\.env' "$SITE/try/engines.min.js"; then

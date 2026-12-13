@@ -28,7 +28,7 @@ function send(method, params = {}) {
 }
 async function ev(expr) {
   const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
-  if (r.exceptionDetails) throw new Error('eval: ' + JSON.stringify(r.exceptionDetails).slice(0, 300));
+  if (r.exceptionDetails) throw new Error('eval: ' + ((r.exceptionDetails.exception||{}).description||'').split('\n')[0] + ' in ' + expr.slice(0, 160));
   return r.result.value;
 }
 async function until(expr, ms = 20000) {
@@ -40,9 +40,9 @@ const click = (sel) => ev(`(function(){var e=document.querySelector(${JSON.strin
 const stepIsOld = (n) => until(`document.getElementById('barLbl') && document.getElementById('barLbl').textContent.indexOf('Step ${n} of')===0 && !document.querySelector('.loading')`);
 
 const PROFILES = [
-  { name: 'default man, meals first from the finish line (no plan, training yes)', mealsFirst: true, sex: 'male', lift: 'consistent', route: 'lean', active: 'light', training: 'yes', meat: 'any', allergies: [], skip: [], meals: '3', snacks: 'ai_decide', dessert: 'ai_decide', picks: 0, days: '4', length: '8_weeks', volume: '12-16', rep: 'classic' },
-  { name: 'woman cut vegetarian home 2, training edited at the summary', editTraining: 'no', sex: 'female', lift: 'new', gw: -6, route: 'lean', active: 'sedentary', diet: 'high_protein', meat: 'vegetarian', allergies: ['Nuts'], typedAllergy: 'Kiwi', skip: [], search: 'cinnamon', keepLower: 'salt', meals: '4', snacks: '1', dessert: 'once_per_week', cooker: 'none', freezer: 8, country: 'us', bfReady: 'grab', picks: 0, days: '2', length: '12_weeks', volume: '4-8', rep: 'higher', variety: 'fewer', preset: 1, estimate: true, editSummary: true },
-  { name: 'man gain 6 days bodyweight, picks', sex: 'male', lift: 'returning', gw: +8, route: 'bulk', active: 'moderate', diet: 'custom', meat: 'any', allergies: [], skip: ['mushrooms'], meals: '5', snacks: '2', dessert: '0', progress: 'reps', cooker: '7l_plus', cookers: 2, freezer: 60, pots: 'fortnight', store: 'aldi', bfReady: 'prep', chips: true, picks: 3, days: '6', length: '1_year', volume: '16-20', rep: 'mix', variety: 'variety', imperial: true },
+  { name: 'default man, meals first from the finish line (no plan, training yes)', mealsFirst: true, sex: 'male', lift: 'consistent', route: 'lean', active: 'light', training: 'yes', meat: 'any', allergies: [], skip: [], meals: 'decide', dessert: 'ai_decide', picks: 0, days: '4', length: '8_weeks', volume: '12-16', rep: 'classic' },
+  { name: 'woman cut vegetarian home 2, training edited at the summary', editTraining: 'no', sex: 'female', lift: 'new', gw: -6, route: 'lean', active: 'sedentary', diet: 'high_protein', meat: 'vegetarian', allergies: ['Nuts'], typedAllergy: 'Kiwi', skip: [], search: 'cinnamon', keepLower: 'salt', meals: '4', snacks: '1', dessert: 'once_per_week', cooker: 'none', freezer: 8, country: 'us', picks: 2, variety2: 'simple', days: '2', length: '12_weeks', volume: '4-8', rep: 'higher', variety: 'fewer', preset: 1, estimate: true, editSummary: true },
+  { name: 'man gain 6 days bodyweight, picks', sex: 'male', lift: 'returning', gw: +8, route: 'bulk', active: 'moderate', diet: 'custom', meat: 'any', allergies: [], skip: ['mushrooms'], meals: '5', snacks: '2', dessert: '0', progress: 'reps', cooker: '7l_plus', cookers: 2, freezer: 60, pots: 'fortnight', store: 'aldi', chips: true, picks: 3, variety2: 'most', side: true, days: '6', length: '1_year', volume: '16-20', rep: 'mix', variety: 'variety', imperial: true },
   { name: 'vegan, capped, basic', sex: 'female', lift: 'advanced', gw: +25, route: 'capped', active: 'heavy', meat: 'vegan', allergies: ['Soy'], skip: [], meals: '2', snacks: '0', sleepSkip: true, dessert: 'ai_decide', store: 'woolworths', forMe: true, picks: 1, days: '3', length: '4_weeks', volume: '12-16', custom: 14, rep: 'heavier', preset: 3, weekSheet: true },
 ];
 const shotsTaken = new Set();
@@ -72,17 +72,18 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
   for (const [w, h, lock] of [[400, 800, true], [1280, 800, true], [800, 400, false]]) {
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 });
     await send('Page.navigate', { url: BASE + '/try/' });
-    await until(`!!document.querySelector('.screen[data-screen="start"] .ip-card')`);
+    await until(`!!document.querySelector('.screen[data-screen="start"] .wl-h') && !!document.querySelector('#wall img')`);
     await sleep(600);
-    const r = JSON.parse(await ev(`JSON.stringify({nav:getComputedStyle(document.querySelector('.site-nav')).display, foot:getComputedStyle(document.querySelector('.site-foot')).display, x:document.documentElement.scrollWidth-innerWidth, y:document.documentElement.scrollHeight-innerHeight, lock:document.documentElement.classList.contains('ip-lock'), btn:document.getElementById('nextBtn').getBoundingClientRect().bottom<=innerHeight, label:document.getElementById('nextBtn').textContent, exit:!!document.getElementById('exitBtn').offsetParent, back:!!document.getElementById('backBtn').offsetParent, trust:[...document.querySelectorAll('#ctaTrust span')].map(function(e){return e.textContent}).join(' ')})`));
+    const r = JSON.parse(await ev(`JSON.stringify({nav:getComputedStyle(document.querySelector('.site-nav')).display, foot:getComputedStyle(document.querySelector('.site-foot')).display, x:document.documentElement.scrollWidth-innerWidth, y:document.documentElement.scrollHeight-innerHeight, lock:document.documentElement.classList.contains('ip-lock'), btn:document.getElementById('nextBtn').getBoundingClientRect().bottom<=innerHeight, label:document.getElementById('nextBtn').textContent, exit:!!document.getElementById('exitBtn').offsetParent, back:!!document.getElementById('backBtn').offsetParent, trust:(document.querySelector('.wl-trust')||{}).textContent||'', alt:(document.querySelector('.wl-alt')||{}).textContent||'', frame:document.documentElement.getAttribute('data-s')})`));
     console.log(`intro ${w}x${h}: ` + JSON.stringify(r));
     if (r.nav !== 'none' || r.foot !== 'none') bad(`intro ${w}x${h}: site menu or footer showing`);
     if (r.x > 1) bad(`intro ${w}x${h}: ${r.x}px horizontal overflow`);
     if (lock && (r.y > 1 || !r.lock)) bad(`intro ${w}x${h}: ${r.y}px vertical overflow, lock ${r.lock}`);
     if (!lock && r.lock) bad(`intro ${w}x${h}: scroll locked on a short viewport`);
     if (!r.btn) bad(`intro ${w}x${h}: button below the fold`);
-    if (r.label !== 'Build my free plan' || !r.exit || r.back) bad(`intro ${w}x${h}: button/X/back wrong`);
-    if (!/FREE NO SIGN-UP NO ADS BUILT ON 42 RESEARCH PAPERS/i.test(r.trust)) bad(`intro ${w}x${h}: trust row ` + r.trust);
+    if (r.label !== 'Build my plan' || !r.exit || r.back) bad(`intro ${w}x${h}: button/X/back wrong`);
+    if (r.trust !== 'No account · No ads' || r.alt !== 'Browse meals' || r.frame !== 'start') bad(`intro ${w}x${h}: trust/browse/frame ` + JSON.stringify(r));
+    if (await ev(`/free|research papers|AI-powered/i.test(document.querySelector('.screen').innerText + document.getElementById('cta').innerText)`)) bad('intro: free / papers / AI wording');
     if (await ev(`/Runs on this page/.test(document.body.innerText)`)) bad('intro: old privacy line still showing');
   }
   // From a "Build my free plan" button (/try/#start): straight to question 1, "About N min" under it,
@@ -102,7 +103,7 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
   }
   // The X on the intro goes straight home, no sheet.
   await click('#exitBtn'); await until(`location.pathname === '/'`);
-  for (const width of [400, 1280]) {
+  for (const width of (process.env.WIDTHS || "390,1440").split(",").map(Number)) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
     for (const P of PROFILES) {
       console.log(`${width}px ${P.name}`);
@@ -164,17 +165,16 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
         // The finish line sends training first ("Next: my training"); the meals row is the other way in.
         const lockedCta = await ev(`document.getElementById('nextBtn').textContent`);
         if (lockedCta !== 'Next: my training') bad('finish line CTA: ' + lockedCta);
-        const lockedRows = await ev(`[...document.querySelectorAll('.spine .sb b')].map(x=>x.textContent).join(' > ')`);
+        const lockedRows = await ev(`document.querySelector('.ftl').textContent + ' | ' + [...document.querySelectorAll('.fl-row span')].map(x=>x.textContent).join(' > ') + ' | ' + ((document.querySelector('.fl-name')||{}).textContent||'')`);
         console.log(`  finish line: ${lockedRows} | ${lockedCta}`);
         if (!P.mealsFirst) {
         // Training: the app's workout questions (Volume, Days, How long, Refinements), the build, the results.
         await go(); await scr('volume');
         // The one-at-a-time picker: opens on the tier For you; − Less / More + step; the stage keeps its place while the hours land.
         // 27 Oct: no "For you" kicker, no explainer; the question, hours big, growth small, Less / More.
-        if (await ev(`!!document.getElementById('vtag') || !!document.getElementById('vPct') || !!document.querySelector('.screen .sub, .vst + .reas')`)) bad('volume: explainer, kicker or % link still showing');
-        if (!/How much time do you have\?$/.test(await ev(`document.querySelector('.screen .qh').textContent`))) bad('volume: title');
+        if (!/How hard should we push\?$/.test(await ev(`document.querySelector('.screen .qh').textContent`))) bad('volume: title');
         // Layout positions (offsetTop ignores the screen's rise-in transform).
-        const vlay = `(function(){var y=function(e){var t=0;for(;e;e=e.offsetParent)t+=e.offsetTop;return t};return [document.getElementById('vnm'),document.getElementById('vt'),document.getElementById('vdots'),document.querySelector('.vsteps'),document.querySelector('.vlinks'),document.querySelector('.vgr')].map(y).join(',')})()`;
+        const vlay = `(function(){var y=function(e){var t=0;for(;e;e=e.offsetParent)t+=e.offsetTop;return t};return [document.getElementById('vnm'),document.getElementById('vt'),document.getElementById('vdots'),document.querySelector('.vsteps'),document.querySelector('.vlinks'),document.getElementById('vwhat')].map(y).join(',')})()`;
         const vlay0 = await ev(vlay);
         await until(`!!document.querySelector('#vt') && /h$/.test(document.getElementById('vt').textContent) && !document.querySelector('#vt .sk')`, 30000);
         const vlay1 = await ev(vlay);
@@ -199,19 +199,23 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
           console.log(`  set my own: ${own} | dots ${await ev(`document.querySelectorAll('#vdots i').length`)}`);
         }
         await overflow('volume');
-        const vol = await ev(`document.querySelector('#vnm b').textContent + ' ' + document.getElementById('vg').textContent + ' ' + document.getElementById('vt').textContent + ' a week'`);
+        await click('#vPct'); await until(`!!document.querySelector('.sheet.on #vSets') && /sets a week/.test(document.getElementById('vSets').textContent)`, 30000); await overflow('% sheet');
+        const setsLine = await ev(`document.getElementById('vSets').textContent`); await ev(`document.querySelector('.sheet-bg').click()`); await sleep(400);
+        const vol = await ev(`document.getElementById('vtag').textContent + ' ' + document.querySelector('#vnm b').textContent + ' ' + document.getElementById('vg').textContent + ' ' + document.getElementById('vt').textContent + ' a week'`) + ' | ' + setsLine;
         await go(); await scr('days');
         if (!/can you lift\?$/.test(await ev(`document.querySelector('.screen .qh').textContent`))) bad('days: title');
         // The minutes arrive without moving anything: the week line, the week card and the session card keep their place and height.
-        const lay = `[document.getElementById('wtot').offsetHeight, document.getElementById('wkc').offsetTop, document.getElementById('dsc').offsetHeight].join(',')`;
+        const lay = `[document.getElementById('wks').offsetHeight, document.getElementById('fixl').offsetTop, document.getElementById('fixl').offsetHeight, document.getElementById('dlim').offsetTop].join(',')`;
         const lay0 = await ev(lay);
         await click(`.dt[data-v="${P.days}"]`);
-        await until(`document.querySelectorAll('.dt small').length===5 && !document.querySelector('#dsc.working') && !!document.querySelector('#dsh b') && !document.querySelector('#dsl .sk') && !document.querySelector('#wtot .sk') && !document.querySelector('#wtot b.held')`, 30000);
+        await until(`document.querySelectorAll('.dt small').length===5 && !!document.querySelector('#fixl b') && !document.querySelector('#fixl.held')`, 30000);
         const lay1 = await ev(lay);
         if (lay0 !== lay1) bad(`days: layout moved as the minutes landed (${lay0} -> ${lay1})`);
         await overflow('days');
-        const days = await ev(`document.getElementById('wtot').textContent + ' | ' + document.querySelector('.dt[aria-pressed="true"]').textContent + ': ' + document.querySelector('#dsh b').textContent + ', ' + document.getElementById('dsl').textContent`);
-        await go(); await scr('length'); await click(`.qc[data-v="${P.length}"]`); await overflow('length');
+        const days = await ev(`document.querySelector('.dt[aria-pressed="true"]').textContent + ': ' + document.getElementById('fixl').textContent + ' | ' + [...document.querySelectorAll('.q3day.on')].map(x=>x.getAttribute('aria-label').slice(0,3)).join(',')`);
+        if (await ev(`document.querySelectorAll('.q3day.on').length`) !== Number(P.days)) bad('days: week strip does not show ' + P.days + ' days');
+        await go(); await scr('length'); await click(`.screen .opt[data-v="${P.length}"]`); await overflow('length');
+        if (!/WE RECOMMEND/.test(await ev(`document.querySelector('.screen .opt[data-v="1_year"]').textContent`))) bad('length: no WE RECOMMEND on 1 year');
         // ProgressStyleScreen: Add weight is picked; one profile takes Add reps.
         await go(); await scr('progress'); await overflow('progress');
         const pg = await ev(`document.querySelector('.screen .qh').textContent + ' | ' + [...document.querySelectorAll('.pgc')].map(x=>(x.getAttribute('aria-checked')==='true'?'*':'')+x.querySelector('.pgh b').textContent).join(' / ')`);
@@ -278,7 +282,7 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
         console.log(`  training: ${vol} | ${days} | ${prog} | ${ses} | ${pace}`);
         await scr('traindone'); await overflow('traindone');
         const tdCta = await ev(`document.getElementById('nextBtn').textContent`);
-        const tdLine = await ev(`document.querySelector('.ftl').textContent + ' | ' + [...document.querySelectorAll('.spine .sp')].map(x=>x.className.split(' ')[1] + ':' + x.querySelector('b').textContent).join(', ') + ' | ' + document.querySelector('.spine .sp.goal small').textContent`);
+        const tdLine = await ev(`document.querySelector('.ftl').textContent + ' | ' + [...document.querySelectorAll('.fl-row span')].map(x=>x.textContent).join(', ')`);
         console.log(`  after training: ${tdLine} | ${tdCta}`);
         if (tdCta !== 'Next: my meals') bad('finish line after training CTA: ' + tdCta);
         // Back returns to the session; starting it again comes back here.
@@ -286,7 +290,7 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
         await go(); await until(`!!document.querySelector('.sheet.on [data-start]')`); await click('.sheet [data-start]'); await scr('traindone');
         }
         // The meal questions. With a workout plan the training question is left out and every step number moves up one.
-        if (P.mealsFirst) await click('.spine [data-to="active"]'); else await go();
+        if (P.mealsFirst) await click('.fl-later'); else await go();
         await scr('active'); await overflow('active');
         const activeStep = await ev(`document.querySelector('.screen .qh').textContent`);
         await opt(P.active); await go();
@@ -314,16 +318,15 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
           else if (id === 'skip') { if (P.search) { await typeIn('#skQ', P.search); await until(`!!document.querySelector('.results .frow')`); await click('.results .frow'); } for (const x of P.skip) await click(`[data-tg="${x}"]`); }
           else if (id === 'keeplower') { if (P.keepLower) await click(`[data-k="${P.keepLower}"]`); }
           else if (id === 'sleep') { if (P.sleepSkip) { await click('#slSkip'); continue; } await click('[data-t="bed"][data-d="15"]'); await click('.mtap'); await sleep(200); await click('[data-m="15"]'); await sleep(200); }
-          else if (id === 'eat') { await click(`[data-n="${P.meals}"]`); await click(`#sk [data-s="${P.snacks}"]`); }
-          else if (id === 'snacks') {
-            await images('snacks');
-            // Photo tiles: tap ticks, the count is on the button; hold shows the serve.
-            const n0 = await ev(`document.getElementById('nextBtn').textContent`);
-            await click('.sgrid .stile:not([aria-pressed="true"])'); await sleep(100);
-            const n1 = await ev(`document.getElementById('nextBtn').textContent`);
-            if (n0 === n1 || !/^Continue · \d+ of \d+$/.test(n1)) bad(`snacks: count ${n0} -> ${n1}`);
-            await click('.sgrid .stile[aria-pressed="true"]'); await sleep(100);
-            console.log(`  snacks: ${await ev(`[...document.querySelectorAll('.sgt')].map(x=>x.textContent).join(' / ')`)} | ${await ev(`document.querySelectorAll('.stile').length`)} tiles | ${n0}`);
+          else if (id === 'eat') {
+            const dec = await ev(`document.querySelector('[data-dc="1"]').textContent + ' | pressed ' + document.querySelector('[data-dc="1"]').getAttribute('aria-pressed')`);
+            if (!/^Let Coast decideRecommended\d meals · \d snacks? \| pressed true$/.test(dec)) bad('eat: Let Coast decide row: ' + dec);
+            if (P.meals !== 'decide') {
+              await click('[data-dc="0"]'); await sleep(100);
+              if ((await ev(`document.getElementById('nextBtn').disabled`)) !== true) bad('eat: Continue before an answer under I\'ll choose');
+              await click(`[data-n="${P.meals}"]`); await click(`[data-s="${P.snacks}"]`);
+            }
+            console.log(`  eat: ${dec}`);
           }
           else if (id === 'appetite') await opt('yes');
           else if (id === 'dessert') await opt(P.dessert);
@@ -358,6 +361,7 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
             console.log(`  kitchen: ${kc}`);
           }
           else if (id === 'cooking') {
+            if (P.meals === 'decide') bad('cooking asked under Let Coast decide');
             if (P.pots) await click(`[data-pc="${P.pots}"]:not([disabled])`);
             console.log(`  cooking: ${await ev(`[...document.querySelectorAll('[data-pc]')].map(x=>(x.getAttribute('aria-checked')==='true'?'*':'')+x.textContent+(x.disabled?' (off)':'')).join(' / ')`)}`);
           }
@@ -368,47 +372,56 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
             }
             if ((await ev(`document.getElementById('nextBtn').textContent`)) !== 'Done') bad('shop: CTA');
           }
-          else if (id === 'breakfast') {
-            if (Number(P.meals) < 3) bad('breakfast asked with ' + P.meals + ' meals');
-            await images('breakfast');
-            if (P.bfReady) await click(`[data-br="${P.bfReady}"]`);
-            if ((await ev(`document.getElementById('nextBtn').textContent`)) !== 'Next') bad('breakfast: CTA');
-          }
-          else if (id === 'picks') {
-            await images('picks');
+          else if (id === 'mpvariety') {
+            await images('mpvariety');
+            const tiers = await ev(`[...document.querySelectorAll('.vtier')].map(x=>(x.getAttribute('aria-checked')==='true'?'*':'')+x.querySelector('.vth').textContent).join(' / ')`);
+            if (!/^Least effort.* \/ \*BalancedRecommended.* \/ Most variety/.test(tiers)) bad('variety: ' + tiers);
             if (!P.picks) {
-              // Back from "Foods you like" opened by the questions goes to the summary (the app's reset stack).
+              // Back from the picks goes to the summary under them (the app's reset stack), never the questions.
               await click('#backBtn'); await scr('mealsummary'); continue;
             }
-            if (P.forMe) {
-              await click('#forMe');
-              await until(`document.querySelectorAll('.mcard.on').length>0`, 30000);
-              await until(`!!document.querySelector('.tbadge')`, 30000);
-              const fm = await ev(`[...document.querySelectorAll('.mcard.on .tbadge')].map(x=>x.textContent).join(', ') + ' | ' + document.getElementById('nextBtn').textContent`);
-              if (!/OUR PICK/.test(fm)) bad('Pick for me: no OUR PICK badge: ' + fm);
-              console.log(`  pick for me: ${fm}`);
-              await images('picks');
-              await go(); await until(`!!document.querySelector('.sheet.on #cfOk')`); await click('#cfOk'); continue;
+            if (P.variety2) await click(`[data-vt="${P.variety2}"]`);
+            console.log(`  variety: ${tiers}`);
+          }
+          else if (/^mp[bmsd]$/.test(id)) {
+            await images(id);
+            const kind = id.slice(2);
+            const head = await ev(`document.querySelector('.screen .qh').textContent + ' | ' + [...document.querySelectorAll('.pchips button')].map(x=>x.textContent).join(', ') + ' | ' + document.querySelectorAll('.ptile').length + ' tiles | ' + ((document.getElementById('pFor')||{}).textContent||'') + ' | ' + ((document.getElementById('pWeek')||{}).textContent||'') + ' | ' + document.getElementById('nextBtn').textContent`);
+            console.log(`  ${id}: ${head}`);
+            if (P.forMe && !seenMeal.includes('forme')) {
+              // "Pick my whole week for me": every kind filled, on to the last pick screen.
+              seenMeal.push('forme');
+              await click('#pWeek');
+              await until(`document.getElementById('nextBtn').textContent==='See my week' && document.querySelectorAll('.pph[aria-pressed="true"]').length>0 && !document.querySelector('.loading')`, 45000);
+              const filled = await ev(`document.querySelectorAll('.pph[aria-pressed="true"]').length + ' ticked, ' + document.querySelectorAll('.plate.on').length + ' plates'`);
+              console.log(`  whole week for me: ${filled}`);
+              await go(); continue;
             }
-            await click('[data-tab$=":lunch"],[data-tab$=":dinner"]'); await sleep(200);
-            if (P.chips) {
-              // Chips re-list from the engine; a heart adds Saved N.
-              const n0 = await ev(`document.querySelectorAll('.mgrid2 .mcard').length`);
-              await click('[data-qf="chicken"]'); await until(`document.querySelector('[data-qf="chicken"]').getAttribute('aria-pressed')==='true' && document.querySelectorAll('.mgrid2 .mcard').length!==${n0}`, 30000);
-              const n1 = await ev(`document.querySelectorAll('.mgrid2 .mcard').length`);
-              await click('[data-qf="protein"]'); await sleep(1500);
-              await click('.mheart'); await sleep(150);
-              const saved = await ev(`(document.querySelector('[data-qf="saved"]')||{}).textContent||''`);
-              if (saved !== '♥Saved 1') bad('hearts: ' + saved);
-              await click('[data-qf="chicken"]'); await click('[data-qf="protein"]'); await sleep(1500);
-              console.log(`  chips: all ${n0}, chicken ${n1}, ${saved}`);
+            if ((await ev(`document.getElementById('nextBtn').disabled`)) !== true && !(kind === 's' && (await ev(`!document.querySelector('.pchips button')`)))) bad(id + ': Next before a tick');
+            if (P.chips && kind === 'm') {
+              const n0 = await ev(`document.querySelectorAll('.ptile').length`);
+              await click('[data-chip="chicken"]'); await sleep(150);
+              const n1 = await ev(`document.querySelectorAll('.ptile').length`);
+              await click('[data-chip="chicken"]'); await sleep(150);
+              await click('.pheart'); await sleep(100);
+              if ((await ev(`document.querySelector('.pheart').getAttribute('aria-pressed')`)) !== 'true') bad('heart did not stay');
+              console.log(`  chips: all ${n0}, chicken ${n1}`);
             }
-            for (let i = 0; i < P.picks; i++) { await ev(`(function(){var c=[...document.querySelectorAll('.mgrid2 .mcard:not(.on) .mtp')][0]; c.click(); return 1})()`); await sleep(150); if (await ev(`!!document.querySelector('.sheet.on [data-a="anyway"]')`)) { await click('.sheet [data-a="anyway"]'); await sleep(300); } }
-            await until(`!!document.querySelector('.pstrip .pth img')`, 30000);
-            const strip = await ev(`[...document.querySelectorAll('.pstrip p')].map(x=>x.textContent.trim()).join(' / ') + ' | ' + [...document.querySelectorAll('.mcard.on .tbadge')].map(x=>x.textContent).join(', ') + ' | ' + ((document.querySelector('.fitl')||{}).textContent||'no fit line')`);
-            console.log(`  picks: ${strip}`);
-            if (!/^THIS WEEK · \d+ POTS?/.test(strip)) bad('pick strip: ' + strip);
-            await go(); await until(`!!document.querySelector('.sheet.on #cfOk')`); await click('#cfOk'); continue;
+            const want = kind === 'm' ? P.picks : 1;
+            for (let i = 0; i < want; i++) {
+              await ev(`(function(){var c=[...document.querySelectorAll('.pgrid .pph:not([aria-pressed="true"]):not([data-pr])')][0]; if(c) c.click(); return 1})()`); await sleep(150);
+              if (await ev(`!!document.querySelector('.sheet.on [data-pl]')`)) {
+                const sw = await ev(`document.querySelector('.sheet .sh-ov').textContent + ' ' + document.querySelectorAll('.sheet [data-pl]').length + ' sides, ' + document.querySelector('.sheet .swrow small').textContent`);
+                if (!/^SERVE WITH \d+ sides, \d+ cal · \d+(\.\d)?g protein$/.test(sw)) bad('serve with: ' + sw);
+                console.log(`  serve with: ${sw}`);
+                await ev(`document.querySelectorAll('.sheet [data-pl]')[${P.side ? 1 : 0}].click()`); await sleep(400);
+              }
+            }
+            if (kind === 's' && (await ev(`!!document.querySelector('[data-prod="fruit"]')`))) {
+              await click('[data-prod="fruit"]'); await until(`document.querySelectorAll('.pph[data-pr="fruit"][aria-pressed="true"]').length>0`, 30000);
+            }
+            if (kind === 'b' && P.chips) { await click('#pFor'); await until(`document.getElementById('pFor').style.visibility==='hidden'`, 30000); }
+            await go(); continue;
           }
           else if (id === 'mealbuild') { await until(`!document.querySelector('.screen[data-screen="mealbuild"]')`, 60000); continue; }
           else if (id === 'mealnote') { await click('#nKeep'); continue; }
@@ -424,7 +437,7 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
             const trRow = () => ev(`[...document.querySelectorAll('.srow2')].find(x=>x.textContent.indexOf('Training')===0).querySelector('b').textContent`);
             const prep = await ev(`[...document.querySelectorAll('.srow2')].filter(x=>/^(Kitchen|Cooking|Where you shop)/.test(x.textContent)).map(x=>x.querySelector('small').textContent+': '+x.querySelector('b').textContent).join(', ') + ' | ' + document.querySelectorAll('.favk').length + ' favourites ' + [...document.querySelectorAll('.favt')].map(x=>x.textContent).join(', ')`);
             if (!/^Kitchen: .+, Cooking: .+, Where you shop: .+/.test(prep)) bad('summary rows: ' + prep);
-            if (P.picks && !/[1-9]\d* favourites/.test(prep)) bad('summary carousel: ' + prep);
+
             console.log(`  summary: ${prep}`);
             await images('mealsummary');
             const tr = await trRow();
@@ -474,12 +487,18 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
         await images('mealhome'); await shot('home-prep');
         // Back on the finish line: 100% with both plans, else training is still to do.
         await go(); await scr('alldone'); await overflow('alldone');
-        const ad = await ev(`document.querySelector('.fov').textContent + ' | ' + document.querySelector('.ftl').textContent + ' | ' + document.querySelector('.spine .sp.goal small').textContent + ' | ' + document.getElementById('nextBtn').textContent`);
+        const ad = await ev(`document.querySelector('.ftl').textContent + ' | ' + [...document.querySelectorAll('.fl-row span')].map(x=>x.textContent).join(', ') + ' | ' + document.getElementById('nextBtn').textContent`);
         console.log(`  after meals: ${ad}`);
         const wantCta = P.mealsFirst ? 'Next: my training' : 'Go to my plan';
         if (!ad.endsWith(wantCta)) bad('finish line after meals: ' + ad);
         if (P.mealsFirst) await click('.later [data-to="keep"]'); else await go();
-        await scr('keep'); await overflow('keep');
+        await scr('keep'); await overflow('keep'); await images('keep');
+        // The end: their real plan first (the week of meals with macros, the training), then the hand-off.
+        const end = await ev(`document.querySelectorAll('.yp-day').length + ' day blocks | ' + [...document.querySelectorAll('.yp-h')].map(x=>x.textContent).join(' / ') + ' | ' + document.querySelectorAll('.adds li').length + ' app lines | ' + ((document.querySelector('.yp-dh span')||{}).textContent||'')`);
+        console.log(`  end: ${end}`);
+        if (!/^\d+ day blocks \| Your week \/ /.test(end) || !/\| 6 app lines \|/.test(end)) bad('end screen: ' + end);
+        if (!P.mealsFirst && !/kcal · P \d+ g · C \d+ g · F \d+ g$/.test(end)) bad('end screen macros: ' + end);
+        if (await ev(`/free|price|AI-powered|\$\d/i.test(document.querySelector('.screen').innerText)`)) bad('end screen: free / price / AI wording');
             } catch (e) { bad(String(e.message || e)); }
       for (const e of events) bad(e);
       const posts = requests.filter((r) => r.method !== 'GET');
