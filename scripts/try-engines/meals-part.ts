@@ -44,14 +44,11 @@ import {
 import { DEFAULT_BATCH_SETTINGS } from 'APP_DIR/src/utils/tubInventory';
 import { mealsCookable } from 'APP_DIR/src/utils/mealGenerator/tubPlanner';
 import { pickTurns, pickForMe, turnTag } from 'APP_DIR/src/utils/mealGenerator/pickTurns';
-import { loadMealPromptInputs, deriveTargets } from 'APP_DIR/src/utils/mealPlanPromptV2';
-import { fitOrder } from 'APP_DIR/src/utils/mealGenerator/batchPlan';
+import { loadMealPromptInputs } from 'APP_DIR/src/utils/mealPlanPromptV2';
 import { SHOP_COUNTRIES, SHOP_STORE_ANSWERS, setShopChoice, shopPickSeed, hydrateShopStore, shopChoiceText, mealStoreNote, getShopStore } from 'APP_DIR/src/utils/shopStore';
 import { hydrateRegionChoice, deviceRegionChoice } from 'APP_DIR/src/data/storeHints';
 import { BREAKFAST_READY_OPTIONS, setBreakfastReady, hydrateBreakfastReady, getBreakfastReady, orderCuratedBreakfasts } from 'APP_DIR/src/utils/breakfastReady';
 import { hydrateRiceChoice } from 'APP_DIR/src/utils/riceChoice';
-import { loadTrainingWeek, updateTrainingWeek, daysScreenPatch } from 'APP_DIR/src/utils/trainingWeek';
-const AsyncStorage = require('@react-native-async-storage/async-storage');
 import { withoutPotTag } from 'APP_DIR/src/utils/tubMealName';
 import { weekFitData } from 'APP_DIR/src/components/nutrition/WeekFit';
 import { weekPlates } from 'APP_DIR/src/utils/weekPlates';
@@ -99,26 +96,6 @@ import { resolveGroceryInputs } from 'APP_DIR/src/utils/groceryState';
 import { CATEGORY_ORDER, CATEGORY_NAMES } from 'APP_DIR/src/utils/groceryModel';
 import { INGREDIENTS } from 'APP_DIR/src/data/ingredients';
 import { BATCH_LIBRARY, BATCH_PLANNER } from 'APP_DIR/src/config/featureFlags';
-// Coast MCP (12 Dec 2026, app release/1.0.48 ff3127ce): Let Coast decide and the meal picks flow.
-import { MEAL_PICKS } from 'APP_DIR/src/config/featureFlags';
-// utils/decideEatingAnswers imports toHours from a component file (PlanInstruments.tsx, which pulls in
-// icons and fonts), so its two functions are transcribed below over the app's own decideEating.
-import { decideEating } from 'APP_DIR/src/utils/decideEating';
-import { isBreakfastMeal, isDessertMeal } from 'APP_DIR/src/utils/offeredMeals';
-import { skipHitFor } from 'APP_DIR/src/utils/foodSkip';
-import { isPotMain } from 'APP_DIR/src/utils/mainsShelves';
-import { tubsPerDayOf } from 'APP_DIR/src/utils/batchSetup';
-import { eatingName } from 'APP_DIR/src/data/batchAddOns';
-import { tubSideLabel } from 'APP_DIR/src/utils/tubSizes';
-import { pickForMeWithWhy } from 'APP_DIR/src/utils/mealGenerator/pickTurns';
-import { batchAddOn, addOnAsMyFood } from 'APP_DIR/src/data/batchAddOns';
-import { fruitOnShelf, isShelfFruit, shelfMonth } from 'APP_DIR/src/data/fruitShelf';
-import { SMOOTHIE_ID, VEG_SIDE_IDS, pickFruitForMe, pickVegForMe, recommendedProducePicks } from 'APP_DIR/src/utils/fruitVegPicks';
-import { clearNotThisWeek } from 'APP_DIR/src/utils/foodPrefs';
-import { loadFavoriteSlugs } from 'APP_DIR/src/utils/recipeFavorites';
-import {
-  dessertPicks, mainsWhy, PICK_MAX, pickProteinFirst, pickSnacks, snackPicks, snackProteinGap, VARIETY_BREAKFASTS, varietyMains,
-} from 'APP_DIR/src/utils/mealPicks';
 // Nutrition home, Shop · Prep · Eat (8 Dec 2026) and the shopping list it opens: the app's own helpers.
 import { homeFlow, heroMealIndex, itemsLine } from 'APP_DIR/src/utils/nutritionHomeFlow';
 import { weekFanFiles, cookPotFiles, prepGroupFiles } from 'APP_DIR/src/utils/homeFlowPhotos';
@@ -371,16 +348,6 @@ async function replay(about: any, f: any, upto: string) {
     if (builtDays > 0) await syncCaloriesToTrainingDays(builtDays, program);
   }
 
-  // Q3DaysPerWeek's training week (f.week: its saves, as training-part applyWeek takes them). On a
-  // phone it outlives the training build, so the meal day plans around the same days (12 Dec 2026).
-  if (f.week) {
-    await loadTrainingWeek();
-    for (const op of Array.isArray(f.week) ? f.week : []) {
-      if (op.kind === 'days') await updateTrainingWeek(daysScreenPatch(op.input));
-      else if (op.kind === 'sheet') await updateTrainingWeek(op.patch);
-    }
-  }
-
   // continueNutritionFlow: the route's goal and rate, and the profile's facts, over the draft.
   const profile = await loadGoalsProfile();
   const seed = profile ? { ...routeNutritionSeed(profile), ...profileNutritionFields(profile) } : {};
@@ -438,28 +405,13 @@ async function replay(about: any, f: any, upto: string) {
   if (!reach('eat')) return ctx;
   // N6MealsSnacking
   const SNACK_STYLE: any = { '0': "I don't snack", '1': 'Occasional snacker', '2': 'Occasional snacker', '3+': 'Frequent snacker', ai_decide: 'Let the plan decide' };
-  // "Let Coast decide" (12 Dec 2026, pre-selected on a first visit): decideEatingFromAnswers' meals and
-  // snacks; "I'll choose" saves the person's own. mealVariety moved to the meal picks flow (MEAL_PICKS).
-  const decide = MEAL_PICKS_ON ? f.mealsDecide !== false : false;
-  ctx.decide = decide;
-  if (decide) {
-    const d = await decideEatingFromAnswers({});
-    await updateNutritionField('mealsPerDay', d.meals);
-    await updateNutritionField('snackFrequency', d.snackFrequency);
-    await updateNutritionField('snackingStyle', SNACK_STYLE[d.snackFrequency]);
-  } else {
-    // "I'll choose": no snack answer given takes the one tagged Recommended (Coast's own answer).
-    const sf = MEAL_PICKS_ON && f.snackFrequency == null ? (await decideEatingFromAnswers({})).snackFrequency : f.snackFrequency;
-    await updateNutritionField('mealsPerDay', f.mealsPerDay);
-    await updateNutritionField('snackFrequency', sf);
-    await updateNutritionField('snackingStyle', SNACK_STYLE[sf]);
-  }
-  if (MEAL_PICKS_ON) await updateNutritionField('mealsDecide', decide);
-  else await updateNutritionField('mealVariety', f.mealVariety || 'balanced');
+  await updateNutritionField('mealsPerDay', f.mealsPerDay);
+  await updateNutritionField('snackFrequency', f.snackFrequency);
+  await updateNutritionField('snackingStyle', SNACK_STYLE[f.snackFrequency]);
+  await updateNutritionField('mealVariety', f.mealVariety || 'balanced');
   if (!reach('snacks')) return ctx;
   // N6gSnacks (stepped over with no snacks a day): own foods as they were added, then the ticks on Continue.
-  // Not in the flow with MEAL_PICKS (6 Dec 2026): the picks flow ticks the snacks.
-  if (!MEAL_PICKS_ON && snacksPerDayFromAnswer(f.snackFrequency) !== 0) {
+  if (snacksPerDayFromAnswer(f.snackFrequency) !== 0) {
     for (const own of f.snacks?.own || []) {
       const food = newCustomFood(own);
       if (food) await commitMyFoods([...myFoods, food]);
@@ -482,8 +434,6 @@ async function replay(about: any, f: any, upto: string) {
   if (gaining) {
     const draft = await loadNutritionAnswers();
     await updateNutritionField('eatingChallenges', withLowAppetite(draft.eatingChallenges ?? [], !!f.lowAppetite));
-    // Let Coast decide follows the appetite answer (N6eAppetiteScreen, 12 Dec 2026).
-    if ((await loadNutritionAnswers()).mealsDecide === true) await saveDecidedEating(await decideEatingFromAnswers({}));
   }
   if (!reach('dessert')) return ctx;
   // N6aDessert
@@ -504,21 +454,11 @@ async function replay(about: any, f: any, upto: string) {
     const draft = await loadNutritionAnswers();
     await updateNutritionField('cookingEquipment', withSlowCookerEquipment(draft.cookingEquipment, k.cookerSize));
     const kitchen = { slowCooker: k.cookerSize, slowCookerCount: k.n, oven: k.oven, bigPot: k.pot, fryingPan: k.pan, blender: k.blender, freezerTubs: f.freezerTubs };
-    let saved = await saveBatch({ ...draft, ...kitchen }, tpd);
-    // Let Coast decide (11 Dec 2026): the pots from the calorie rule, set here; "How much cooking?" is skipped.
-    if (draft.mealsDecide === true) {
-      const kt = (await kcalTubsPerDay()) ?? DEFAULT_BATCH_SETTINGS.tubsPerDay;
-      const pots = recommendedPotsChoice(kt);
-      saved = withPotsChoice(saved, pots, kt);
-      const ok = await WorkoutStorage.saveBatchSettings(saved);
-      if (ok) batchSettings = await WorkoutStorage.loadBatchSettings();
-      await updateNutritionField('potsChoice', pots);
-      await updateNutritionField('shopCadence', saved.cadence);
-    }
+    await saveBatch({ ...draft, ...kitchen }, tpd);
   }
   if (!reach('cooking')) return ctx;
-  // N6jCooking ("How much cooking?"): writes pots, never picks (batchSetup.withPotsChoice). Skipped under Let Coast decide.
-  if (!ctx.decide) {
+  // N6jCooking ("How much cooking?"): writes pots, never picks (batchSetup.withPotsChoice).
+  {
     const c = await cookingState(f);
     if (!c.shown || c.kcalTpd == null) throw new Error('Some required answers are missing.');
     const base = c.settings ?? toBatchSettings(c.draft, null, c.kcalTpd);
@@ -543,8 +483,7 @@ async function replay(about: any, f: any, upto: string) {
   }
   if (!reach('breakfast')) return ctx;
   // N6iBreakfastReady: skipped with no breakfast in the day (1 or 2 meals); starts on the live choice.
-  // Not in the flow with MEAL_PICKS (the picks flow sorts breakfasts itself).
-  if (!MEAL_PICKS_ON) {
+  {
     const meals = Number(f.mealsPerDay);
     const noBreakfast = Number.isFinite(meals) && meals > 0 && meals < 3;
     if (!noBreakfast) {
@@ -560,15 +499,6 @@ async function replay(about: any, f: any, upto: string) {
   if (!macros) throw new Error('Some required answers are missing.');
   ctx.pickerAnswers = finalAnswers;
   if (!reach('picks')) return ctx;
-  // MealPicks (MEAL_PICKS, 6 Dec 2026): the person's ticks, "Pick my whole week for me" for the rest, then Save.
-  // Its "See my week" opens MealBuild straight away (the summary's finalize does not run again).
-  if (MEAL_PICKS_ON) {
-    const st = await mealPicksState(finalAnswers);
-    const w = await mealPicksWeek(st, f.mealPicks || {});
-    await mealPicksSave(st, w);
-    lastPicks = { picks: w.picks, fruit: w.fruit, veg: w.veg, why: w.why, ours: w.ours, ignored: w.ignored, steps: st.steps, target: st.target, variety: st.variety };
-    return ctx;
-  }
   // CuratedFavorites: use-up ticks save as they're tapped; Save writes the picks; "Choose for me" writes nothing else.
   if ((f.picks?.useUp || []).length) await saveUseUp(f.picks.useUp);
   if (f.picks?.saved) {
@@ -594,333 +524,6 @@ async function replay(about: any, f: any, upto: string) {
   const m2 = await finalizeNutrition(answers);
   if (!m2) throw new Error('Some required answers are missing.');
   return ctx;
-}
-
-// ---------------------------------------------------------------------------
-// MealPicksScreen (MEAL_PICKS, 6 Dec 2026), transcribed: what each pick screen
-// offers, "Pick my whole week for me" (every pick screen filled in order, each
-// keeping what is ticked, then Fruit and Veg), and Save. Shared with Coast MCP;
-// the /try/ page runs it too since 13 Dec 2026 (MEAL_PICKS on in build.sh).
-// ---------------------------------------------------------------------------
-
-const MEAL_PICKS_ON = !!MEAL_PICKS;
-
-/** components/questionnaire/PlanInstruments toHours, verbatim. */
-function toHours(t: string): number | null {
-  const m = String(t).match(/(\d+):(\d+)\s*(AM|PM)/i);
-  if (!m) return null;
-  return (+m[1] % 12) + (m[3].toUpperCase() === 'PM' ? 12 : 0) + +m[2] / 60;
-}
-/** utils/decideEatingAnswers decideEatingFromAnswers, verbatim (logging left out). */
-async function decideEatingFromAnswers(answersSoFar: Record<string, any> = {}) {
-  const FALLBACK = { meals: 3, snacks: 2, snackFrequency: '2' };
-  try {
-    const [draft, profile, sleep] = await Promise.all([
-      loadNutritionAnswers().catch(() => ({} as any)),
-      loadGoalsProfile().catch(() => null),
-      WorkoutStorage.loadSleepOptimizationResults().catch(() => null),
-    ]);
-    const a: any = { ...answersSoFar, ...draft };
-    const macros = resolvePlanMacros(a, profile as any);
-    if (!macros?.calories) return FALLBACK;
-    const f: any = (sleep as any)?.formData ?? {};
-    return decideEating({
-      kcal: macros.calories,
-      wakeHour: f.wakeTime ? toHours(f.wakeTime) : null,
-      bedHour: f.bedtime ? toHours(f.bedtime) : null,
-      sessionsPerWeek: a.trainingSessionsPerWeek ?? (profile as any)?.trainingSessionsPerWeek ?? null,
-      lowAppetite: hasLowAppetite(a.eatingChallenges),
-      goal: a.goal ?? (profile as any)?.goal ?? null,
-    });
-  } catch (e) {
-    return FALLBACK;
-  }
-}
-/** utils/decideEatingAnswers saveDecidedEating, verbatim. */
-async function saveDecidedEating(d: any) {
-  const style = d.snacks >= 3 ? 'Frequent snacker' : 'Occasional snacker';
-  await updateNutritionField('mealsPerDay', d.meals);
-  await updateNutritionField('snackFrequency', d.snackFrequency);
-  await updateNutritionField('snackingStyle', style);
-}
-/** The last replay's picks (for the build's result). */
-let lastPicks: any = null;
-const PICK_MAIN_SLOTS = new Set(['lunch', 'dinner', 'second_lunch', 'early_dinner']);
-const VARIETY_STORED: any = { simple: 'convenience', bal: 'balanced', most: 'variety' };
-const VARIETY_FROM: any = { convenience: 'simple', balanced: 'bal', variety: 'most' };
-const pickEffort = (m: any): number => Number(m?.methods?.[0]?.time_active_minutes ?? m?.methods?.[0]?.time_total_minutes ?? 0) || 0;
-const meatOf = (m: any) => {
-  const p = String(m?.primary_protein ?? '');
-  return p === 'chicken' ? 'chicken' : p === 'beef' ? 'beef' : p === 'plant' || p === 'eggs' ? 'veggie' : 'other';
-};
-
-/** The screen's state on arrival (answers = the flow end's answers, as route.params.answersSoFar). */
-async function mealPicksState(answers: any) {
-  const a: any = answers ?? {};
-  const goals = await loadGoalsProfile().catch(() => null);
-  const fav = await loadCuratedFavoritesV2();
-  const skip: string[] = (await loadFoodPrefs()).skip;
-  const liked = new Set<string>(await loadFavoriteSlugs().catch(() => [] as string[]));
-  const allergies: string[] = Array.isArray(a.allergies) ? a.allergies : [];
-  const diet = activeDietPattern(a);
-  const macros = resolvePlanMacros(a, goals);
-  const dayKcal = Number(macros?.calories) || 2400;
-  const proteinTarget = Number(macros?.protein) || 150;
-  const batchOn = batchActive(a, { batch: {} });
-  const kitchen = batchOn && BATCH_LIBRARY ? batchSettings ?? toBatchSettings(a, null) : null;
-  const noBlender = hidesBlenderMeals(a, fav, batchSettings);
-  const mealsPerDay = Number(a.mealsPerDay) || 3;
-  const snacksPerDay = snacksPerDayFromAnswer(a.snackFrequency) ?? 0;
-  const tubsPerDay = kitchen ? tubsPerDayOf(kitchen) : 2;
-  const recMains = BATCH_LIBRARY && BATCH_PLANNER ? recommendedMainPicks(kitchen) : 4;
-  const flagOf = (m: any): string | null => {
-    const ref = { plateId: heroPlateId(m) };
-    const clash = versionClashes(m, ref, allergies);
-    if (clash.length) return `Has ${allergenList(clash)}`;
-    const hit = skipHitFor(m, ref, skip);
-    return hit.length ? `Has ${foodList(hit)}` : null;
-  };
-  const offered: any[] = offeredMeals(diet, noBlender);
-  const b: any[] = [], d: any[] = [], mains: any[] = [];
-  for (const m of offered) {
-    if (m.retired) continue;
-    const pm = m.plates?.[0]?.plate_macros ?? {};
-    if (isBreakfastMeal(m)) {
-      const kcal = Number(pm.kcal) || 0;
-      const scale = kcal > 0 ? Math.min(m.max_scale ?? 1, Math.max(m.min_scale ?? 1, (dayKcal * 0.25) / kcal)) : 1;
-      b.push({ id: m.slug, kind: 'b', name: m.display_name, kcal: Math.round(kcal * scale), protein: Math.round((Number(pm.protein_g) || 0) * scale),
-        mins: pickEffort(m), preppable: m.meal_prep?.strategy === 'full' || m.meal_prep?.strategy === 'partial', smoothie: m.cuisine === 'smoothie', flag: flagOf(m) });
-    } else if (isDessertMeal(m)) {
-      const id = String(m.methods?.[0]?.id ?? '');
-      d.push({ id: m.slug, kind: 'd', name: m.display_name, kcal: Math.round(Number(pm.kcal) || 0), protein: Math.round(Number(pm.protein_g) || 0),
-        mins: pickEffort(m), oven: id === 'oven', noBake: id === 'no_cook' || id === 'freezer', flag: flagOf(m) });
-    }
-  }
-  if (batchOn) {
-    const pool = kitchen ? cookableMainsOnly(offered, kitchen, dayKcal) : offered;
-    for (const m of pool as any[]) {
-      const t = tubMacros(m);
-      if (!t || m.retired) continue;
-      const id = String(m.methods?.[0]?.id ?? '');
-      const pm: any = m.plates?.[0]?.plate_macros ?? {};
-      mains.push({ id: m.slug, kind: 'm', name: m.display_name, kcal: Math.round(t.kcal), protein: Math.round(t.protein), mins: pickEffort(m),
-        carbs: Number(pm.carbs_g) || 0, fat: Number(pm.fat_g) || 0, meat: meatOf(m), slow: id === 'slow_cooker', oven: id === 'oven' || hasOvenVersion(m), pot: isPotMain(m), flag: flagOf(m), cuisine: m.cuisine ?? null });
-    }
-  }
-  const sn: any[] = checklistSnackSeeds(diet, allergies).filter((seed: any) => !isShelfFruit(seed.id)).map((seed: any) => ({
-    id: seed.id, kind: 's', name: seed.name, kcal: Math.round(seed.kcal), protein: Math.round(seed.protein), mins: 0, group: seed.group,
-  }));
-  const smoothie: any = batchAddOn(SMOOTHIE_ID);
-  const blender = (kitchen as any)?.blender === true || a.blender === true;
-  const smoothieFits = !!smoothie && (diet !== 'vegan' || smoothie.vegan) && (diet !== 'vegetarian' || smoothie.vegetarian) && !myFoodAllergenHit(addOnAsMyFood(smoothie), allergies);
-  if (smoothie && blender && smoothieFits) sn.push({ id: smoothie.id, kind: 's', name: smoothie.name, kcal: Math.round(smoothie.kcal), protein: Math.round(smoothie.protein), mins: 0, group: 'shakes' });
-  const byName = (x: any, y: any) => x.name.localeCompare(y.name);
-  const items: any = { b: b.sort(byName), m: mains.sort(byName), s: sn, d: d.sort(byName) };
-  const steps: string[] = ['variety'];
-  if (mealsPerDay >= 3 && items.b.length) steps.push('b');
-  if (batchOn && items.m.length) steps.push('m');
-  if ((snacksPerDay > 0 && items.s.length) || batchOn) steps.push('s');
-  if (dessertPicks(a.dessertFrequency, 'bal') > 0 && items.d.length) steps.push('d');
-  const variety = VARIETY_FROM[a.mealVariety] ?? 'bal';
-  const fruitMonth = shelfMonth(a.startDate ?? null);
-  const fruitRegion = getRegionChoice();
-  const fruitShown = fruitOnShelf(fruitMonth, fruitRegion);
-  const vegItems = VEG_SIDE_IDS.map((id: string) => batchAddOn(id)).filter((ao: any) => !!ao && !myFoodAllergenHit(addOnAsMyFood(ao), allergies)).map((ao: any) => ao.id);
-  const target: any = { b: VARIETY_BREAKFASTS[variety], m: varietyMains(variety, recMains), s: snackPicks(snacksPerDay, variety), d: dessertPicks(a.dessertFrequency, variety) };
-  return { a, fav, liked, items, steps, variety, target, proteinTarget, dayKcal, mealsPerDay, snacksPerDay, tubsPerDay, recMains, fruitMonth, fruitRegion, fruitShown, vegItems, produceTarget: recommendedProducePicks(VARIETY_STORED[variety]) };
-}
-
-/** fillKind, as the screen runs it for one pick screen. */
-async function fillKind(st: any, k: string, cur: any) {
-  const n = st.target[k];
-  const have: string[] = cur[k];
-  if (k === 'b' || k === 'd') return { ...pickProteinFirst(st.items[k], have, st.liked, Math.max(n, have.length)), ours: [] as string[] };
-  if (k === 's') {
-    const bItems = st.items.b.filter((i: any) => cur.b.includes(i.id));
-    const mItems = st.items.m.filter((i: any) => cur.m.includes(i.id));
-    const gap = snackProteinGap(st.proteinTarget, bItems, mItems, st.mealsPerDay >= 3 ? st.tubsPerDay : Math.min(st.tubsPerDay, st.mealsPerDay));
-    return { ...pickSnacks(st.items.s.filter((i: any) => i.id !== SMOOTHIE_ID), have, st.liked, Math.max(n, have.length), gap, st.snacksPerDay), ours: [] as string[] };
-  }
-  const likedMains = st.items.m.filter((i: any) => st.liked.has(i.id) && !i.flag && !have.includes(i.id)).map((i: any) => i.id);
-  const keep = [...have, ...likedMains].slice(0, Math.max(n, have.length));
-  let chosen = keep;
-  let plannerWhy: any = {};
-  if (keep.length < n) {
-    const inputs: any = await loadMealPromptInputs();
-    const profile: any = { ...inputs, answers: { ...inputs.answers, ...st.a } };
-    const r = pickForMeWithWhy(profile, n, keep);
-    plannerWhy = r.why;
-    chosen = [...keep, ...r.ids.filter((x: string) => !keep.includes(x) && st.items.m.some((i: any) => i.id === x))].slice(0, Math.max(n, keep.length));
-  }
-  const why = mainsWhy(chosen, have, st.liked, plannerWhy);
-  const rank: any = {};
-  for (const [id, pw] of Object.entries<any>(plannerWhy)) if (pw.kind === 'fit') rank[id] = { rank: pw.rank, of: pw.of };
-  return { ids: chosen, why, ours: chosen.filter((id: string) => !have.includes(id)), rank };
-}
-
-/**
- * The person's ticks (ids each screen offers; anything else is dropped as the screen's hydrate drops it),
- * then "Pick my whole week for me" from the first pick screen: every pick screen filled in order, and an
- * empty Fruit or Veg row picked for them.
- */
-async function mealPicksWeek(st: any, ticked: any) {
-  const has = (k: string, id: string) => st.items[k].some((i: any) => i.id === id);
-  const uniq = (xs: string[]) => [...new Set(xs)];
-  const ignored: string[] = [];
-  let cur: any = {};
-  for (const k of ['b', 'm', 's', 'd']) {
-    const want = uniq((ticked[k] || []).map(String));
-    // Coast MCP: a meal flagged for their allergies or skipped foods is not taken from a chat (the screen
-    // lets a person tick one on purpose; a model passing ids should not).
-    const flagged = (id: string) => !!st.items[k].find((i: any) => i.id === id)?.flag;
-    const ok = st.steps.includes(k) ? want.filter((id) => has(k, id) && !flagged(id)).slice(0, PICK_MAX[k]) : [];
-    ignored.push(...want.filter((id) => !ok.includes(id)));
-    cur[k] = ok;
-  }
-  const why: any = {};
-  const ours = new Set<string>();
-  let rank: any = {};
-  const kinds = st.steps.filter((x: string) => x !== 'variety');
-  for (const k of kinds) {
-    const r: any = await fillKind(st, k, cur);
-    cur = { ...cur, [k]: r.ids };
-    Object.assign(why, r.why);
-    rank = { ...rank, ...(r.rank ?? {}) };
-    for (const id of r.ours) ours.add(id);
-  }
-  let fruit: string[] = [];
-  let veg: string[] = [];
-  if (kinds.includes('s')) {
-    fruit = uniq(pickFruitForMe(st.produceTarget, st.fruitMonth, st.fruitRegion, []));
-    veg = pickVegForMe(st.produceTarget, st.vegItems, []);
-  }
-  return { picks: cur, why, ours: [...ours], rank, fruit, veg, ignored };
-}
-
-/** MealPicksScreen.save: favourites (breakfast, mains as dinner with ours, dessert), ticked snack seeds + fruit, veg, smoothie, variety. */
-async function mealPicksSave(st: any, w: any) {
-  const p = w.picks;
-  const fav = st.fav;
-  const steps = st.steps;
-  const keep = (fav?.picks ?? []).filter((x: any) => x.slot !== 'breakfast' && x.slot !== 'dessert' && !PICK_MAIN_SLOTS.has(x.slot));
-  const ours = new Set(w.ours);
-  const next = [
-    ...keep,
-    ...(steps.includes('b') ? p.b.map((slug: string) => ({ slot: 'breakfast', slug })) : (fav?.picks ?? []).filter((x: any) => x.slot === 'breakfast')),
-    ...(steps.includes('m') ? p.m.map((slug: string) => ({ slot: 'dinner', slug, ...(ours.has(slug) ? { ours: true } : {}) })) : (fav?.picks ?? []).filter((x: any) => PICK_MAIN_SLOTS.has(x.slot))),
-    ...(steps.includes('d') ? p.d.map((slug: string) => ({ slot: 'dessert', slug })) : (fav?.picks ?? []).filter((x: any) => x.slot === 'dessert')),
-  ];
-  await saveCuratedFavoritesV2({ picks: next, cuisines: fav?.cuisines ?? [], avoid: fav?.avoid ?? [], likedDishes: fav?.likedDishes ?? [] });
-  if (steps.includes('s')) {
-    // MyFoodsContext.setTickedSnackSeeds.
-    const want = new Set<string>([...p.s.filter((id: string) => id !== SMOOTHIE_ID), ...w.fruit]);
-    let list = myFoods;
-    for (const x of list) if (x.source !== 'custom' && x.kind !== 'breakfast' && snackSeed(x.seedId) && x.active && !want.has(x.id)) list = untick(list, x.id);
-    for (const id of want) {
-      const sd = snackSeed(id);
-      if (sd) list = tickSeed(list, myFoodFromSnackSeed(sd));
-    }
-    await commitMyFoods(list);
-    await updateNutritionField('snackChecklistDone', true);
-    await updateNutritionField('vegPicks', w.veg);
-    await updateNutritionField('smoothiePick', p.s.includes(SMOOTHIE_ID));
-  }
-  await updateNutritionField('mealVariety', VARIETY_STORED[st.variety]);
-  await clearNotThisWeek().catch(() => undefined);
-}
-
-/**
- * The mains screen's list (Pick your mains), and what "Pick mains for me" would add around `have`.
- * /try/ (13 Dec 2026): `fit` is the list in the planner's own fit-to-your-split order (batchPlan
- * fitOrder with the build's aim, the order Pick for me's "Nth fit for your macros" counts in);
- * the app's screen lists the same mains by name.
- */
-async function mealPicksMains(about: any, f: any, have: string[] = []) {
-  const ctx = await replay(about, f, 'picks');
-  const st = await mealPicksState(ctx.pickerAnswers);
-  const keep = have.filter((id) => st.items.m.some((i: any) => i.id === id));
-  const r: any = st.steps.includes('m') ? await fillKind(st, 'm', { b: [], m: keep, s: [], d: [] }) : { ids: [], why: {}, rank: {} };
-  let fit: string[] = st.items.m.map((i: any) => i.id);
-  try {
-    const inputs: any = await loadMealPromptInputs();
-    const answers = { ...inputs.answers, ...st.a };
-    const popts: any = inputs.opts ?? {};
-    const T: any = deriveTargets(inputs.macros, popts.profileWeightKg ?? answers.weight, popts.limitsInput);
-    if (T) {
-      const aim = { kcal: T.kcal, protein: T.protein, carbs: (T.cLo + T.cHi) / 2, fat: (T.fLo + T.fHi) / 2 };
-      const ranked = fitOrder(fit, aim);
-      fit = [...ranked, ...fit.filter((id) => !ranked.includes(id))];
-    }
-  } catch (e) {
-    // The name order stands.
-  }
-  return { items: st.items.m, fit, chosen: r.ids, why: r.why, rank: r.rank, target: st.target.m, steps: st.steps };
-}
-
-/** For a build: what the picks flow chose (after the build, the favourites and ticked foods say so too). */
-/**
- * Each day's meals as MealPlanDayScreen draws a row (9 Dec 2026): the eating name, the qualifiers
- * (TOP-UP, SMALL / LARGE / LARGE TUB, the half-side line) and the photo file (the plate's own, per side).
- */
-function dayRows(plan: any) {
-  const out: any = {};
-  for (const [date, day] of Object.entries<any>(plan?.dailyMeals ?? {})) {
-    out[date] = (day?.meals ?? []).map((meal: any) => {
-      const cm: any = meal.curated_meal_slug ? (CURATED_MEALS as any)[meal.curated_meal_slug] : null;
-      const plates = Array.isArray(cm?.plates) ? cm.plates : [];
-      const plate = (meal.plate_id && plates.find((p: any) => p?.id === meal.plate_id)) || plates[0] || null;
-      const ws = meal.whole_size;
-      const size = ws === 'small' || ws === 'large' ? ws.toUpperCase() : meal.tub_size === 'large' ? 'LARGE TUB' : null;
-      const sideScale = Number(meal.side_scale);
-      const side = !Number.isFinite(sideScale) || sideScale < 0 || sideScale === 1 ? null : tubSideLabel(plate, sideScale);
-      const topUp = meal.tags?.includes('adjuster') ? 'TOP-UP' : null;
-      const photo = (cm && !meal.combo_parts ? plate?.image_filename ?? cm.image_filename : null) ?? mealPhotoFile(meal) ?? null;
-      return { id: meal.id, name: withoutPotTag(eatingName(meal) || meal.name || 'Meal'), qualifiers: [topUp, size, side].filter(Boolean), photo };
-    });
-  }
-  return out;
-}
-
-/**
- * The app's side of the hand-off, on a fresh phone: PlanPassScreen writes the pass's answers
- * (WorkoutStorage.restorePlanPass), the launch hydrates the in-memory settings from keys the pass does
- * not carry (so a fresh phone's: Coles or Woolies, the device's region), then MealBuild runs
- * generateMealPlanFromStorage as a first build calls it. For the tests: the plan must match the one shown.
- */
-async function rebuildMealsFromPass(entries: Array<[string, string]>, clear: string[] = [], opts: { program?: any; phone?: Record<string, string> } = {}) {
-  await R.wipe();
-  hydrateShopStore('cw');
-  hydrateRegionChoice(deviceRegionChoice());
-  hydrateBreakfastReady(null);
-  hydrateRiceChoice(null);
-  batchSettings = null;
-  myFoods = [];
-  // A used phone (the parity test): its own settings, on disk and in memory, before the pass.
-  if (opts.phone) {
-    await AsyncStorage.multiSet(Object.entries(opts.phone));
-    await WorkoutStorage.rehydratePlanSettings();
-  }
-  await WorkoutStorage.restorePlanPass(entries, clear);
-  // WorkoutBuild ran first (PlanPass's order): the program saved as the routine, sessions and minutes synced.
-  const program = opts.program;
-  if (program) {
-    await WorkoutStorage.addRoutine({ id: 'pass-plan', name: program.routine_name, days: program.days_per_week || 5, blocks: program.blocks?.length || 0, data: program } as any);
-    const builtDays = Number(program.days_per_week);
-    if (builtDays > 0) await syncCaloriesToTrainingDays(builtDays, program);
-  }
-  const r = await generateMealPlanFromStorage(undefined, [], [], [], undefined, null);
-  const view = await resultView(r);
-  return {
-    plan: { startDate: r.plan.startDate, dailyMeals: r.plan.dailyMeals, targets: r.plan.targets },
-    report: { targets: r.report.targets, avg: r.report.avg },
-    cooks: (r.plan.batch?.cookDays ?? []).map((c: any) => ({ date: c.date, pots: (c.pots ?? []).map((p: any) => ({ name: p.name, tubs: p.tubs, toFridge: p.toFridge, toFreezer: p.toFreezer })) })),
-    shop: view.shop,
-  };
-}
-
-async function mealPicksNow() {
-  const fav = await loadCuratedFavoritesV2();
-  return { picks: fav.picks ?? [], foods: sanitizeMyFoods(await WorkoutStorage.loadMyFoods()).filter((x: any) => x.active).map((x: any) => x.seedId || x.id), answers: await loadNutritionAnswers() };
 }
 
 // ---------------------------------------------------------------------------
@@ -981,55 +584,6 @@ function foodCatalogueView() {
 /** N5dSkipFoods' search box. */
 function foodSearch(q: string) {
   return searchFoods(q, 6).map((r: any) => ({ id: r.food.id, name: r.food.name, meals: r.meals, alias: r.alias || null }));
-}
-
-/**
- * Coast MCP (12 Dec 2026): the words a person said ("no mushrooms", "pork", "cilantro") as the search
- * box's foods. Each word takes the first N5dSkipFoods search result whose name or one of its synonyms
- * contains the whole word (so "pea" is not Peanuts); no such result means Coast has no meal with it.
- */
-const foldWord = (s: string) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
-const singularWord = (q: string) => (q.endsWith('ies') ? q.slice(0, -3) + 'y' : q.endsWith('es') ? q.slice(0, -2) : q.endsWith('s') ? q.slice(0, -1) : q);
-function foodMatch(words: string[]) {
-  const matched: any[] = [];
-  const unmatched: string[] = [];
-  for (const raw of words ?? []) {
-    const q = foldWord(raw).replace(/^(no|not|without) /, '');
-    if (!q) continue;
-    const qs = [...new Set([q, singularWord(q)])];
-    const whole = (t: string) => { const w = ` ${foldWord(t).split(' ').map(singularWord).join(' ')} `; return qs.some((x) => w.includes(` ${singularWord(x)} `) || w.includes(` ${x} `)); };
-    const hit = searchFoods(q, 6).find((r: any) => whole(r.food.name) || (r.food.synonyms ?? []).some(whole));
-    if (hit) matched.push({ word: String(raw).trim(), id: hit.food.id, name: hit.food.name, meals: hit.meals });
-    else unmatched.push(String(raw).trim());
-  }
-  return { matched, unmatched };
-}
-
-/** Coast MCP: the week's meals that still use a skipped food in a way that cannot be left off (skipHitFor, per plate and variant). */
-function weekSkipHits(plan: any, skip: string[]) {
-  const out: any[] = [];
-  if (!skip?.length) return out;
-  for (const [date, day] of Object.entries<any>(plan?.dailyMeals ?? {})) {
-    for (const meal of day?.meals ?? []) {
-      const m: any = meal.curated_meal_slug ? (CURATED_MEALS as any)[meal.curated_meal_slug] : null;
-      if (!m) continue;
-      const hit = skipHitFor(m, { plateId: meal.plate_id ?? heroPlateId(m), variantId: meal.variant_id ?? meal.sauce_variant_id ?? undefined }, skip);
-      if (hit.length) out.push({ date, name: meal.name, slug: meal.curated_meal_slug, foods: hit });
-    }
-  }
-  return out;
-}
-
-/** Coast MCP: which of these mains use one of these foods on their hero plate ("I have chicken"). */
-function mainsUsing(slugs: string[], ids: string[]) {
-  const out: Record<string, string[]> = {};
-  for (const slug of slugs ?? []) {
-    const m: any = (CURATED_MEALS as any)[slug];
-    if (!m) continue;
-    const hit = skipHitFor(m, { plateId: heroPlateId(m) }, ids);
-    if (hit.length) out[slug] = hit;
-  }
-  return out;
 }
 
 /** N5dSkipFoods' footer: what the skips do to the picker, over the whole library. */
@@ -1399,15 +953,13 @@ let lastFixes: any[] = [];
  * `accepted` when "Add X" on the batch note asked for a rebuild.
  */
 async function buildMeals(about: any, food: any, opts: any = {}) {
-  lastPicks = null;
   await replay(about, food, 'build');
-  const picked = lastPicks;
   const t0 = Date.now();
   const r = await generateMealPlanFromStorage(undefined, [], [], [], undefined, opts.accepted ?? null);
   const ms = Date.now() - t0;
   lastResult = r;
   lastFixes = [];
-  return { ms, mealPicks: picked, dayRows: dayRows(r.plan), ...(await resultView(r)) };
+  return { ms, ...(await resultView(r)) };
 }
 
 /** What the page draws from a built plan: act 2, the batch note, the week list, the gap, the days, the cooks, the shopping list. */
@@ -1698,4 +1250,4 @@ async function batchSettingsNow() {
   return WorkoutStorage.loadBatchSettings();
 }
 
-export default { foodMatch, weekSkipHits, mainsUsing, rebuildMealsFromPass, mealPicksMains, mealPicksNow, questionPhotoFiles, batchSettingsNow, lockProfileFor, dayTimes, mealCopy, foodCatalogueView, foodSearch, skipImpact, mealView, fillWeek, pickerLists, pickerLive, pickForMeView, allMeals, buildMeals, gapOptions, useGapOption, handoff, initMeals, replay };
+export default { questionPhotoFiles, batchSettingsNow, lockProfileFor, dayTimes, mealCopy, foodCatalogueView, foodSearch, skipImpact, mealView, fillWeek, pickerLists, pickerLive, pickForMeView, allMeals, buildMeals, gapOptions, useGapOption, handoff, initMeals, replay };

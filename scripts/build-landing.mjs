@@ -10,7 +10,7 @@
  *   node scripts/build-landing.mjs
  *
  * Each page tags its analytics events with page_variant (see analytics-web.js) and sends
- * "Build my plan" to /try/?v=<variant>. appStorePpid: paste the App Store Custom Product
+ * "Build my free plan" to /try/?v=<variant>. appStorePpid: paste the App Store Custom Product
  * Page id for that page once it exists in App Store Connect (empty = the normal store page).
  *
  * Copy rules: no em dashes, no made-up numbers, no prescription medicine names (TGA).

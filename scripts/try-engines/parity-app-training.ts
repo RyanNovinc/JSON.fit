@@ -33,8 +33,6 @@ const AsyncStorage = require('@react-native-async-storage/async-storage');
 /** RouteScreen's lock-in: the profile saved, the route locked. */
 async function lockIn(profile: any) {
   await AsyncStorage.clear();
-  // A fresh install: the week module holds what storage holds (nothing), not the previous case's week (13 Dec 2026).
-  await loadTrainingWeek();
   await saveGoalsProfile(profile);
   await replanRoute('lock', { profile, route: 'balanced' });
 }

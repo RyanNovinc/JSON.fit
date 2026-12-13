@@ -83,8 +83,8 @@ function shape(prog) {
 }
 let fail = 0;
 
-// The old page's port of utils/volumeChoice (volume-kit.js), against the app's own functions.
-const tryJs = readFileSync(path.join(HERE, 'volume-kit.js'), 'utf8');
+// The page's port of utils/volumeChoice (try.js, between the volume-kit markers), against the app's own functions.
+const tryJs = readFileSync(path.join(SITE, 'try/try.js'), 'utf8');
 const kitSrc = tryJs.slice(tryJs.indexOf('/* volume-kit:start */'), tryJs.indexOf('/* volume-kit:end */'));
 const volumeKit = new Function(kitSrc + '\nreturn volumeKit;')();
 {

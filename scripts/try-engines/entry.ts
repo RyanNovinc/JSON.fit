@@ -27,7 +27,6 @@ import { saveNutritionAnswers, resolveNutritionAnswers } from 'APP_DIR/src/utils
 import { REP_STYLE_OPTIONS } from 'APP_DIR/src/data/repStyles';
 import MEALS_PART from "./meals-part";
 import TRAINING_PART from "./training-part";
-import { makeQuick } from "./quick";
 
 declare const __APP_VERSION__: string;
 declare const __APP_REV__: string;
@@ -269,11 +268,6 @@ const API: any = {
   // A gap fix saves its answers (saveMealFixes): the pass carries those instead.
   useGapOption: async (...a: any[]) => ({ ...(await (MEALS_PART as any).useGapOption(...a)), passStorage: await passStorage() }),
 };
-// The page's seven questions (13 Dec 2026): the answers as the app's inputs, then the picker and the build.
-const QUICK = makeQuick(API);
-API.quickMains = QUICK.quickMains;
-API.quickBuild = QUICK.quickBuild;
-API.quickDays = QUICK.quickDays;
 MEALS_PART.initMeals({ wipe, planProfileFor, goalsProfileFrom, choiceOf });
 // The workout questions run first from the finish line ("Next: my training"),
 // so they open on the route's lock-in alone: no activity, no training yet.
