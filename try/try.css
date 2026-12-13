@@ -1645,7 +1645,8 @@ html,body{background:#000}
 /* the wall (WelcomeScreen's photos), behind everything */
 .wallwrap{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
 .wallwrap .wall{position:absolute;left:-40%;right:-40%;top:-25%;bottom:-25%;display:flex;gap:12px;justify-content:center;transform:rotate(-7deg);transition:transform 1.2s cubic-bezier(.65,0,.35,1),opacity 1.2s cubic-bezier(.65,0,.35,1)}
-.wallwrap .wall .col{flex:none;width:150px;display:flex;flex-direction:column;gap:12px;animation:drift 46s linear infinite}
+.wallwrap .wall .col{flex:none;align-self:flex-start;width:150px;display:flex;flex-direction:column;animation:drift 46s linear infinite;will-change:transform}
+.wallwrap .wall .col img{flex:none;margin-bottom:12px}
 .wallwrap .wall .col:nth-child(2n){animation-duration:54s;animation-direction:reverse}
 .wallwrap .wall .col:nth-child(3n){animation-duration:40s}
 .wallwrap .wall img{width:150px;height:118px;object-fit:cover;border-radius:18px;background:#000;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 100%)}

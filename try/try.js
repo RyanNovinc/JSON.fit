@@ -460,20 +460,33 @@
   var WALL = ['batch-butter-chicken-and-rice', 'batch-korean-shredded-beef', 'batch-greek-lemon-chicken-gyro-bowls', 'batch-massaman-beef', 'batch-citrus-pork-carnitas-bowls', 'batch-chicken-cacciatore-and-pasta', 'batch-satay-chicken-and-rice', 'batch-beef-stroganoff-and-rice', 'batch-chipotle-chicken-burritos-or-bowl', 'batch-lamb-keema-and-peas', 'batch-cottage-pie', 'batch-dry-beef-rendang', 'batch-chicken-and-chorizo-jambalaya', 'batch-garlic-butter-chicken-and-rice-tray', 'batch-shawarma-chicken-tray-and-rice', 'batch-coconut-lentils-and-tofu', 'batch-bulking-chilli-bowl', 'batch-beef-and-lentil-bolognese', 'batch-peanut-tofu-trays', 'batch-bbq-pulled-pork-bowl-or-burger'];
   function buildWall() {
     var w = document.getElementById('wall');
-    if (!w || w.firstChild) return;
-    var desk = window.innerWidth >= 900, cols = desk ? 7 : 5, k = 0, out = '';
+    if (!w) return;
+    var desk = window.innerWidth >= 900, colW = desk ? 232 : 162, step = desk ? 182 : 130;
+    // Enough columns to cover the screen edge to edge, even tilted; odd, so the middle one is centred.
+    // Sized for the whole screen (and a phone turned either way), so a resize or the address bar
+    // hiding never has to rebuild it mid-drift.
+    var sw = screen.width || 0, sh = screen.height || 0, big = Math.max(sw, sh);
+    var W = Math.max(window.innerWidth, desk ? sw : big), H = Math.max(window.innerHeight, desk ? sh : big);
+    var cols = Math.ceil((W * 1.2 + H * 0.25) / colW) + 2;
+    if (cols % 2 === 0) cols++;
+    // Each column is one loop of photos, then the same loop again; the drift moves exactly one loop, so the
+    // seam never shows. A loop is taller than the tilted wall, so there is never a gap at the bottom.
+    var n = Math.ceil(Math.max(H, 600) * 2 / step) + 1;
+    if (w.firstChild && +w.getAttribute('data-n') >= n && +w.getAttribute('data-c') >= cols) return;
+    // A different order in each column, so neighbours rarely show the same meal side by side.
+    var STRIDE = [1, 3, 7, 9, 11, 13, 17, 19], out = '';
     for (var c = 0; c < cols; c++) {
       var imgs = '';
-      // Each column twice over for the endless drift: the first screen's photos load at once, the rest lazily.
-      for (var rep = 0; rep < 2; rep++) for (var i = 0; i < 6; i++) {
-        var stem = WALL[(k + i) % WALL.length];
-        imgs += '<img src="th/' + stem + '.webp" alt=""' + (rep === 0 && i < 4 ? '' : ' loading="lazy"') + ' decoding="async">';
+      for (var rep = 0; rep < 2; rep++) for (var i = 0; i < n; i++) {
+        imgs += '<img src="th/' + WALL[(c * 7 + i * STRIDE[c % STRIDE.length]) % WALL.length] + '.webp" alt="" decoding="async">';
       }
-      k += 6;
       out += '<div class="col" style="animation-delay:-' + (c * 7) + 's">' + imgs + '</div>';
     }
+    w.setAttribute('data-n', n);
+    w.setAttribute('data-c', cols);
     w.innerHTML = out;
   }
+  window.addEventListener('resize', function () { var w = document.getElementById('wall'); if (w && w.firstChild) buildWall(); });
   function rStart(el) {
     el.classList.add('start');
     el.innerHTML = '<div class="wl"><p class="ov rise" style="--i:0">Science-backed training and food</p>' +
