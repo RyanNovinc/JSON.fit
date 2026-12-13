@@ -702,7 +702,7 @@ svg.lg .pin{stroke:var(--acc);stroke-width:2.5;stroke-linecap:round} svg.lg .pin
 .mcard{position:relative;border-radius:18px;overflow:hidden;background:#111;min-width:0}
 .mcard .mtp{position:relative;display:block;width:100%;aspect-ratio:3/4;border:0;padding:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
 .mcard .mimg{position:absolute;inset:0}
-.mcard .mimg img,.mcmini .mimg img,.sdot img,.rdots img,.cphoto img,.plth img,.fimg img,.wall img{width:100%;height:100%;object-fit:cover;display:block}
+.mcard .mimg img,.mcmini .mimg img,.sdot img,.rdots img,.cphoto img,.plth img,.fimg img,.bm .wall img{width:100%;height:100%;object-fit:cover;display:block}
 .noimg{display:grid;place-items:center;width:100%;height:100%;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,#141418)}
 .noimg svg{width:40%;height:40%}
 .mcard .mtp::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85),transparent 50%);pointer-events:none}
@@ -796,8 +796,8 @@ div.srow2{cursor:default}
 .restart{text-align:center;margin-top:16px}
 .restart .linkb{color:#a1a1aa}
 /* the build (MealBuildScreen): the wall, the week grid, the batch marks */
-.wall{position:absolute;left:-16px;right:-16px;top:-10px;height:360px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;opacity:.22;transform:scale(1.15);transition:opacity .6s,transform 1.1s;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
-.wall span{aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#141418}
+.bm .wall{position:absolute;left:-16px;right:-16px;top:-10px;height:360px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;opacity:.22;transform:scale(1.15);transition:opacity .6s,transform 1.1s;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+.bm .wall span{aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#141418}
 .bm.a2 .wall{opacity:0}
 .bm .act1,.bm .act2{position:relative}
 .wgrid.g2 .cell{transition:box-shadow .3s}
@@ -1644,20 +1644,20 @@ html,body{background:#000}
 .try{z-index:3}
 /* the wall (WelcomeScreen's photos), behind everything */
 .wallwrap{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;transition:opacity .6s cubic-bezier(.2,.8,.2,1)}
-.wall{position:absolute;left:-40%;right:-40%;top:-25%;bottom:-25%;display:flex;gap:12px;justify-content:center;transform:rotate(-7deg);transition:transform 1.2s cubic-bezier(.65,0,.35,1),opacity 1.2s cubic-bezier(.65,0,.35,1)}
-.wall .col{flex:none;width:150px;display:flex;flex-direction:column;gap:12px;animation:drift 46s linear infinite}
-.wall .col:nth-child(2n){animation-duration:54s;animation-direction:reverse}
-.wall .col:nth-child(3n){animation-duration:40s}
-.wall img{width:150px;height:118px;object-fit:cover;border-radius:18px;background:#000;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 100%)}
+.wallwrap .wall{position:absolute;left:-40%;right:-40%;top:-25%;bottom:-25%;display:flex;gap:12px;justify-content:center;transform:rotate(-7deg);transition:transform 1.2s cubic-bezier(.65,0,.35,1),opacity 1.2s cubic-bezier(.65,0,.35,1)}
+.wallwrap .wall .col{flex:none;width:150px;display:flex;flex-direction:column;gap:12px;animation:drift 46s linear infinite}
+.wallwrap .wall .col:nth-child(2n){animation-duration:54s;animation-direction:reverse}
+.wallwrap .wall .col:nth-child(3n){animation-duration:40s}
+.wallwrap .wall img{width:150px;height:118px;object-fit:cover;border-radius:18px;background:#000;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 100%)}
 @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 .scrim{position:fixed;inset:0;z-index:1;pointer-events:none;transition:background .5s,opacity .5s;background:radial-gradient(ellipse 90% 60% at 50% 58%,rgba(0,0,0,.62),rgba(0,0,0,.8) 70%,rgba(0,0,0,.94)),linear-gradient(180deg,rgba(0,0,0,.55),transparent 22%,transparent 58%,#000 92%)}
 html[data-s="q"] .scrim{background:linear-gradient(180deg,rgba(0,0,0,.84),rgba(0,0,0,.9) 40%,rgba(0,0,0,.96) 75%,#000)}
 html[data-s="picks"] .scrim{background:rgba(0,0,0,.95)}
 html[data-s="build"] .scrim{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.7) 50%,rgba(0,0,0,.9))}
-html[data-s="build"] .wall{transform:rotate(0) scale(1);opacity:.22}
+html[data-s="build"] .wallwrap .wall{transform:rotate(0) scale(1);opacity:.22}
 html[data-s="res"] .wallwrap,html[data-s="hand"] .wallwrap{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
 html[data-s="res"] .scrim,html[data-s="hand"] .scrim{background:#000}
-@media(prefers-reduced-motion:reduce){.wall .col{animation:none}}
+@media(prefers-reduced-motion:reduce){.wallwrap .wall .col{animation:none}}
 /* chrome: black, no tints */
 .prog{background:rgba(0,0,0,.82)}
 .segs i{background:#fff}
@@ -1792,8 +1792,8 @@ html[data-s="res"] .scrim,html[data-s="hand"] .scrim{background:#000}
 .adds li::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 /* desktop: the question column left, the wall right */
 @media(min-width:900px){
-  .wall .col{width:220px}
-  .wall img{width:220px;height:170px;border-radius:24px}
+  .wallwrap .wall .col{width:220px}
+  .wallwrap .wall img{width:220px;height:170px;border-radius:24px}
   html[data-s="q"] .wallwrap,html[data-s="picks"] .wallwrap{left:600px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
   html[data-s="q"] .scrim,html[data-s="picks"] .scrim{left:600px;background:linear-gradient(90deg,#000,rgba(0,0,0,.4) 30%,rgba(0,0,0,.4) 70%,rgba(0,0,0,.65)),linear-gradient(180deg,rgba(0,0,0,.3),transparent 30%,transparent 70%,rgba(0,0,0,.7))}
   html[data-s="q"] .stage,html[data-s="picks"] .stage{margin:0 0 0 40px}

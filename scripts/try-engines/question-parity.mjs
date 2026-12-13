@@ -155,6 +155,9 @@ try {
         rows.push({ e, page: miss.length ? 'MISMATCH: ' + miss.join('; ') : 'same' });
       }
       if (SHOTS) {
+        // The wall behind the screen: wait until its photos have loaded (and the screen's own), so a shot never shows plain black.
+        await until(`(function(){var w=[...document.querySelectorAll('#wall img')]; var mine=[...document.querySelectorAll('.screen img')]; return (!w.length || w.every(function(i){return i.complete})) && mine.every(function(i){return i.complete})})()`, 30000).catch(() => {});
+        await sleep(300);
         const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: width < 600 });
         writeFileSync(path.join(SHOTS, `${String(n).padStart(2, '0')}-${e.try}-${width}.png`), Buffer.from(r.data, 'base64'));
       }

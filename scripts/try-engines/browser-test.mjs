@@ -41,7 +41,7 @@ const stepIsOld = (n) => until(`document.getElementById('barLbl') && document.ge
 
 const PROFILES = [
   { name: 'default man, meals first from the finish line (no plan, training yes)', mealsFirst: true, sex: 'male', lift: 'consistent', route: 'lean', active: 'light', training: 'yes', meat: 'any', allergies: [], skip: [], meals: 'decide', dessert: 'ai_decide', picks: 0, days: '4', length: '8_weeks', volume: '12-16', rep: 'classic' },
-  { name: 'woman cut vegetarian home 2, training edited at the summary', editTraining: 'no', sex: 'female', lift: 'new', gw: -6, route: 'lean', active: 'sedentary', diet: 'high_protein', meat: 'vegetarian', allergies: ['Nuts'], typedAllergy: 'Kiwi', skip: [], search: 'cinnamon', keepLower: 'salt', meals: '4', snacks: '1', dessert: 'once_per_week', cooker: 'none', freezer: 8, country: 'us', picks: 2, variety2: 'simple', days: '2', length: '12_weeks', volume: '4-8', rep: 'higher', variety: 'fewer', preset: 1, estimate: true, editSummary: true },
+  { name: 'woman cut vegetarian home 2, training edited at the summary', shot: true, editTraining: 'no', sex: 'female', lift: 'new', gw: -6, route: 'lean', active: 'sedentary', diet: 'high_protein', meat: 'vegetarian', allergies: ['Nuts'], typedAllergy: 'Kiwi', skip: [], search: 'cinnamon', keepLower: 'salt', meals: '4', snacks: '1', dessert: 'once_per_week', cooker: 'none', freezer: 8, country: 'us', picks: 2, variety2: 'simple', days: '2', length: '12_weeks', volume: '4-8', rep: 'higher', variety: 'fewer', preset: 1, estimate: true, editSummary: true },
   { name: 'man gain 6 days bodyweight, picks', sex: 'male', lift: 'returning', gw: +8, route: 'bulk', active: 'moderate', diet: 'custom', meat: 'any', allergies: [], skip: ['mushrooms'], meals: '5', snacks: '2', dessert: '0', progress: 'reps', cooker: '7l_plus', cookers: 2, freezer: 60, pots: 'fortnight', store: 'aldi', chips: true, picks: 3, variety2: 'most', side: true, days: '6', length: '1_year', volume: '16-20', rep: 'mix', variety: 'variety', imperial: true },
   { name: 'vegan, capped, basic', sex: 'female', lift: 'advanced', gw: +25, route: 'capped', active: 'heavy', meat: 'vegan', allergies: ['Soy'], skip: [], meals: '2', snacks: '0', sleepSkip: true, dessert: 'ai_decide', store: 'woolworths', forMe: true, picks: 1, days: '3', length: '4_weeks', volume: '12-16', custom: 14, rep: 'heavier', preset: 3, weekSheet: true },
 ];
@@ -103,8 +103,11 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
   }
   // The X on the intro goes straight home, no sheet.
   await click('#exitBtn'); await until(`location.pathname === '/'`);
+  const UA0 = (await ev('navigator.userAgent')).replace('HeadlessChrome', 'Chrome');
   for (const width of (process.env.WIDTHS || "390,1440").split(",").map(Number)) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
+    // The narrow run is a phone (iPhone user agent), so the end screen is the phone hand-off; the wide run is a computer (QR).
+    await send('Emulation.setUserAgentOverride', { userAgent: width < 600 ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' : UA0 });
     for (const P of PROFILES) {
       console.log(`${width}px ${P.name}`);
       events.length = 0; requests.length = 0;
@@ -499,6 +502,16 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
         if (!/^\d+ day blocks \| Your week \/ /.test(end) || !/\| 6 app lines \|/.test(end)) bad('end screen: ' + end);
         if (!P.mealsFirst && !/kcal · P \d+ g · C \d+ g · F \d+ g$/.test(end)) bad('end screen macros: ' + end);
         if (await ev(`/free|price|AI-powered|\$\d/i.test(document.querySelector('.screen').innerText)`)) bad('end screen: free / price / AI wording');
+        // The hand-off: a phone gets "Add my plan to the app" (the deep link), never the QR; a computer gets the QR to scan.
+        const hand = await ev(`(document.querySelector('.qr, #qr, canvas, .pqr') ? 'QR' : 'no QR') + ' | ' + [...document.querySelectorAll('.pstep')].map(x=>x.textContent).join(' / ') + ' | ' + document.getElementById('nextBtn').textContent + ' ' + (document.getElementById('nextBtn').offsetParent ? 'shown' : 'hidden')`);
+        console.log(`  hand-off: ${hand}`);
+        if (width < 600 ? !/^no QR \| 1Download the app \/ 2Tap Add my plan to the app \| Add my plan to the app shown$/.test(hand) : !/^QR \| .*Scan the QR code/.test(hand)) bad('hand-off: ' + hand);
+        if (process.env.SHOTS && P.shot) {
+          await until(`[...document.querySelectorAll('.screen img')].every(function(i){return i.complete})`, 30000).catch(() => {});
+          await sleep(1500);
+          const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+          writeFileSync(path.join(process.env.SHOTS, `50-keep-${width}.png`), Buffer.from(r.data, 'base64'));
+        }
             } catch (e) { bad(String(e.message || e)); }
       for (const e of events) bad(e);
       const posts = requests.filter((r) => r.method !== 'GET');
