@@ -472,14 +472,14 @@
     if (cols % 2 === 0) cols++;
     // Each column is one loop of photos, then the same loop again; the drift moves exactly one loop, so the
     // seam never shows. A loop is taller than the tilted wall, so there is never a gap at the bottom.
-    var n = Math.ceil(Math.max(H, 600) * 2 / step) + 1;
+    var n = Math.ceil(Math.max(H, 600) * 1.65 / step) + 1;
     if (w.firstChild && +w.getAttribute('data-n') >= n && +w.getAttribute('data-c') >= cols) return;
     // A different order in each column, so neighbours rarely show the same meal side by side.
     var STRIDE = [1, 3, 7, 9, 11, 13, 17, 19], out = '';
     for (var c = 0; c < cols; c++) {
       var imgs = '';
       for (var rep = 0; rep < 2; rep++) for (var i = 0; i < n; i++) {
-        imgs += '<img src="th/' + WALL[(c * 7 + i * STRIDE[c % STRIDE.length]) % WALL.length] + '.webp" alt="" decoding="async">';
+        imgs += '<img src="th/' + WALL[(c * 7 + i * STRIDE[c % STRIDE.length]) % WALL.length] + '.webp" alt="">';
       }
       out += '<div class="col" style="animation-delay:-' + (c * 7) + 's">' + imgs + '</div>';
     }
