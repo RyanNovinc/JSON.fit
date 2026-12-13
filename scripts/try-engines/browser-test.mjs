@@ -105,7 +105,7 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
   await click('#exitBtn'); await until(`location.pathname === '/'`);
   const UA0 = (await ev('navigator.userAgent')).replace('HeadlessChrome', 'Chrome');
   for (const width of (process.env.WIDTHS || "390,1440").split(",").map(Number)) {
-    await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
+    await send('Emulation.setDeviceMetricsOverride', { width, height: width < 600 ? 844 : 900, deviceScaleFactor: 1, mobile: width < 600 });
     // The narrow run is a phone (iPhone user agent), so the end screen is the phone hand-off; the wide run is a computer (QR).
     await send('Emulation.setUserAgentOverride', { userAgent: width < 600 ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' : UA0 });
     for (const P of PROFILES) {
@@ -221,7 +221,7 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
         if (!/WE RECOMMEND/.test(await ev(`document.querySelector('.screen .opt[data-v="1_year"]').textContent`))) bad('length: no WE RECOMMEND on 1 year');
         // ProgressStyleScreen: Add weight is picked; one profile takes Add reps.
         await go(); await scr('progress'); await overflow('progress');
-        const pg = await ev(`document.querySelector('.screen .qh').textContent + ' | ' + [...document.querySelectorAll('.pgc')].map(x=>(x.getAttribute('aria-checked')==='true'?'*':'')+x.querySelector('.pgh b').textContent).join(' / ')`);
+        const pg = await ev(`document.querySelector('.screen .qh').textContent + ' | ' + [...document.querySelectorAll('.pgc')].map(x=>(x.getAttribute('aria-checked')==='true'?'*':'')+x.querySelector('.pgn').textContent).join(' / ')`);
         if (!/^How do you want to progress each week\? \| \*Add weight \/ Add reps$/.test(pg)) bad('progress: ' + pg);
         if (P.progress) await click(`.pgc[data-v="${P.progress}"]`);
         await go(); await scr('refine');
@@ -496,11 +496,18 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
         if (!ad.endsWith(wantCta)) bad('finish line after meals: ' + ad);
         if (P.mealsFirst) await click('.later [data-to="keep"]'); else await go();
         await scr('keep'); await overflow('keep'); await images('keep');
-        // The end: their real plan first (the week of meals with macros, the training), then the hand-off.
-        const end = await ev(`document.querySelectorAll('.yp-day').length + ' day blocks | ' + [...document.querySelectorAll('.yp-h')].map(x=>x.textContent).join(' / ') + ' | ' + document.querySelectorAll('.adds li').length + ' app lines | ' + ((document.querySelector('.yp-dh span')||{}).textContent||'')`);
+        // The end: the hand-off in the first viewport, then their real plan, compact: the week one day at a time
+        // (with its macros), the program one session at a time, and the six app lines.
+        const end = await ev(`document.querySelectorAll('.kp-pane[data-kp="day"]').length + ' days | ' + [...document.querySelectorAll('.yp-h')].map(x=>x.textContent).join(' / ') + ' | ' + document.querySelectorAll('.adds li').length + ' app lines | ' + ((document.querySelector('.kp-pane.on .kp-mac')||{}).textContent||'')`);
         console.log(`  end: ${end}`);
-        if (!/^\d+ day blocks \| Your week \/ /.test(end) || !/\| 6 app lines \|/.test(end)) bad('end screen: ' + end);
-        if (!P.mealsFirst && !/kcal · P \d+ g · C \d+ g · F \d+ g$/.test(end)) bad('end screen macros: ' + end);
+        if (!/^\d+ days \| Your week \/ /.test(end) || !/\| 6 app lines \|/.test(end)) bad('end screen: ' + end);
+        if (!P.mealsFirst && !/kcal\s*P \d+ g\s*C \d+ g\s*F \d+ g$/.test(end)) bad('end screen macros: ' + end);
+        // Switching days and sessions shows one at a time and moves nothing below.
+        const sw = await ev(`(function(){var out=[];['day','ses'].forEach(function(k){var tabs=[...document.querySelectorAll('.kp-tab[data-kp="'+k+'"]')];if(!tabs.length)return;var box=document.querySelector('.kp-pane[data-kp="'+k+'"]').parentNode;var h=box.getBoundingClientRect().height;tabs.forEach(function(t){t.click();var on=document.querySelectorAll('.kp-pane.on[data-kp="'+k+'"]').length;var h2=box.getBoundingClientRect().height;if(on!==1)out.push(k+' shows '+on);if(Math.abs(h2-h)>0.5)out.push(k+' height '+h+' -> '+h2)});tabs[0].click()});return out.join('; ')})()`);
+        if (sw) bad('end screen switcher: ' + sw);
+        // The hand-off is on screen without scrolling: the QR on a computer, the docked button on a phone.
+        const fold = await ev(`(function(){window.scrollTo(0,0);var t=document.querySelector(${width < 600 ? "'#nextBtn'" : "'.pqr'"});if(!t)return 'missing';var r=t.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight?'':'at '+Math.round(r.top)+'-'+Math.round(r.bottom)+' of '+innerHeight})()`);
+        if (fold) bad('end screen: hand-off not in the first viewport: ' + fold);
         if (await ev(`/free|price|AI-powered|\$\d/i.test(document.querySelector('.screen').innerText)`)) bad('end screen: free / price / AI wording');
         // The hand-off: a phone gets "Add my plan to the app" (the deep link), never the QR; a computer gets the QR to scan.
         const hand = await ev(`(document.querySelector('.qr, #qr, canvas, .pqr') ? 'QR' : 'no QR') + ' | ' + [...document.querySelectorAll('.pstep')].map(x=>x.textContent).join(' / ') + ' | ' + document.getElementById('nextBtn').textContent + ' ' + (document.getElementById('nextBtn').offsetParent ? 'shown' : 'hidden')`);
@@ -509,8 +516,11 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
         if (process.env.SHOTS && P.shot) {
           await until(`[...document.querySelectorAll('.screen img')].every(function(i){return i.complete})`, 30000).catch(() => {});
           await sleep(1500);
+          await ev('window.scrollTo(0,0)');
+          const v = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+          writeFileSync(path.join(process.env.SHOTS, `50-keep-${width}.png`), Buffer.from(v.data, 'base64'));
           const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
-          writeFileSync(path.join(process.env.SHOTS, `50-keep-${width}.png`), Buffer.from(r.data, 'base64'));
+          writeFileSync(path.join(process.env.SHOTS, `51-keep-full-${width}.png`), Buffer.from(r.data, 'base64'));
         }
             } catch (e) { bad(String(e.message || e)); }
       for (const e of events) bad(e);

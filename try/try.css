@@ -1864,3 +1864,289 @@ html[data-s="res"] .scrim,html[data-s="hand"] .scrim{background:#000}
 .keep .yp,.keep .adds{text-align:left}
 .keep .adds{width:max-content;max-width:100%;margin-left:auto;margin-right:auto}
 .keep .yp-hand{margin-bottom:26px}
+
+/* ===================================================================================================
+   The end, 15 Dec 2026 (Ryan: the QR was a long scroll away). The hand-off is in the first viewport:
+   on a computer the card with its QR sits in its own column, held in view beside the plan; on a phone
+   the card and the two steps open the screen and the button is docked (the stage reserves its room).
+   The plan stays, compact: one day of the week at a time, one session of the program at a time. Every
+   pane sits in the same grid cell, so the box keeps the tallest one's height and nothing shifts.
+   =================================================================================================== */
+.keep.kp{display:flex;flex-direction:column;text-align:left;padding-top:8px}
+.kp .kp-title{order:0;margin:0 0 18px;text-align:left}
+.kp .kp-hand{display:contents}
+.kp .kp-pass{order:1}
+.kp .kp-plan{order:2;margin-top:34px}
+.kp .kp-pitch{order:3;margin-top:40px}
+.kp .kp-adds{order:4}
+.kp .kp-new{order:5;margin-top:26px}
+.kp .pass{max-width:none}
+.kp .pstep{justify-content:flex-start;margin-top:18px;font-size:1rem}
+.kp .pstores{justify-content:flex-start;margin-top:12px}
+.kp .pnote{text-align:left;margin:14px 0 0}
+.kp .yp{margin-top:0}
+.kp .yp + .yp{margin-top:34px}
+.kp .yp-h{font-size:1.75rem}
+.kp .adds{width:auto;margin:16px 0 0}
+.kp-tabs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;margin-top:14px}
+.kp-tabs[style*="--n:2"],.kp-tabs[style*="--n:3"],.kp-tabs[style*="--n:4"]{display:flex;flex-wrap:wrap}
+.kp-tab{height:40px;padding:0 12px;border:0;border-radius:20px;background:rgba(255,255,255,.08);color:#fff;font:600 .86rem var(--sans);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .22s cubic-bezier(.2,.8,.2,1),color .22s,transform .12s}
+.kp-tab:active{transform:scale(.97)}
+.kp-tab[aria-selected="true"]{background:#fafafa;color:#0a0a0b}
+.kp-panes{display:grid;margin-top:14px}
+.kp-pane{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .22s cubic-bezier(.2,.8,.2,1)}
+.kp-pane.on{visibility:visible;opacity:1}
+.kp-mac{display:flex;gap:16px;flex-wrap:wrap;font:500 .74rem var(--mono);letter-spacing:.04em;color:#a1a1aa;padding:0 0 10px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px;font-variant-numeric:tabular-nums}
+.kp-mac b{color:#fff;font-weight:500}
+.kp .yp-meals,.kp .yp-ex{margin:0;gap:8px}
+@media(prefers-reduced-motion:reduce){.kp-pane,.kp-tab{transition:none}}
+@media(min-width:900px){
+  html[data-s="hand"] .stage{max-width:1120px;padding-top:28px}
+  .keep.kp{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:0 64px;align-items:start}
+  .keep.kp > .kp-title{grid-column:1;grid-row:1}
+  .keep.kp > .kp-plan{grid-column:1;grid-row:2;margin-top:0}
+  .kp .kp-hand{display:flex;flex-direction:column;grid-column:2;grid-row:1 / span 2;position:sticky;top:76px}
+  .kp .kp-pitch{order:1;margin-top:0}
+  .kp .kp-pitch .yp-h{font-size:1.6rem}
+  .kp .kp-pass{order:2;margin-top:16px}
+  .kp .kp-adds{order:3;margin-top:18px;gap:6px}
+  .kp .kp-adds li{font-size:.9rem}
+  .kp .kp-new{order:4;margin-top:14px}
+  /* The QR inside the card, beside the goal. */
+  .kp .pass{display:grid;grid-template-columns:minmax(0,1fr) 128px;column-gap:16px;padding:16px}
+  .kp .pass > .ptop{grid-column:1 / -1}
+  .kp .pass > .pgoal,.kp .pass > .pbig,.kp .pass > .pfields{grid-column:1}
+  .kp .pass > .pgoal{margin-top:14px}
+  .kp .pass > .pfields{grid-template-columns:1fr;gap:8px;margin-top:12px;padding-top:10px}
+  .kp .pass > .pqr{grid-column:2;grid-row:2 / span 3;margin:12px 0 0;width:128px;height:128px;align-self:start}
+  .kp .pqrimg{width:128px;height:128px;padding:5px}
+  .kp .pstep{margin-top:14px;font-size:.95rem}
+  .kp .pstep b{width:24px;height:24px;font-size:.8rem}
+  .kp .pstores{margin-top:10px}
+  .kp .pnote{margin-top:10px}
+  .kp-tabs{max-width:560px}
+}
+
+/* ===================================================================================================
+   The app's revamped controls, 15 Dec 2026 (release/1.0.48). Two families, as in the app:
+   - the onboarding (RouteScreen + OnboardFeel): plain rows with no boxes, a green dot on the pick, the
+     rest dimmed; white ticks on the rulers; the lean gauge and the route lines drawn as the app draws them.
+   - the One Question screens (OneQuestion.tsx): filled rows (radius 18, the radio on the right, a
+     tinted fill on the pick; checkboxes on the left for many), filled tiles and chips, mono labels.
+   =================================================================================================== */
+/* ---- One Question rows (ChoiceRow) ---- */
+.screen.qs .opts:not(.ob):not(.chips):not(.tiles) > .opt:not(.ropt){min-height:64px;margin:0;padding:10px 56px 10px 18px;border:0;border-radius:18px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;justify-content:center;transition:background .22s cubic-bezier(.2,.8,.2,1),transform .12s,opacity .25s}
+.screen.qs .opts:not(.ob):not(.chips):not(.tiles) > .opt:not(.ropt) b{font-size:1rem;font-weight:600;color:#fff;line-height:1.3}
+.screen.qs .opts:not(.ob):not(.chips):not(.tiles) > .opt:not(.ropt) > small{font-size:.78rem;color:#71717a;line-height:1.35;margin-top:2px}
+.screen.qs .opts:not(.ob):not(.chips):not(.tiles) > .opt:not(.ropt)::after{left:auto;right:18px;width:24px;height:24px;margin-top:-12px;border:1.5px solid #3f3f46;border-radius:50%;box-shadow:none;background:none}
+.screen.qs .opts:not(.ob):not(.chips):not(.tiles) > .opt:not(.ropt)[aria-pressed="true"]{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.screen.qs .opts:not(.ob):not(.chips):not(.tiles) > .opt:not(.ropt)[aria-pressed="true"]::after{border-color:var(--acc);background:radial-gradient(circle,#0a0a0b 0 4.6px,var(--acc) 5.2px);box-shadow:none;animation:dotLand .5s cubic-bezier(.2,.8,.2,1)}
+.screen.qs .opts:not(.ob):not(.chips):not(.tiles) > .opt.multi:not(.ropt){padding:10px 18px 10px 56px}
+.screen.qs .opts:not(.ob):not(.chips):not(.tiles) > .opt.multi:not(.ropt)::after{left:18px;right:auto;border-radius:7px}
+.screen.qs .opts:not(.ob):not(.chips):not(.tiles) > .opt.multi:not(.ropt)[aria-pressed="true"]::after{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%230a0a0b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px no-repeat}
+.screen.qs .opts:not(.chips):not(.tiles):not(.ob){gap:8px;margin-top:14px}
+@keyframes dotLand{0%{transform:scale(.4)}40%{transform:scale(1.18)}70%{transform:scale(.93)}100%{transform:scale(1)}}
+.otag{margin-left:8px;padding:0;background:none;color:#a1a1aa;font:500 .6rem var(--mono);letter-spacing:.14em}
+/* chips (Chip): filled, no ring; the pick goes white */
+.screen.qs .opts.chips{gap:8px}
+.screen.qs .opts.chips .opt{min-height:44px;height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(255,255,255,.08);display:inline-flex;align-items:center}
+.screen.qs .opts.chips .opt b{font-size:.875rem;font-weight:600}
+.screen.qs .opts.chips .opt[aria-pressed="true"]{background:#fafafa}
+.screen.qs .opts.chips .opt[aria-pressed="true"] b{color:#0a0a0b}
+/* tiles (NumberTiles): filled, a serif number, the pick in the accent */
+.screen.qs .opts.tiles .opt{min-height:84px;border:0;border-radius:18px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px}
+.screen.qs .opts.tiles .opt b{font:700 2.1rem/1 var(--serif);font-style:italic;color:#fff}
+.screen.qs .opts.tiles .opt[aria-pressed="true"]{background:var(--acc)}
+.screen.qs .opts.tiles .opt[aria-pressed="true"] b,.screen.qs .opts.tiles .opt[aria-pressed="true"] small{color:#0a0a0b}
+/* the dock button on One Question screens is the accent (the onboarding keeps the white pill) */
+html[data-s="q"] .try:not([data-sec="route"]):not([data-sec="intro"]) .go:not([disabled]){background:var(--acc);color:#0a0a0b;box-shadow:none}
+html[data-s="q"] .try:not([data-sec="route"]):not([data-sec="intro"]) .go{padding:0 24px;border-radius:27px;font-size:1.06rem}
+html[data-s="q"] .try:not([data-sec="route"]):not([data-sec="intro"]) .go::after{display:none}
+
+/* ---- Q3 days: the WeekStrip circles and serif NumberTiles ---- */
+.q3strip{gap:0;justify-items:center;margin:18px 0 18px}
+.q3day{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:#71717a;font:600 .875rem var(--sans);transition:background .22s,color .22s}
+.q3day.on{background:var(--acc);color:#0a0a0b}
+.q3day.loose.on{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.dtiles{gap:8px}
+.dt{height:84px;border-radius:18px;background:rgba(255,255,255,.06)}
+.dt b{font:700 2.1rem/40px var(--serif);font-style:italic;letter-spacing:-.01em}
+.dt .dm small{font:500 .6rem var(--mono);letter-spacing:.1em}
+.dt[aria-pressed="true"]{box-shadow:none}
+.fixl{font-size:.84rem;height:20px;min-height:0}
+/* ---- Q6 volume: filled stat panels, filled Less / More ---- */
+.vtag{color:#71717a;font-size:.66rem;letter-spacing:.2em}
+.vnm b{font-size:2.75rem;line-height:48px}
+.vstats{gap:8px;margin-top:20px}
+.vstat{height:96px;border:0;border-radius:18px;background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 8px}
+.vstat b{font-size:2.1rem;line-height:40px;min-height:40px}
+.vstat span{font-size:.6rem;letter-spacing:.16em;color:#71717a;margin-top:4px}
+.infod{width:28px;height:28px;border:0;background:rgba(255,255,255,.06)}
+.vdots{gap:10px;margin:20px 0 4px}
+.vdots i{width:8px;height:8px;background:#3f3f46;transform:none}
+.vdots i.on{transform:none}
+.vsteps{gap:8px;margin-top:14px}
+.vsb{min-height:64px;border:0;border-radius:18px;background:rgba(255,255,255,.08)}
+.vsb b{font-weight:600;font-size:1rem}
+.vsb small{font-family:var(--sans);font-size:.75rem;color:#71717a}
+.vsb:disabled{opacity:.35}
+/* ---- Progress style: two cards side by side, bars, reps, name, WEIGHT ---- */
+.pgs{flex-direction:row;gap:8px;margin-top:18px}
+.pgc{position:relative;flex:1;min-width:0;border:0;border-radius:18px;background:rgba(255,255,255,.06);padding:52px 14px 16px;transition:background .22s}
+.pgc[aria-checked="true"]{border:0;background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.pgc .pgr{position:absolute;right:12px;top:14px;width:24px;height:24px;border:1.5px solid #3f3f46}
+.pgc[aria-checked="true"] .pgr{background:var(--acc);border-color:var(--acc)}
+.pgc[aria-checked="true"] .pgr::after{width:9px;height:9px;background:#0a0a0b}
+.pgc .pgb{display:flex;align-items:flex-end;gap:5px;height:56px;margin:0}
+.pgc .pgb i{flex:1;border-radius:4px;background:rgba(255,255,255,.14);transition:background .22s}
+.pgc[aria-checked="true"] .pgb i{background:color-mix(in srgb,var(--acc) 55%,transparent)}
+.pgc .pgw{display:flex;gap:5px;margin:6px 0 8px}
+.pgc .pgw span{flex:1;text-align:center;font:500 .625rem var(--mono);color:#a1a1aa;font-variant-numeric:tabular-nums}
+.pgc .pgn{display:block;font-size:1rem;font-weight:600;color:#fff;line-height:1.3}
+.pgc .pgt{display:block;margin-top:6px;font:500 .6rem var(--mono);letter-spacing:.14em;color:#71717a;white-space:nowrap}
+
+/* ---- Onboarding rows (OnboardFeel ChoiceRow): no boxes, a green dot, the rest dim ---- */
+.screen .opts.ob{gap:0;margin-top:22px}
+.screen .opts.ob .opt{min-height:56px;padding:8px 0 8px 30px;border:0;border-radius:0;background:none;transition:opacity .25s}
+.screen .opts.ob .opt::after{left:4px;right:auto;width:10px;height:10px;margin-top:-5px;border:0;border-radius:50%;background:transparent;box-shadow:none}
+.screen .opts.ob .opt[aria-pressed="true"]::after{background:#4ade80;box-shadow:0 0 10px rgba(74,222,128,.6);animation:dotLand .5s cubic-bezier(.2,.8,.2,1)}
+.screen .opts.ob .opt b{font-size:1.06rem;font-weight:600;color:#c9c9cf}
+.screen .opts.ob .opt[aria-pressed="true"] b{color:#fff}
+.screen .opts.ob .opt small{font-size:.78rem;color:#8e8e93}
+.screen .opts.ob.any .opt:not([aria-pressed="true"]){opacity:.42}
+.expq{text-align:center;font-size:1.9rem;line-height:1.13}
+/* ---- Sex (SexTile): no boxes, the figure goes white with light behind it, the other dims ---- */
+.sexpair{gap:8px}
+.sexpick{position:relative;height:200px;padding:0;gap:14px;align-content:center;border:0;background:none;color:#71717a;transition:opacity .25s,transform .12s}
+.sexpick::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 20%,transparent),transparent);opacity:0;transform:scale(.6);transition:opacity .4s,transform .55s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.sexpick[aria-pressed="true"]{border:0;background:none;color:#fff}
+.sexpick[aria-pressed="true"]::before{opacity:1;transform:scale(1)}
+.sexpick .fig{height:92px;position:relative}
+.sexpick b{position:relative;font-size:1rem;font-weight:600}
+.sexpair.any .sexpick:not([aria-pressed="true"]){opacity:.42}
+/* ---- The rulers (ScaleRuler): the fixed pointer with its cap ---- */
+.ruler .ml{font-size:.69rem;color:#71717a;top:40px}
+.ruler .ticks{top:8px;height:26px}
+.ruler-wrap .needle{width:2px;height:40px;margin-left:-1px;top:2px;border-radius:1px}
+.ruler-wrap .needle::before{content:"";position:absolute;left:50%;top:-7px;margin-left:-5px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--acc)}
+.zone{color:#fff!important;font-size:.97rem;font-weight:600}
+.notsure{font-size:.84rem;color:#71717a}
+.notsure .linkb{color:#d4d4d8;font-size:.84rem;font-weight:600}
+/* ---- The lean gauge (LeanGauge feel) ---- */
+svg.lg .lgl{font:500 8.5px var(--mono);letter-spacing:1.3px;text-anchor:middle}
+svg.lg .pinh{fill:var(--acc);opacity:.2}
+svg.lg .pind{fill:var(--acc);stroke:#000;stroke-width:2.5;filter:drop-shadow(0 0 6px var(--acc))}
+.snap button,.snap .pill{background:rgba(255,255,255,.08);color:#d4d4d8}
+/* ---- Route lines (RouteLineRow) ---- */
+.opts.rlines{gap:6px;margin-top:20px}
+.opt.rline{display:block!important;min-height:0;padding:6px 0 10px!important;border:0!important;border-radius:0;background:none!important;transition:opacity .3s}
+.opt.rline::after{display:none}
+.opts.rlines.any .rline:not([aria-pressed="true"]){opacity:.5}
+.rl-chart{position:relative;display:block;height:58px;margin-bottom:6px}
+.rl-chart svg{position:absolute;inset:0;width:100%;height:58px;overflow:visible}
+.rl-on{stroke-dasharray:2400;stroke-dashoffset:0;animation:rlWipe .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rlWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.rl-end{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--acc);box-shadow:0 0 5px var(--acc);animation:dotLand .5s .55s cubic-bezier(.2,.8,.2,1) both}
+.rl-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.rl-head b{flex:1;font-size:1.06rem;font-weight:600;letter-spacing:-.01em;color:#c9c9cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rline[aria-pressed="true"] .rl-head b{color:#fff}
+.rl-head i{font:500 .66rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#71717a;font-style:normal}
+.screen.qs .opt.rline > small{display:block!important;font-size:.78rem;line-height:1.36;color:#8e8e93;margin-top:3px}
+.rq{font-size:1.9rem;line-height:1.13}
+/* ---- Range / bulk-to / way in / plan (the onboarding feel): no dividers, neutral links ---- */
+.erows,.erow,.crow{border:0}
+.erow{min-height:56px}
+.ek{font:500 .66rem var(--mono);letter-spacing:.14em;color:#a1a1aa}
+.ectl b{font-size:1.9rem;font-weight:700}
+.erow .stp{width:30px;height:30px;background:rgba(255,255,255,.08);color:#8e8e93}
+.rec{border:0;color:#8e8e93;font-size:.84rem}
+.rec b{font-weight:700}
+.lim i{background:#71717a}
+.lim{color:#8e8e93;font-size:.78rem}
+.lim em{color:#d4d4d8;font-weight:600}
+.ropt:not(.rline){border:0!important;border-radius:0;min-height:104px;transition:opacity .25s}
+.ropt:not(.rline)::after{display:none}
+.ropt:not(.rline) .om b{font-size:1.06rem;font-weight:600;color:#c9c9cf}
+.ropt:not(.rline)[aria-pressed="true"] .om b{color:#fff}
+.ropt:not(.rline) .om small{color:#8e8e93;font-size:.78rem}
+/* ---- N5 diet type: the 112 ring, hairline legend rows ---- */
+.ficard{background:rgba(255,255,255,.05)}
+.donut{gap:20px}
+.legend{gap:0}
+.legend .lr{height:28px;border-top:1px solid rgba(255,255,255,.14)}
+.legend .lr:first-child{border-top:0}
+.legend i{width:8px;height:8px;border-radius:50%}
+.legend .ln{color:#d4d4d8;font-size:.875rem}
+.legend b{font-size:.875rem;font-weight:600}
+/* ---- Plan + summary (RouteScreen feel): the goal in white, neutral links, no dividers, no cards ---- */
+.dest{border-bottom:0}
+.dest i,.crow i,.sey{font:500 .66rem var(--mono);letter-spacing:.16em;color:#71717a}
+.dest b{font-size:1.9rem;color:#fff}.dest b.g{color:#fff}
+.dest span{font-size:.78rem;color:#71717a}
+.dest>em{color:#71717a}
+.whyr .linkb{color:#d4d4d8;font-size:.78rem;font-weight:400;text-decoration:none}
+.crow{border:0}
+.crow b{font-size:.97rem;color:#fff}
+.crow em{font-size:.84rem;font-weight:600;color:#d4d4d8}
+.spair b{font-size:2.75rem}.spair b.t{color:#fff}
+.spair span{color:#52525b}
+.dur span{font:500 .6rem var(--mono);letter-spacing:.14em;background:rgba(255,255,255,.08)}
+.intent{border-left:0;padding-left:0}
+.intent i{font:500 .6rem var(--mono);letter-spacing:.16em}
+.intent b{font-size:1.06rem;font-weight:700}
+.intent p{font-size:.84rem;color:#71717a}
+.intent p.sc{color:#71717a}.intent p.sc b{color:#fff}
+.proof{padding:14px 0;border:0;border-radius:0;background:none}
+.proof b{font-size:.97rem;font-weight:600}.proof small{font-size:.78rem;color:#71717a}
+.proof em{color:#71717a}
+.go.acc:not([disabled]){background:var(--acc);box-shadow:0 10px 40px color-mix(in srgb,var(--acc) 25%,transparent)}
+/* ---- Refinements: filled rows (no rings), the rep style radio on the right, filled chips ---- */
+.preset,.rep,.var{border:0;border-radius:18px;background:rgba(255,255,255,.06);min-height:64px}
+.preset.on,.rep.on,.var.on{border:0;background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.pmain b,.rtop b,.vt b{font-size:1rem;font-weight:600}
+.var.on .vt b{color:#fff}
+.rep{padding:10px 18px;display:flex;flex-direction:column;justify-content:center}
+.rtop em{font-size:.6rem;letter-spacing:.14em;color:#a1a1aa}
+.rep.on .rtop em{color:#a1a1aa}
+.rk{width:24px;height:24px}
+.rep.on .rk{background:radial-gradient(circle,#0a0a0b 0 4.6px,var(--acc) 5.2px)}
+.rep.on .rk svg{display:none}
+.pchk{top:20px;right:18px;width:24px;height:24px;border-radius:7px}
+.pinfo{top:18px;right:50px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.06);display:grid;place-items:center;padding:0}
+.rchip{height:44px;border:0;border-radius:22px;background:rgba(255,255,255,.08);color:#fff;padding:0 16px}
+.rchip[aria-pressed="true"]{background:#fafafa;color:#0a0a0b}
+.rgrp{border-top:1px solid rgba(255,255,255,.14)}
+.qc{border-radius:18px;background:rgba(255,255,255,.06);min-height:64px}
+.qc[aria-pressed="true"]{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+/* ---- Summaries (the app's Summary template): no card, hairline rows, mono labels ---- */
+.ans{background:none;border-radius:0;padding:0}
+.srow2{min-height:60px;border-bottom:0;border-top:1px solid rgba(255,255,255,.14)}
+.srow2 small{font:500 .625rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#71717a}
+.srow2 b{font-size:.97rem;margin-top:4px}
+.srow2>svg{color:#71717a}
+/* ---- N6k kitchen: filled tiles with a corner tick box, the pick fills (no outline); freezer chips ---- */
+.ktile{position:relative;height:112px;border:0;border-radius:18px;background:rgba(255,255,255,.06);color:#a1a1aa}
+.ktile::after{content:"";position:absolute;right:14px;top:14px;width:24px;height:24px;border-radius:7px;border:1.5px solid #3f3f46;box-sizing:border-box}
+.ktile[aria-pressed="true"]{border:0;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.ktile[aria-pressed="true"]::after{border-color:var(--acc);background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%230a0a0b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px no-repeat}
+.ktile b{font-size:1rem}
+.ktile small,.ktile[aria-pressed="true"] small{font-size:.6rem;color:#a1a1aa}
+.kpill{border:0!important;border-radius:22px;background:rgba(255,255,255,.08);min-height:44px}
+.kpill[aria-pressed="true"],.kpill[aria-checked="true"]{background:#fafafa!important;color:#0a0a0b}
+@media(max-width:899px){.kp-tabs{gap:5px}.kp-tab{padding:0 2px;font-size:.8rem}}
+.vstat b.vt{flex:none}
+.vlinks button{color:#d4d4d8!important;font-weight:600}
+/* ---- N6 meals / snacks (NumberTiles small + Chips), N5c meal timing (ChoiceRow), QLabels ---- */
+.screen.qs .flbl{font:500 .66rem var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#71717a;margin:24px 0 10px}
+.mgrid button{height:72px;border:0;border-radius:18px;background:rgba(255,255,255,.06);font:italic 700 1.9rem var(--serif)}
+.mgrid button[aria-pressed="true"]{border:0;background:var(--acc);color:#0a0a0b}
+.snk button{flex:0 0 auto;height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(255,255,255,.08);color:#fff;font:600 .875rem var(--sans)}
+.snk button[aria-pressed="true"]{border:0;background:#fafafa;color:#0a0a0b}
+.snk button small.snrec{display:inline;margin:0 0 0 6px;color:#71717a;font:500 .56rem var(--mono);letter-spacing:.12em}
+.screen.qs .seg{grid-template-columns:1fr;gap:8px}
+.screen.qs .seg button{position:relative;min-height:64px;padding:10px 56px 10px 18px;border:0;border-radius:18px;background:rgba(255,255,255,.06)}
+.screen.qs .seg button b{font-size:1rem;font-weight:600}
+.screen.qs .seg button::after{content:"";position:absolute;right:18px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;border:1.5px solid #3f3f46;box-sizing:border-box}
+.screen.qs .seg button[aria-pressed="true"]{border:0;background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.screen.qs .seg button[aria-pressed="true"] b{color:#fff}
+.screen.qs .seg button[aria-pressed="true"]::after{border-color:var(--acc);background:radial-gradient(circle,#0a0a0b 0 4.6px,var(--acc) 5.2px)}

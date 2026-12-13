@@ -334,6 +334,8 @@
     if (!label) { cta.hidden = true; return; }
     cta.hidden = false;
     nextBtn.textContent = label;
+    // The app's WhitePill turns the accent for one button only: "Lock in my plan".
+    nextBtn.classList.toggle('acc', label === 'Lock in my plan');
     nextBtn.disabled = !!disabled;
     nextBtn.onclick = onClick || next;
   }
@@ -342,7 +344,7 @@
   /* ---------- option cards ---------- */
   function cards(el, list, current, onPick, opts) {
     opts = opts || {};
-    var html = '<div class="opts' + (opts.chips ? ' chips' : '') + (opts.tiles ? ' tiles' : '') + (opts.hints ? ' hs' : '') + '" role="group">' + list.map(function (o, k) {
+    var html = '<div class="opts' + (opts.chips ? ' chips' : '') + (opts.tiles ? ' tiles' : '') + (opts.hints ? ' hs' : '') + (opts.onboard ? ' ob' : '') + '" role="group">' + list.map(function (o, k) {
       var on = opts.multi ? current.indexOf(o.v) > -1 : current === o.v;
       // ChoiceRow: the label, a tag (Recommended) when the app shows one, and the hint only where the app passes one.
       return '<button type="button" class="opt rise' + (opts.multi ? ' multi' : '') + '" style="--i:' + (k + 2) + '" data-v="' + esc(o.v) + '" aria-pressed="' + on + '"><b>' + esc(o.l) + (o.t ? '<span class="otag">' + esc(o.t) + '</span>' : '') + '</b>' + (opts.hints && o.h ? '<small' + (opts.mono ? ' class="mono"' : '') + '>' + esc(o.h) + '</small>' : '') + '</button>';
@@ -381,17 +383,15 @@
     ticks.style.left = half + 'px'; ticks.style.width = span + 'px';
     var minorPx = o.px * (o.tick || o.step), majorPx = o.px * o.major;
     var isMajor = o.isMajor || function (v) { return Math.abs(v / o.major - Math.round(v / o.major)) < 1e-6; };
-    if (o.tickColor) {
-      // Zones carried in the ticks themselves (RouteBodyFatField's tickColor).
-      var t = '', step = o.tick || o.step;
-      for (var tv = o.min; tv <= o.max + 1e-9; tv += step) {
-        var tx = ((tv - o.min) * o.px).toFixed(1), mj = isMajor(tv);
-        t += '<line x1="' + tx + '" x2="' + tx + '" y1="' + (mj ? 0 : 12) + '" y2="34" stroke="' + o.tickColor(tv) + '" stroke-opacity="' + (mj ? 0.9 : 0.5) + '" stroke-width="' + (mj ? 2 : 1.5) + '"/>';
-      }
-      ticks.innerHTML = '<svg width="' + (span + 2) + '" height="34" style="overflow:visible;display:block">' + t + '</svg>';
-    } else {
-      ticks.style.background = 'repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 2px,transparent 2px ' + majorPx + 'px) 0 0/100% 34px no-repeat,repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 1.5px,transparent 1.5px ' + minorPx + 'px) 0 12px/100% 22px no-repeat';
+    // The onboarding instrument (ScaleRuler's feel, 10 Dec 2026): white ticks held back by weight (major .62,
+    // whole .24, minor .14), mono labels; the pointer and its cap stay still in the middle (try.css).
+    var t = '', step = o.tick || o.step;
+    for (var tv = o.min; tv <= o.max + 1e-9; tv += step) {
+      var tx = ((tv - o.min) * o.px).toFixed(1), mj = isMajor(tv), whole = Math.abs(tv - Math.round(tv)) < 1e-6;
+      var th = mj ? 26 : whole ? 16 : 9;
+      t += '<line x1="' + tx + '" x2="' + tx + '" y1="0" y2="' + th + '" stroke="#fff" stroke-opacity="' + (mj ? 0.62 : whole ? 0.24 : 0.14) + '" stroke-width="' + (mj ? 1.6 : 1) + '" stroke-linecap="round"/>';
     }
+    ticks.innerHTML = '<svg width="' + (span + 2) + '" height="26" style="overflow:visible;display:block">' + t + '</svg>';
     var labels = '';
     for (var v = Math.ceil(o.min / o.major) * o.major; v <= o.max + 1e-9; v += o.major) labels += '<span class="ml" style="left:' + (half + (v - o.min) * o.px) + 'px">' + esc(o.fmt ? o.fmt(v) : v) + '</span>';
     track.insertAdjacentHTML('beforeend', labels);
@@ -605,6 +605,13 @@
       primary('Continue');
     });
   }
+  /** SexTile's figures: the restroom-sign man and woman (Ionicons "man" / "woman" at 92 pt). */
+  function sexIcon(sex, color) {
+    var d = sex === 'female'
+      ? 'M46 44h28a10 10 0 0 1 9.6 7.2l13 45a5 5 0 0 1-9.6 2.8l-10-33 14 56H76v54a6.5 6.5 0 0 1-13 0v-54h-6v54a6.5 6.5 0 0 1-13 0v-54H29l14-56-10 33a5 5 0 0 1-9.6-2.8l13-45A10 10 0 0 1 46 44z'
+      : 'M42 44h36a12 12 0 0 1 12 12v50a6 6 0 0 1-12 0V62h-2v120a7 7 0 0 1-14 0v-68h-4v68a7 7 0 0 1-14 0V62h-2v44a6 6 0 0 1-12 0V56a12 12 0 0 1 12-12z';
+    return '<svg width="56" height="92" viewBox="0 0 120 196" aria-hidden="true" fill="' + color + '"><circle cx="60" cy="20" r="16"/><path d="' + d + '"/></svg>';
+  }
   /* ---------- beat 2: SEX ---------- */
   function rSex(el, my) {
     needAbout(el, my, function () {
@@ -618,7 +625,8 @@
         $$('.sexpick', el).forEach(function (b) {
           var on = a.sex === b.getAttribute('data-sex');
           b.setAttribute('aria-pressed', on);
-          $('.fig', b).innerHTML = pictogram(+$('.fig', b).getAttribute('data-bf'), b.getAttribute('data-sex'), 72, on ? 'var(--acc)' : '#52525b');
+          b.parentNode.classList.toggle('any', !!a.sex);
+          $('.fig', b).innerHTML = sexIcon(b.getAttribute('data-sex'), on ? '#ffffff' : '#52525b');
         });
       };
       paint();
@@ -658,7 +666,6 @@
       var a = S.about, sex = a.sex;
       var b = numBeat(el, {
         label: 'Current body fat', aria: 'Body fat', unit: '%', input: true, value: Math.round(a.bodyFatPct), min: 5, max: 45, step: 1, px: 13, major: 5,
-        tickColor: function (v) { return bfZone(v, sex).c; },
         onChange: function (v) { a.bodyFatPct = v; a.bodyFatSource = 'reported'; a.bfText = String(v); S.touched.bodyFatPct = true; paint(); },
       });
       el.insertAdjacentHTML('beforeend', '<p class="zone rise" style="--i:4"></p><p class="notsure rise" style="--i:5"><span>Not sure? </span><button type="button" class="linkb" id="est">Estimate it</button></p>');
@@ -670,7 +677,7 @@
         input.placeholder = String(Math.round(a.bodyFatPct));
         fit();
         var z = bfZone(a.bodyFatPct, sex), zl = $('.zone', el);
-        zl.textContent = z.label; zl.style.color = z.c;
+        zl.textContent = z.label;
       };
       function fit() { input.style.width = (Math.max(1, (input.value || input.placeholder).length) * 0.62 + 0.15) + 'em'; }
       paint();
@@ -682,7 +689,7 @@
         if (!isFinite(v) || v < 3 || v > 60) return;
         a.bodyFatPct = v; a.bodyFatSource = 'reported'; a.bfText = t; S.touched.bodyFatPct = true;
         b.ruler.set(Math.round(Math.min(45, Math.max(5, v))), true);
-        var z = bfZone(v, sex), zl = $('.zone', el); zl.textContent = z.label; zl.style.color = z.c;
+        var z = bfZone(v, sex), zl = $('.zone', el); zl.textContent = z.label;
       });
       input.addEventListener('focus', function () { input.select(); });
       $('#est', el).onclick = function () {
@@ -746,7 +753,8 @@
     needAbout(el, my, function () {
       el.classList.add('beat');
       el.insertAdjacentHTML('beforeend', '<p class="ov rise" style="--i:0">Experience</p><h1 class="expq rise" style="--i:1">Where are you with lifting?</h1>');
-      cards(el, LIFT, S.about.trainingState, function (v) { S.about.trainingState = v; pickCta(true); }, { hints: true });
+      cards(el, LIFT, S.about.trainingState, function (v) { S.about.trainingState = v; $('.opts', el).classList.add('any'); pickCta(true); }, { hints: true, onboard: true });
+      if (S.about.trainingState) $('.opts', el).classList.add('any');
       pickCta(!!S.about.trainingState);
     });
   }
@@ -792,7 +800,7 @@
     var floor = fem ? 22 : 12, AES = [10, 15], AES_C = 13;
     var lim = fem ? { ok: 21, edge: 22 } : { ok: 24, edge: 25.5 }, untr = fem ? 16 : 19;
     var peak = (untr + lim.ok) / 2, sig = Math.max(1, (lim.ok - untr) / 2.6);
-    var W = 320, H = 150, X0 = 20, X1 = 300, Y0 = 16, YB = 110;
+    var W = 320, H = 182, X0 = 20, X1 = 300, Y0 = 20, YB = 138;
     var m = a.heightCm / 100;
     var xOf = function (bf) { return X0 + Math.min(1, Math.max(0, (bf - lo) / (hi - lo))) * (X1 - X0); };
     el.classList.add('beat');
@@ -808,15 +816,35 @@
       var edge = null; for (var b = lo; b <= hi; b += 0.1) { if (nAt(b) <= lim.edge) { edge = b; break; } }
       var path = function (f, t, n) { var d = ''; for (var i = 0; i <= n; i++) { var bf = f + (t - f) * i / n; d += (i ? ' L' : 'M') + xOf(bf).toFixed(1) + ' ' + yAt(bf).toFixed(1); } return d; };
       var curve = path(lo, hi, 90);
-      var px = xOf(pinBf).toFixed(1);
-      g.innerHTML = '<defs><linearGradient id="lgB" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#0a0a0b" stop-opacity="0"/><stop offset="1" stop-color="#0a0a0b" stop-opacity=".72"/></linearGradient></defs>' +
-        '<path d="' + curve + ' L' + X1 + ' ' + YB + ' L' + X0 + ' ' + YB + ' Z" fill="#fff" opacity=".035"/>' +
-        (fem ? '' : '<path d="' + path(AES[0], AES[1], 30) + ' L' + xOf(AES[1]).toFixed(1) + ' ' + YB + ' L' + xOf(AES[0]).toFixed(1) + ' ' + YB + ' Z" class="aes"/>') +
-        '<path d="' + curve + '" fill="none" stroke="#4b4b52" stroke-width="1.8" stroke-linecap="round"/><line x1="' + X0 + '" x2="' + X1 + '" y1="' + YB + '" y2="' + YB + '" stroke="#232327"/>' +
-        (edge != null && edge > lo + 0.2 ? '<rect x="' + X0 + '" y="' + Y0 + '" width="' + Math.max(0, xOf(edge) - X0).toFixed(1) + '" height="' + (YB - Y0) + '" fill="url(#lgB)"/><line x1="' + xOf(edge).toFixed(1) + '" x2="' + xOf(edge).toFixed(1) + '" y1="' + (Y0 - 4) + '" y2="' + YB + '" stroke="#52525b" stroke-dasharray="3 4"/><text x="' + Math.max(X0 + 46, xOf(edge) - 46).toFixed(1) + '" y="' + (!fem && Math.abs(Math.max(X0 + 46, xOf(edge) - 46) - (xOf(AES[0]) + xOf(AES[1])) / 2) < 78 ? YB + 31 : YB + 17) + '" class="lgt">Past the ceiling</text>' : '') +
-        (floor > lo && floor < hi ? '<line x1="' + xOf(floor) + '" x2="' + xOf(floor) + '" y1="' + (Y0 + 2) + '" y2="' + YB + '" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="2 3"/><text x="' + xOf(floor) + '" y="' + (Y0 - 2) + '" class="lgt fl">Health floor ' + floor + '%</text>' : '') +
-        (fem ? '' : '<text x="' + ((xOf(AES[0]) + xOf(AES[1])) / 2).toFixed(1) + '" y="' + (YB + 17) + '" class="lgt ae">Most aesthetic</text>') +
-        '<line class="pin" x1="' + px + '" x2="' + px + '" y1="' + (Y0 - 6) + '" y2="' + YB + '"/><circle class="pind" r="5.5" cx="' + px + '" cy="' + yAt(pinBf).toFixed(1) + '"/>';
+      var px = xOf(pinBf).toFixed(1), py = yAt(pinBf).toFixed(1);
+      // LeanGauge's feel (12 Dec 2026): a soft fill under a grey curve, the rated band in the accent, the
+      // lean side past the ceiling faded, and every label under the baseline in rows that never overlap.
+      var showEdge = edge != null && edge > lo + 0.2, showFloor = floor > lo && floor < hi;
+      var FS = 8.5, LS = 1.3, wOf = function (t) { return t.length * (FS * 0.6 + LS); };
+      var want = [];
+      if (!fem) want.push({ t: 'MOST AESTHETIC', x: (xOf(AES[0]) + xOf(AES[1])) / 2, c: '#d4d4d8' });
+      if (showFloor) want.push({ t: 'HEALTH FLOOR ' + floor + '%', x: xOf(floor), c: '#a1a1aa' });
+      if (showEdge) want.push({ t: 'PAST THE CEILING', x: Math.max(X0, xOf(edge) - 40), c: '#71717a' });
+      var rows = [], labels = want.map(function (lb) {
+        var half = wOf(lb.t) / 2, x = Math.min(X1 - half, Math.max(X0 + half, lb.x)), row = 0;
+        while ((rows[row] || []).some(function (o) { return x - half < o.r + 8 && x + half > o.l - 8; })) row++;
+        (rows[row] = rows[row] || []).push({ l: x - half, r: x + half });
+        return '<text x="' + x.toFixed(1) + '" y="' + (YB + 18 + row * 15) + '" class="lgl" fill="' + lb.c + '">' + lb.t + '</text>';
+      }).join('');
+      g.innerHTML = '<defs><linearGradient id="lgFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+        '<linearGradient id="lgBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc)" stop-opacity=".42"/><stop offset="1" style="stop-color:var(--acc)" stop-opacity=".03"/></linearGradient>' +
+        '<linearGradient id="lgBeyond" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient>' +
+        '<linearGradient id="lgPin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--acc)" stop-opacity="0"/></linearGradient></defs>' +
+        '<path d="' + curve + ' L' + X1 + ' ' + YB + ' L' + X0 + ' ' + YB + ' Z" fill="url(#lgFill)"/>' +
+        (fem ? '' : '<path d="' + path(AES[0], AES[1], 30) + ' L' + xOf(AES[1]).toFixed(1) + ' ' + YB + ' L' + xOf(AES[0]).toFixed(1) + ' ' + YB + ' Z" fill="url(#lgBand)"/>') +
+        '<path d="' + curve + '" fill="none" stroke="#a1a1aa" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        (fem ? '' : '<path d="' + path(AES[0], AES[1], 30) + '" fill="none" style="stroke:var(--acc)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>') +
+        '<line x1="' + X0 + '" x2="' + X1 + '" y1="' + YB + '" y2="' + YB + '" stroke="rgba(255,255,255,.08)"/>' +
+        (showEdge ? '<rect x="' + X0 + '" y="' + (Y0 - 6) + '" width="' + Math.max(0, xOf(edge) - X0).toFixed(1) + '" height="' + (YB - Y0 + 6) + '" fill="url(#lgBeyond)"/><line x1="' + xOf(edge).toFixed(1) + '" x2="' + xOf(edge).toFixed(1) + '" y1="' + Y0 + '" y2="' + YB + '" stroke="#3f3f46" stroke-dasharray="2 4"/>' : '') +
+        (showFloor ? '<line x1="' + xOf(floor).toFixed(1) + '" x2="' + xOf(floor).toFixed(1) + '" y1="' + (yAt(floor) + 6).toFixed(1) + '" y2="' + (YB + 4) + '" stroke="#a1a1aa" stroke-opacity=".75" stroke-dasharray="2 3"/>' : '') +
+        labels +
+        '<rect class="pinl" x="' + (px - 1) + '" y="' + py + '" width="2" height="' + Math.max(0, YB - py).toFixed(1) + '" fill="url(#lgPin)"/>' +
+        '<circle class="pinh" r="13" cx="' + px + '" cy="' + py + '"/><circle class="pind" r="5.75" cx="' + px + '" cy="' + py + '"/>';
     }
     // The slot under the gauge has a fixed height, like the app's snapSlot, so nothing jumps.
     function note() {
@@ -896,12 +924,31 @@
       withRV(el, my, function (rv) {
         var a = S.about;
         el.insertAdjacentHTML('beforeend', '<h1 class="rq rise" style="--i:0">Do you want to stay lean while you grow?</h1><p class="rs rise" style="--i:1">You are at ' + Math.round(a.bodyFatPct) + '% body fat today. Both finish at ' + Math.round(a.goalBodyFatPct) + '%.</p>' +
-          '<div class="opts rise" style="--i:2" role="radiogroup">' + ROUTES.map(function (x) {
-            var pv = rv.previews[x.v], on = a.route === x.v;
-            return '<button type="button" class="opt ropt" role="radio" data-v="' + x.v + '" aria-checked="' + on + '" aria-pressed="' + on + '">' +
-              (pv ? '<span class="mini">' + journeyChart(a.bodyFatPct, pv, { compact: true, band: x.v !== 'bulk', color: on ? 'var(--acc)' : '#54545e' }) + '</span>' : '') +
-              '<span class="om"><b>' + esc(x.l) + '</b><small>' + esc(routeLine(x.v, rv.openingCut)) + '</small><i>' + esc(cutWords(pv ? pv.cuts : 0)) + '</i></span></button>';
-          }).join('') + '</div>');
+          '<div class="opts rlines' + (a.route ? ' any' : '') + '" role="radiogroup">' + (function () {
+            // RouteLineRow (10 Dec 2026): each route is its own line drawn the full width, on one shared body
+            // fat scale so the three shapes compare; the pick is drawn in the accent and lands its end dot.
+            var bounds = {}, all = [];
+            ROUTES.forEach(function (x) {
+              var pv = rv.previews[x.v]; if (!pv) return;
+              var out = [[0, a.bodyFatPct]], acc = 0;
+              pv.phases.forEach(function (p) { for (var i = 0; i < Math.max(1, p.repeats || 1); i++) { acc += (p.estMonths[0] + p.estMonths[1]) / 2; out.push([acc, p.exitBodyFatPct]); } });
+              bounds[x.v] = out; out.forEach(function (q) { all.push(q[1]); });
+            });
+            var hi = Math.max.apply(null, all) + 1, lo = Math.min.apply(null, all) - 1, LH = 58;
+            return ROUTES.map(function (x, k) {
+              var pv = rv.previews[x.v], on = a.route === x.v, b = bounds[x.v] || [[0, 0], [1, 0]], total = b[b.length - 1][0] || 1;
+              var pts = b.map(function (q) { return [q[0] / total, 0.1 + ((hi - q[1]) / (hi - lo || 1)) * 0.8]; });
+              var d = pts.map(function (q, i) { return (i ? 'L' : 'M') + (q[0] * 1000).toFixed(1) + ' ' + (q[1] * LH).toFixed(1); }).join(' ');
+              var capY = x.v === 'capped' ? Math.min.apply(null, pts.map(function (q) { return q[1]; })) : null, end = pts[pts.length - 1];
+              return '<button type="button" class="opt ropt rline rise" style="--i:' + (k + 2) + '" role="radio" data-v="' + x.v + '" aria-checked="' + on + '" aria-pressed="' + on + '">' +
+                '<span class="rl-chart"><svg viewBox="0 0 1000 ' + LH + '" preserveAspectRatio="none" aria-hidden="true">' +
+                (capY != null ? '<path d="M0 ' + (capY * LH).toFixed(1) + 'L1000 ' + (capY * LH).toFixed(1) + '" stroke="#3f3f46" stroke-width="1" stroke-dasharray="3 4" fill="none" vector-effect="non-scaling-stroke"/>' : '') +
+                '<path d="' + d + '" stroke="#52525b" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+                (on ? '<path class="rl-on" d="' + d + '" style="stroke:var(--acc)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' : '') +
+                '</svg>' + (on ? '<i class="rl-end" style="left:' + (end[0] * 100).toFixed(2) + '%;top:' + (end[1] * LH).toFixed(1) + 'px"></i>' : '') + '</span>' +
+                '<span class="rl-head"><b>' + esc(x.l) + '</b><i>' + esc(cutWords(pv ? pv.cuts : 0)) + '</i></span><small>' + esc(routeLine(x.v, rv.openingCut)) + '</small></button>';
+            }).join('');
+          })() + '</div>');
         $$('.ropt', el).forEach(function (b) {
           b.onclick = function () {
             var v = b.getAttribute('data-v');
@@ -1250,15 +1297,16 @@
     { v: 'keto', t: 'Keto', s: '20% protein · 5% carbs · 75% fat.', split: [20, 5, 75], tail: '' },
     { v: 'custom', t: 'Custom', s: 'Set your own protein / carb / fat split.' },
   ];
-  var MACRO_COLOURS = ['var(--acc)', '#60a5fa', '#f59e0b'];
+  // N5DietType's ring (10 Dec 2026): protein in the accent, carbs grey, fat dark grey, on a #1f1f23 track.
+  var MACRO_COLOURS = ['var(--acc)', '#a1a1aa', '#3f3f46'];
   function donut(split, proteinG, footer) {
-    var r = 52, c = 2 * Math.PI * r, p = split && split[0] + split[1] + split[2] === 100 ? split : null, off = 0, arcs = '';
+    var r = 44, c = 2 * Math.PI * r, p = split && split[0] + split[1] + split[2] === 100 ? split : null, off = 0, arcs = '';
     (p || [0, 0, 0]).forEach(function (v, i) {
       var len = (v / 100) * c, a = Math.max(0, len - (v > 1 ? 3 : len));
-      arcs += '<circle cx="66" cy="66" r="52" fill="none" stroke="' + MACRO_COLOURS[i] + '" stroke-width="18" stroke-dasharray="' + a.toFixed(1) + ' ' + c.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '"/>';
+      arcs += '<circle cx="56" cy="56" r="44" fill="none" style="stroke:' + MACRO_COLOURS[i] + '" stroke-width="14" stroke-dasharray="' + a.toFixed(1) + ' ' + c.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '"/>';
       off += len;
     });
-    return '<div class="ficard"><div class="donut"><svg viewBox="0 0 132 132" width="132" height="132" style="transform:rotate(-90deg)"><circle cx="66" cy="66" r="52" fill="none" stroke="#1c1c20" stroke-width="18"/>' + arcs + '</svg><div class="legend">' +
+    return '<div class="ficard"><div class="donut"><svg viewBox="0 0 112 112" width="112" height="112" style="transform:rotate(-90deg)"><circle cx="56" cy="56" r="44" fill="none" stroke="#1f1f23" stroke-width="14"/>' + arcs + '</svg><div class="legend">' +
       ['Protein', 'Carbs', 'Fat'].map(function (n, i) { return '<div class="lr"><i style="background:' + MACRO_COLOURS[i] + '"></i><span class="ln">' + n + '</span>' + (i === 0 && p && proteinG ? '<span class="lgg">' + proteinG + ' g</span>' : '') + '<b>' + (p ? p[i] + '%' : '–') + '</b></div>'; }).join('') +
       '</div></div>' + (footer ? '<div class="dfoot">' + footer + '</div>' : '') + '</div>';
   }
@@ -3319,10 +3367,11 @@
       head(el, T.edit ? 'Workout · progress' : 'Workout', 'How do you want to progress each week?');
       el.insertAdjacentHTML('beforeend', '<div class="pgs" role="radiogroup">' + st.progressions.map(function (o, i) {
         return '<button type="button" class="pgc rise" style="--i:' + (i + 1) + '" role="radio" data-v="' + o.value + '" aria-checked="' + (pick === o.value) + '" aria-label="' + esc(o.label + '. ' + o.exampleReps.join(', ') + ' reps. Weight ' + o.tag.replace('↑', 'up').toLowerCase()) + '">' +
-          '<span class="pgh"><b>' + esc(o.label) + '</b><i class="pgr"></i></span>' +
-          '<span class="pgw">' + o.exampleReps.map(function (r, k) { return '<span><small>WK' + (k + 1) + '</small><span class="pgx"><b>' + r + '</b><i>reps</i></span></span>'; }).join('') + '</span>' +
-          '<span class="pgb">' + o.bars.map(function (h) { return '<i style="height:' + Math.round(h * 100) + '%"></i>'; }).join('') + '</span>' +
-          '<span class="pgt"><span>WEIGHT</span><span>' + esc(o.tag) + '</span></span></button>';
+          // ProgressCard (10 Dec 2026): two cards side by side, the mark top right, the bars, the reps under them,
+          // the name, then WEIGHT and its arrow in mono.
+          '<i class="pgr"></i><span class="pgb">' + o.bars.map(function (h) { return '<i style="height:' + Math.round(h * 100) + '%"></i>'; }).join('') + '</span>' +
+          '<span class="pgw">' + o.exampleReps.map(function (r) { return '<span>' + r + '</span>'; }).join('') + '</span>' +
+          '<b class="pgn">' + esc(o.label) + '</b><span class="pgt">WEIGHT ' + esc(o.tag) + '</span></button>';
       }).join('') + '</div>');
       $$('.pgc', el).forEach(function (b) {
         b.onclick = function () { pick = b.getAttribute('data-v'); $$('.pgc', el).forEach(function (x) { x.setAttribute('aria-checked', x === b); }); };
@@ -4067,7 +4116,7 @@
 
   var PRIVACY = 'Your plan is saved for 7 days so your phone can fetch it. No name, no email.';
 
-  /** The computer's pass: the QR (with the pass's glint) once they ask for it, one line, the stores. */
+  /** The computer's pass: the QR inside the card (it makes itself), the two steps, the stores. */
   function desktopPass(el, c, held) {
     var qrBox = '<div class="pqr" id="pqr"></div>';
     el.insertAdjacentHTML('beforeend', passHtml(c, qrBox) +
@@ -4094,7 +4143,7 @@
     };
   }
 
-  /** The phone's pass: one button, then the stores. */
+  /** The phone's pass: the card, the two steps and the stores; "Add my plan to the app" is the docked button. */
   function phonePass(el, c) {
     el.insertAdjacentHTML('beforeend', passHtml(c, '') +
       '<p class="pstep rise" style="--i:3"><b>1</b>Download the app</p>' +
@@ -4111,7 +4160,7 @@
   }
 
   function restartLink(el) {
-    el.insertAdjacentHTML('beforeend', '<p class="pnote rise" style="--i:6"><button type="button" class="linkb small" id="pnew">Start a new plan</button></p>');
+    el.insertAdjacentHTML('beforeend', '<p class="pnote kp-new rise" style="--i:6"><button type="button" class="linkb small" id="pnew">Start a new plan</button></p>');
     $('#pnew', el).onclick = function () { forgetPass(); S.passId = null; stack = []; show(0, 1); };
   }
 
@@ -4125,38 +4174,67 @@
     'Swap a meal and the rest of the day re-balances',
     'Reminders, if you want them',
   ];
+  /** One thing shown at a time: chips, and every pane stacked in one grid cell, so the box keeps the
+   *  height of the tallest and nothing below it moves when the pick changes. */
+  function switcher(kind, labels, panes) {
+    return '<div class="kp-tabs" role="tablist" style="--n:' + labels.length + '">' + labels.map(function (l, i) {
+      return '<button type="button" role="tab" class="kp-tab" data-kp="' + kind + '" data-i="' + i + '" aria-selected="' + (i === 0) + '">' + esc(l) + '</button>';
+    }).join('') + '</div><div class="kp-panes">' + panes.map(function (p, i) {
+      return '<div class="kp-pane' + (i === 0 ? ' on' : '') + '" role="tabpanel" data-kp="' + kind + '" data-i="' + i + '"' + (i ? ' aria-hidden="true"' : '') + '>' + p + '</div>';
+    }).join('') + '</div>';
+  }
+  function wireSwitchers(el) {
+    $$('.kp-tab', el).forEach(function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-kp'), i = b.getAttribute('data-i');
+        $$('.kp-tab[data-kp="' + k + '"]', el).forEach(function (x) { x.setAttribute('aria-selected', x === b); });
+        $$('.kp-pane[data-kp="' + k + '"]', el).forEach(function (x) { var on = x.getAttribute('data-i') === i; x.classList.toggle('on', on); if (on) x.removeAttribute('aria-hidden'); else x.setAttribute('aria-hidden', 'true'); });
+      };
+    });
+  }
   function planWeekHtml() {
     var M = S.meals; if (!M || !M.plan) return '';
     var days = Object.keys(M.plan.dailyMeals).sort().map(function (k) { return M.plan.dailyMeals[k]; });
     var byDate = {}; (M.report && M.report.days || []).forEach(function (d) { byDate[d.date] = d; });
-    return '<section class="yp rise" style="--i:1"><p class="ov">Your meals</p><h2 class="yp-h">Your week</h2>' + days.map(function (d) {
+    var panes = days.map(function (d) {
       var t = byDate[d.date];
-      return '<div class="yp-day"><div class="yp-dh"><b>' + esc(d.dayName || '') + '</b>' + (t ? '<span>' + n0(t.kcal) + ' kcal · P ' + Math.round(t.protein) + ' g · C ' + Math.round(t.carbs) + ' g · F ' + Math.round(t.fat) + ' g</span>' : '') + '</div>' +
+      return (t ? '<div class="kp-mac"><span><b>' + n0(t.kcal) + '</b> kcal</span><span>P <b>' + Math.round(t.protein) + '</b> g</span><span>C <b>' + Math.round(t.carbs) + '</b> g</span><span>F <b>' + Math.round(t.fat) + '</b> g</span></div>' : '') +
         '<ul class="yp-meals">' + (d.meals || []).filter(function (m) { return m && m.name; }).map(function (m) {
           var src = m.curated_meal_slug && INDEX && INDEX[m.curated_meal_slug] && INDEX[m.curated_meal_slug].i;
           return '<li><span class="yp-ph">' + (src ? '<img src="th/' + src + '.webp" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'/images/meals/' + src + '.webp\'">' : '') + '</span><span class="yp-mt"><small>' + esc(mealTypeLabel(m.type).toUpperCase()) + '</small><b>' + esc(m.name) + '</b></span><em>' + (m.calories ? Math.round(m.calories) + ' kcal' : '') + '</em></li>';
-        }).join('') + '</ul></div>';
-    }).join('') + '</section>';
+        }).join('') + '</ul>';
+    });
+    return '<section class="yp kp-week rise" style="--i:1"><p class="ov">Your meals</p><h2 class="yp-h">Your week</h2>' +
+      switcher('day', days.map(function (d) { return String(d.dayName || '').slice(0, 3); }), panes) + '</section>';
   }
   function planTrainingHtml() {
     var P = S.program; if (!P || !P.program) return '';
     var b0 = P.program.blocks[0], days = (b0 && b0.days || []).filter(function (d) { return d.exercises && d.exercises.length; });
-    return '<section class="yp rise" style="--i:2" data-sec="train"><p class="ov">Your training</p><h2 class="yp-h">' + esc(P.program.routine_name) + '</h2>' + days.map(function (d) {
-      return '<div class="yp-day"><div class="yp-dh"><b>' + esc(d.day_name) + '</b>' + (d.estimated_duration ? '<span>About ' + Math.round(d.estimated_duration) + ' min</span>' : '') + '</div><ul class="yp-ex">' +
-        d.exercises.map(function (x) { var src = exSrc(x.exercise); return '<li><span class="yp-xp">' + (src ? '<img src="' + src + '" alt="" loading="lazy" decoding="async">' : '') + '</span><b>' + esc(x.exercise) + '</b><em>' + x.sets + ' × ' + esc(String(x.reps)) + '</em></li>'; }).join('') + '</ul></div>';
-    }).join('') + '</section>';
+    var panes = days.map(function (d) {
+      return (d.estimated_duration ? '<div class="kp-mac"><span>About <b>' + Math.round(d.estimated_duration) + '</b> min</span></div>' : '') + '<ul class="yp-ex">' +
+        d.exercises.map(function (x) { var src = exSrc(x.exercise); return '<li><span class="yp-xp">' + (src ? '<img src="' + src + '" alt="" loading="lazy" decoding="async">' : '') + '</span><b>' + esc(x.exercise) + '</b><em>' + x.sets + ' × ' + esc(String(x.reps)) + '</em></li>'; }).join('') + '</ul>';
+    });
+    return '<section class="yp kp-train rise" style="--i:2" data-sec="train"><p class="ov">Your training</p><h2 class="yp-h">' + esc(P.program.routine_name) + '</h2>' +
+      switcher('ses', days.map(function (d) { return d.day_name; }), panes) + '</section>';
   }
+  /* The end (15 Dec 2026, Ryan: the QR was a long scroll away). The hand-off comes first: on a computer the
+   * card with its QR sits in its own column, held in view, beside the plan; on a phone the card and the two
+   * steps open the screen and "Add my plan to the app" is docked. The plan is the value, kept compact:
+   * the week one day at a time, the program one session at a time. */
   function rKeep(el) {
-    el.classList.add('keep', 'passscreen');
+    el.classList.add('keep', 'passscreen', 'kp');
     var held = readPass();
     if (held && held.id !== S.passId) held = null; // a pass from an earlier plan on this browser is not this one
-    el.innerHTML = '<h1 class="qh rise" style="--i:0">Your plan.</h1>' + planWeekHtml() + planTrainingHtml() +
-      '<section class="yp yp-hand rise" style="--i:3"><h2 class="yp-h">Open this exact plan in the app.</h2><p class="yp-sub">Your answers come with it. Nothing to re-enter.</p>' +
-      '<ul class="adds">' + APP_ADDS.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></section>';
-    var c = passCard();
-    if (ON_PHONE) phonePass(el, c);
-    else { primary(null); desktopPass(el, c, held); }
-    restartLink(el);
+    el.innerHTML = '<h1 class="qh kp-title rise" style="--i:0">Your plan.</h1>' +
+      '<div class="kp-plan">' + planWeekHtml() + planTrainingHtml() + '</div>' +
+      '<aside class="kp-hand"><div class="kp-pitch rise" style="--i:1"><h2 class="yp-h">Open this exact plan in the app.</h2><p class="yp-sub">Your answers come with it. Nothing to re-enter.</p></div>' +
+      '<div class="kp-pass"></div>' +
+      '<ul class="adds kp-adds rise" style="--i:4">' + APP_ADDS.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></aside>';
+    var c = passCard(), box = $('.kp-pass', el), hand = $('.kp-hand', el);
+    if (ON_PHONE) phonePass(box, c);
+    else { primary(null); desktopPass(box, c, held); }
+    restartLink(hand);
+    wireSwitchers(el);
   }
 
   /** Back within 7 days: the saved pass, not question one. */
@@ -4239,7 +4317,7 @@
           });
         };
     // Past the workout build, the demo's plan is built first, as the finish line orders it (training, then meals).
-    var planFirst = function () { return target > IDX.progbuild && !params.get('noplan') ? needProgram() : null; };
+    var planFirst = function () { return target > IDX.progbuild && !params.get('noplan') ? needProgram().then(function () { return target >= IDX.keep ? needMeals() : null; }) : null; };
     fill().then(function () { if (params.get('route')) S.about.route = params.get('route'); return planFirst(); }).then(function () { for (var k = 0; k < target; k++) if (!SCREENS[k].build) stack.push(k); show(target, 0); }, function (e) { stage.innerHTML = errBox(e.message); });
   } else if (!want && readPass()) {
     show(IDX.back, 0);
