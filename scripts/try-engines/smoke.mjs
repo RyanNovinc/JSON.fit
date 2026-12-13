@@ -77,5 +77,36 @@ for (const P of PROFILES) {
     bad(P.name + ' threw ' + (e?.stack || e));
   }
 }
+// The page's own commands (quick.ts): the seven answers -> picks list -> the plan the page shows.
+const QUICK = [
+  { goal: 'lose_fat', sex: 'male', age: 31, height_cm: 180, weight_kg: 84, training_days: 4, experience: 'consistent', diet: 'any', allergies: [] },
+  { goal: 'build_lean', sex: 'female', age: 52, height_cm: 158, weight_kg: 61, training_days: 2, experience: 'new', diet: 'vegetarian', allergies: ['Dairy'] },
+  { goal: 'build_muscle', sex: 'male', age: 19, height_cm: 190, weight_kg: 68, training_days: 6, experience: 'returning', diet: 'vegan', allergies: ['Nuts', 'Soy'] },
+  { goal: 'lose_fat', sex: 'female', age: 38, height_cm: 170, weight_kg: 95, training_days: 3, experience: 'advanced', diet: 'pescatarian', allergies: ['Shellfish', 'Gluten/Wheat'] },
+];
+const days = await E.quickDays();
+for (let n = 2; n <= 6; n++) if (!Array.isArray(days[n]) || days[n].length !== n) bad('quickDays ' + n);
+for (const a of QUICK) {
+  const tag = `quick ${a.sex} ${a.goal} ${a.diet} ${a.training_days}d`;
+  try {
+    const m = await E.quickMains(a, []);
+    if (!m.items.length) { bad(tag + ': no mains'); continue; }
+    if (!(m.target >= 1 && m.chosen.length >= 1 && m.chosen.length <= m.target)) bad(`${tag}: chose ${m.chosen.length} of ${m.target}`);
+    const ids = new Set(m.items.map((x) => x.id));
+    if (m.chosen.some((c) => !ids.has(c))) bad(tag + ': chosen not in the list');
+    const P = await E.quickBuild({ ...a, picks: m.chosen });
+    const M = P.meals, T = P.training;
+    say(`${tag}: ${m.items.length} mains (recommend ${m.target}); ${M.headline} ${M.kcal} kcal ${M.protein} g (avg ${M.avgKcal}/${M.avgProtein}); ${M.cooks.length} pots; ${T.name} ${T.weeks} wk deloads ${T.deloads.join(',')}; ${T.sessions.map((x) => x.name + ' ' + x.minutes).join(', ')}`);
+    if (M.days.length !== 7) bad(tag + ': days ' + M.days.length);
+    if (!/^\d+ cooks?\. \d+ tubs\.$/.test(M.headline)) bad(tag + ': headline ' + M.headline);
+    if (T.sessions.length !== a.training_days) bad(`${tag}: ${T.sessions.length} sessions`);
+    if (T.sessions.some((x) => !x.exercises.length)) bad(tag + ': empty session');
+    if (!P.storage['@goals_profile']) bad(tag + ': pass has no profile');
+    const sl = new Set(); M.days.forEach((d) => d.meals.forEach((x) => x.slug && sl.add(x.slug)));
+    for (const s of sl) if (index[s]?.i && !existsSync(path.join(SITE, 'try/th', index[s].i + '.webp'))) bad(tag + ': no thumb ' + s);
+    // Picked mains are cooked: every pot is one of the picks.
+    for (const c of M.cooks) if (!c.slug || !m.chosen.some((k) => c.slug === k || c.slug.startsWith(k + '_'))) bad(`${tag}: cooks ${c.slug}, not a pick`);
+  } catch (e) { bad(tag + ' threw ' + (e?.stack || e)); }
+}
 say(fail ? `${fail} failure(s)` : 'all profiles OK');
 process.exit(fail ? 1 : 0);

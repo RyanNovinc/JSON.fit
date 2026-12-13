@@ -1,6 +1,6 @@
 // Checks the home page and the niche landing pages in headless Chrome (DevTools protocol, no packages):
 // at 1440 and 390 wide, no page errors, no broken images, no sideways scroll, the right headline,
-// "Build my free plan" links carrying ?v=<variant>, and analytics events tagged with page_variant,
+// "Build my plan" links carrying ?v=<variant>, and analytics events tagged with page_variant,
 // including on /try/ after arriving from a landing page. Analytics and Google requests are blocked
 // (read, then failed), so the test sends nothing to the real endpoints.
 //   node scripts/landing-test.mjs [base url]   (default http://localhost:8712)

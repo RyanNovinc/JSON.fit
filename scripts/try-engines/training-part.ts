@@ -327,6 +327,9 @@ function summaryFixes(a: any) {
  */
 async function applyWeek(week: any) {
   const ops = Array.isArray(week) ? week : week ? [{ kind: 'days', input: week }] : [];
+  // The week module keeps the last build's week in memory; read the (wiped) storage first so the
+  // patch lands on this person's week, not the previous one's (12 Dec 2026).
+  if (ops.length) await loadTrainingWeek();
   for (const op of ops) {
     try {
       if (op.kind === 'days') await updateTrainingWeek(daysScreenPatch(op.input));
@@ -386,6 +389,27 @@ async function buildProgramFrom(about: any, saved: any, week?: any) {
   const weeks: any = { '4_weeks': '4 weeks', '8_weeks': '8 weeks', '12_weeks': '12 weeks', '6_months': '6 months', '1_year': '1 year' };
   const profileLine = [q.totalTrainingDays ? `${q.totalTrainingDays} days a week` : null, weeks[q.programDuration]].filter(Boolean).join(' · ');
   return { program: imported, notes, profile, profileLine, views, view: { steps: view.steps, days: view.days, weeks: view.weeks, deloads: view.deloads, movements: view.movements } };
+}
+
+/**
+ * The app's side of the hand-off for training (PlanPassScreen -> WorkoutBuild): the pass's answers
+ * restored on a fresh phone, then loadWorkoutProfile + generateProgramAsync as WorkoutBuildScreen runs
+ * them. For the tests: the program must match the one shown.
+ */
+async function rebuildProgramFromPass(entries: Array<[string, string]>, clear: string[] = [], phone?: Record<string, string>) {
+  ready = '';
+  await AS.clear();
+  // A phone that already had other settings (the parity test's "used phone"): they are on it, and in
+  // memory, before the pass is added.
+  if (phone) {
+    await AS.multiSet(Object.entries(phone));
+    await WorkoutStorage.rehydratePlanSettings();
+  }
+  await WorkoutStorage.restorePlanPass(entries, clear);
+  const profile = await loadWorkoutProfile();
+  const { program } = await generateProgramAsync(profile);
+  ready = '';
+  return program;
 }
 
 const PACE = 'moderate'; // TimerContext's default rest pace
@@ -508,6 +532,6 @@ async function programViews(program: any, q: any, now = Date.now()) {
 export default {
   programViews,
   _setRoute(fn: any) { routeFor = fn; },
-  trainingStart, weekFor, toggleDay, weekLabel, sessionPanel, sessionEstimate, volumeLines, summaryFixes, weekRow, daysStart,
+  rebuildProgramFromPass, trainingStart, weekFor, toggleDay, weekLabel, sessionPanel, sessionEstimate, volumeLines, summaryFixes, weekRow, daysStart,
   presetToggle, activePresets, buildProgramFrom, normalizeRepStyle, normalizeExerciseVariety,
 };
