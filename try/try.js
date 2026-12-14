@@ -4187,6 +4187,36 @@
       '<p class="pm-ok" role="status" aria-hidden="true"><span class="pm-tick" aria-hidden="true"></span>Sent. Check your inbox.</p></div>' +
       '<p class="pm-err" aria-live="polite"></p></div>';
   }
+  /** What the email's plan card and week show (14 Dec 2026): the numbers the end card shows (passCard), and up to
+   *  four meals from their week with a photo (a breakfast, two mains, a dessert or snack when the week has them).
+   *  The sign-up API checks every field and sends the email without the card if anything is off. */
+  function mailSummary() {
+    var c = passCard(), s = {};
+    if (c.goalKg != null) s.goalKg = c.goalKg;
+    if (c.goalBf != null) s.bodyFat = c.goalBf;
+    if (c.training && c.days) { s.sessions = c.days; if (c.sessionMin) s.minutes = c.sessionMin; }
+    if (c.meals) s.days = c.mealDays || 7;
+    s.unit = S.units === 'imperial' ? 'lb' : 'kg';
+    var M = S.meals, seen = {}, all = [];
+    if (M && M.plan && INDEX) Object.keys(M.plan.dailyMeals).sort().forEach(function (k) {
+      (M.plan.dailyMeals[k].meals || []).forEach(function (m) {
+        var x = m && m.name && m.curated_meal_slug && INDEX[m.curated_meal_slug], stem = x && x.i;
+        if (!stem || seen[stem] || (m.tags || []).indexOf('adjuster') > -1) return;
+        seen[stem] = 1;
+        var t = m.type || '', kind = /breakfast|brunch/.test(t) ? 'b' : t === 'dessert' ? 'd' : /snack|workout/.test(t) ? 's' : 'm';
+        // Recipes before plain foods (a tin of tuna, a wrap), and the batch mains first among the mains.
+        all.push({ kind: kind, stem: stem, name: String(m.name).trim().slice(0, 40).trim(), rank: (x.r ? 0 : 2) + (kind === 'm' && !/^batch-/.test(stem) ? 1 : 0) });
+      });
+    });
+    all.sort(function (a, b) { return a.rank - b.rank; }); // stable: within a rank, the week's order
+    var first = function (k) { for (var i = 0; i < all.length; i++) if (all[i].kind === k && !all[i].used) { all[i].used = 1; return all[i]; } return null; };
+    var pick = [first('b'), first('m'), first('m'), first('d') || first('s')].filter(Boolean);
+    all.forEach(function (x) { if (pick.length < 4 && !x.used) { x.used = 1; pick.push(x); } });
+    var order = { b: 0, m: 1, d: 2, s: 2 };
+    pick.sort(function (a, b) { return order[a.kind] - order[b.kind]; });
+    s.meals = pick.map(function (x) { return { stem: x.stem, name: x.name }; });
+    return s;
+  }
   function wireMail(el) {
     var box = $('.kp-mail', el); if (!box) return;
     var form = $('.pm-form', box), input = $('.pm-in', box), hp = $('.hp', box), btn = $('.pm-btn', box), err = $('.pm-err', box), ok = $('.pm-ok', box);
@@ -4199,9 +4229,11 @@
       var val = (input.value || '').trim();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val)) { fail(''); input.focus(); return; }
       btn.disabled = true; btn.textContent = 'Sending…'; err.textContent = '';
+      var summary = null;
+      try { summary = mailSummary(); } catch (x) {} // the email goes without the card if this fails
       uploadPass().then(function (h) {
         // text/plain keeps it a simple request (no preflight), like the cookbook page.
-        return fetch(SUBSCRIBE_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ email: val, website: hp ? hp.value : '', source: 'try_plan', plan: h.id }) })
+        return fetch(SUBSCRIBE_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ email: val, website: hp ? hp.value : '', source: 'try_plan', plan: h.id, summary: summary }) })
           .then(function (r) { return r.json().catch(function () { return null; }); }, function () { return null; })
           .then(function (d) {
             if (!d || !d.ok || d.email_sent === false) { fail('Could not send. Try again.'); return; }

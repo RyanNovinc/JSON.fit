@@ -554,7 +554,32 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
         else {
           const b = JSON.parse(sub[0].body);
           const want = JSON.stringify({ email: 'Test@Example.com', website: '', source: 'try_plan', plan: 'TESTpass' });
+          const sm = b.summary; delete b.summary;
           if (JSON.stringify(b) !== want || sub[0].method !== 'POST' || !/^https:\/\/2w2wk18qp8\.execute-api\.ap-southeast-2\.amazonaws\.com\/subscribe$/.test(sub[0].url)) bad('email capture POST: ' + sub[0].method + ' ' + sub[0].url + ' ' + sub[0].body);
+          // The email's plan card (14 Dec 2026): the end card's numbers, written the way the card writes them,
+          // and up to 4 meals of their week, each with a photo in /email/m/.
+          if (!sm || typeof sm !== 'object') bad('email capture: no summary sent');
+          else {
+            const card = await ev(`JSON.stringify([...document.querySelectorAll('.kp-pass .pass .pbig, .kp-pass .pass .pv')].map(function(x){return x.textContent}))`);
+            const lb = sm.unit === 'lb';
+            const goal = sm.goalKg == null ? 'Your goal' : (lb ? Math.round(sm.goalKg * 2.20462) + ' lb' : Math.round(sm.goalKg * 10) / 10 + ' kg') + (sm.bodyFat != null ? 'at ' + sm.bodyFat + '% body fat' : '');
+            const tv = sm.sessions ? sm.sessions + ' a week' + (sm.minutes ? ' · ~' + sm.minutes + ' min' : '') : 'Not built yet';
+            const mv = sm.days ? sm.days + ' days · prep guide' : 'Not built yet';
+            if (card !== JSON.stringify([goal, tv, mv])) bad('email summary vs end card: ' + JSON.stringify(sm) + ' card ' + card);
+            if (sm.unit !== (P.imperial ? 'lb' : 'kg')) bad('email summary unit: ' + sm.unit);
+            const ranges = { goalKg: [30, 250], bodyFat: [3, 60], sessions: [1, 7], minutes: [10, 400], days: [1, 14] };
+            for (const [k, [lo, hi]] of Object.entries(ranges)) if (sm[k] != null && !(typeof sm[k] === 'number' && sm[k] >= lo && sm[k] <= hi)) bad('email summary ' + k + ' out of range: ' + sm[k]);
+            const ms = sm.meals || [];
+            if (!Array.isArray(ms) || ms.length < 1 || ms.length > 4) bad('email summary meals: ' + JSON.stringify(ms));
+            else {
+              if (new Set(ms.map((m) => m.stem)).size !== ms.length) bad('email summary: a meal twice ' + JSON.stringify(ms));
+              for (const m of ms) {
+                if (!/^[a-z0-9-]{1,140}$/.test(m.stem || '') || typeof m.name !== 'string' || !m.name || m.name.length > 40 || m.name !== m.name.trim()) bad('email summary meal: ' + JSON.stringify(m));
+                else if (!(await fetch(BASE + '/email/m/' + m.stem + '.jpg', { method: 'HEAD' })).ok) bad('email summary meal has no email photo: ' + m.stem);
+              }
+              console.log('  email summary: ' + JSON.stringify(sm));
+            }
+          }
         }
         if (!(await ev(`window.__evs.indexOf('try_plan_email_submitted')>-1`))) bad('email capture: no try_plan_email_submitted event');
         // The hand-off is still the same after sending: the docked button on a phone, the QR on a computer.
