@@ -4128,7 +4128,7 @@
     else window.prompt('Copy your plan link', url);
   }
 
-  var PRIVACY = 'Your plan is saved for 7 days so your phone can fetch it. No name, no email.';
+  var PRIVACY = 'Your plan is saved for 7 days so your phone can fetch it.';
 
   /** The computer's pass: the QR inside the card (it makes itself), the two steps, the stores. */
   function desktopPass(el, c, held) {

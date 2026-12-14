@@ -530,6 +530,7 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
         const mailPos = await ev(`(function(){var m=document.querySelector('.kp-mail');if(!m)return 'missing';var mt=m.getBoundingClientRect().top+scrollY;var low=0;document.querySelectorAll('.kp-pass .pass,.kp-pass .pstep,.kp-pass .pstores').forEach(function(x){low=Math.max(low,x.getBoundingClientRect().bottom+scrollY)});var i=m.querySelector('.pm-in'),b=m.querySelector('.pm-btn');return (mt>=low?'below':'ABOVE '+Math.round(mt)+' < '+Math.round(low))+' | '+i.placeholder+' | '+b.textContent+' | '+i.type})()`);
         console.log(`  email: ${mailPos}`);
         if (mailPos !== 'below | your@email.com | Email me my plan | email') bad('email capture: ' + mailPos);
+        if (await ev(`/no email/i.test(document.querySelector('.screen').innerText)`)) bad('end screen: says "no email" next to the email field');
         const geo = `JSON.stringify([...document.querySelectorAll('.kp-mail,.kp-adds,.kp-new,.kp-plan,.kp-pass')].map(function(x){var r=x.getBoundingClientRect();return [Math.round(r.top+scrollY),Math.round(r.height)]}))`;
         // Measure once the entry animations (.rise) are over; the endless ones (the card's glint) are left out.
         await ev(`Promise.all(document.getAnimations().filter(function(a){return a.effect && a.effect.getTiming().iterations!==Infinity}).map(function(a){return a.finished.catch(function(){})})).then(function(){return 1})`);
