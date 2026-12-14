@@ -59,14 +59,16 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
     // Never hit the real API from a test; answer it here with a fake share id.
     if (d.method === 'Fetch.requestPaused') {
       const cors = [{ name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Access-Control-Allow-Headers', value: 'Content-Type' }, { name: 'Access-Control-Allow-Methods', value: 'POST, OPTIONS' }, { name: 'Content-Type', value: 'application/json' }];
-      const body = d.params.request.method === 'OPTIONS' ? '' : JSON.stringify({ shareId: 'TESTpass', expiresAt: Math.floor(Date.now() / 1000) + 7 * 86400 });
+      // "Email me my plan" posts to the sign-up API: answered here too, as the live API answers a new sign-up.
+      const isSub = /\/subscribe/.test(d.params.request.url);
+      const body = d.params.request.method === 'OPTIONS' ? '' : isSub ? JSON.stringify({ ok: true, status: 'pending', email_sent: true }) : JSON.stringify({ shareId: 'TESTpass', expiresAt: Math.floor(Date.now() / 1000) + 7 * 86400 });
       send('Fetch.fulfillRequest', { requestId: d.params.requestId, responseCode: d.params.request.method === 'OPTIONS' ? 204 : 200, responseHeaders: cors, body: Buffer.from(body).toString('base64') }).catch(() => {});
       return;
     }
     if (d.method === 'Runtime.exceptionThrown') events.push('exception: ' + JSON.stringify(d.params.exceptionDetails).slice(0, 300));
     if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error') events.push('log: ' + d.params.entry.text + ' ' + (d.params.entry.url || ''));
   };
-  await send('Network.enable'); await send('Fetch.enable', { patterns: [{ urlPattern: '*execute-api*/shares*' }] }); await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
+  await send('Network.enable'); await send('Fetch.enable', { patterns: [{ urlPattern: '*execute-api*/shares*' }, { urlPattern: '*execute-api*/subscribe*' }] }); await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
   // The intro is full screen like the questions: no site menu or footer, one viewport with no
   // page scroll and the button in view; a short viewport (a phone on its side) scrolls instead.
   for (const [w, h, lock] of [[400, 800, true], [1280, 800, true], [800, 400, false]]) {
@@ -522,6 +524,45 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
           const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
           writeFileSync(path.join(process.env.SHOTS, `51-keep-full-${width}.png`), Buffer.from(r.data, 'base64'));
         }
+        // Email me my plan: under the app steps (never above), the exact copy, the POST it sends (answered
+        // above, never the real API), the success line, and nothing on the screen moves while it happens.
+        await ev('window.scrollTo(0,0)');
+        const mailPos = await ev(`(function(){var m=document.querySelector('.kp-mail');if(!m)return 'missing';var mt=m.getBoundingClientRect().top+scrollY;var low=0;document.querySelectorAll('.kp-pass .pass,.kp-pass .pstep,.kp-pass .pstores').forEach(function(x){low=Math.max(low,x.getBoundingClientRect().bottom+scrollY)});var i=m.querySelector('.pm-in'),b=m.querySelector('.pm-btn');return (mt>=low?'below':'ABOVE '+Math.round(mt)+' < '+Math.round(low))+' | '+i.placeholder+' | '+b.textContent+' | '+i.type})()`);
+        console.log(`  email: ${mailPos}`);
+        if (mailPos !== 'below | your@email.com | Email me my plan | email') bad('email capture: ' + mailPos);
+        const geo = `JSON.stringify([...document.querySelectorAll('.kp-mail,.kp-adds,.kp-new,.kp-plan,.kp-pass')].map(function(x){var r=x.getBoundingClientRect();return [Math.round(r.top+scrollY),Math.round(r.height)]}))`;
+        // Measure once the entry animations (.rise) are over; the endless ones (the card's glint) are left out.
+        await ev(`Promise.all(document.getAnimations().filter(function(a){return a.effect && a.effect.getTiming().iterations!==Infinity}).map(function(a){return a.finished.catch(function(){})})).then(function(){return 1})`);
+        const g0 = await ev(geo);
+        await ev(`window.__evs=[];(function(){var t=window.track;window.track=function(n){window.__evs.push(n);return t&&t.apply(this,arguments)}})();1`);
+        // A bad address: the field turns red, nothing is sent, nothing moves.
+        await ev(`(function(){var i=document.querySelector('.pm-in');i.value='not-an-email';i.dispatchEvent(new Event('input'));document.querySelector('.pm-btn').click();return 1})()`);
+        await sleep(200);
+        if (!(await ev(`document.querySelector('.kp-mail').classList.contains('bad')`))) bad('email capture: bad address not flagged');
+        if (requests.some((r) => /\/subscribe/.test(r.url))) bad('email capture: sent a bad address');
+        if ((await ev(geo)) !== g0) bad('email capture: layout moved on a bad address ' + g0 + ' -> ' + (await ev(geo)));
+        await ev(`(function(){var i=document.querySelector('.pm-in');i.value=' Test@Example.com ';i.dispatchEvent(new Event('input'));document.querySelector('.pm-btn').click();return 1})()`);
+        await until(`document.querySelector('.kp-mail').classList.contains('sent')`, 15000);
+        await sleep(400);
+        const okTxt = await ev(`(function(){var o=document.querySelector('.pm-ok');return getComputedStyle(o).visibility+' | '+o.textContent+' | '+(getComputedStyle(document.querySelector('.pm-form')).visibility)})()`);
+        if (okTxt !== 'visible | Sent. Check your inbox. | hidden') bad('email capture success: ' + okTxt);
+        const g1 = await ev(geo);
+        if (g1 !== g0) bad('email capture: layout moved on success ' + g0 + ' -> ' + g1);
+        const sub = requests.filter((r) => /\/subscribe/.test(r.url));
+        if (sub.length !== 1) bad('email capture: ' + sub.length + ' sign-up requests');
+        else {
+          const b = JSON.parse(sub[0].body);
+          const want = JSON.stringify({ email: 'Test@Example.com', website: '', source: 'try_plan', plan: 'TESTpass' });
+          if (JSON.stringify(b) !== want || sub[0].method !== 'POST' || !/^https:\/\/2w2wk18qp8\.execute-api\.ap-southeast-2\.amazonaws\.com\/subscribe$/.test(sub[0].url)) bad('email capture POST: ' + sub[0].method + ' ' + sub[0].url + ' ' + sub[0].body);
+        }
+        if (!(await ev(`window.__evs.indexOf('try_plan_email_submitted')>-1`))) bad('email capture: no try_plan_email_submitted event');
+        // The hand-off is still the same after sending: the docked button on a phone, the QR on a computer.
+        if (width < 600 && (await ev(`document.getElementById('nextBtn').textContent`)) !== 'Add my plan to the app') bad('email capture: docked button changed');
+        if (process.env.SHOTS && P.shot) {
+          await ev(`document.querySelector('.kp-mail').scrollIntoView({block:'center'})`); await sleep(500);
+          const v = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+          writeFileSync(path.join(process.env.SHOTS, `52-keep-sent-${width}.png`), Buffer.from(v.data, 'base64'));
+        }
             } catch (e) { bad(String(e.message || e)); }
       for (const e of events) bad(e);
       const posts = requests.filter((r) => r.method !== 'GET');
@@ -529,7 +570,7 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
       for (const r of off) bad('unexpected request ' + r.url);
       for (const r of requests) if (/Kiwi|cinnamon/i.test(r.url + r.body)) bad('typed text left the page: ' + r.url);
       for (const p of posts) {
-        const isAnalytics = /lambda-url|google-analytics|googletagmanager|analytics\.google/.test(p.url) || /execute-api.*\/shares$/.test(p.url);
+        const isAnalytics = /lambda-url|google-analytics|googletagmanager|analytics\.google/.test(p.url) || /execute-api.*\/(shares|subscribe)$/.test(p.url);
         if (!isAnalytics) bad('unexpected ' + p.method + ' ' + p.url);
         // Our own analytics: only try_step numbers and the usual page events, never answers.
         if (/lambda-url/.test(p.url) && p.body) {

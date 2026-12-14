@@ -2151,3 +2151,29 @@ svg.lg .pind{fill:var(--acc);stroke:#000;stroke-width:2.5;filter:drop-shadow(0 0
 .screen.qs .seg button[aria-pressed="true"]{border:0;background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .screen.qs .seg button[aria-pressed="true"] b{color:#fff}
 .screen.qs .seg button[aria-pressed="true"]::after{border-color:var(--acc);background:radial-gradient(circle,#0a0a0b 0 4.6px,var(--acc) 5.2px)}
+
+/* Email me my plan (14 Dec 2026): under the app steps. The button sits inside the field's pill (the
+   cookbook page's capture, in this screen's look). The field and "Sent." share one grid cell and the
+   error line keeps one line of room, so sending, success and errors never move anything. */
+.kp .kp-mail{order:1;margin-top:22px}
+.pm-box{display:grid}
+.pm-form,.pm-ok{grid-area:1/1}
+.pm-form{position:relative;margin:0;transition:opacity .25s}
+.pm-in{display:block;width:100%;box-sizing:border-box;height:52px;padding:0 168px 0 18px;border-radius:26px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:500 16px var(--sans);transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+.pm-in::placeholder{color:#71717a}
+.pm-in:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.pm-btn{position:absolute;top:5px;right:5px;bottom:5px;width:154px;border:0;border-radius:21px;background:#fafafa;color:#0a0a0b;font:700 .88rem var(--sans);cursor:pointer;white-space:nowrap;transition:transform .12s,opacity .2s}
+.pm-btn:active{transform:scale(.97)}
+.pm-btn:disabled{opacity:.7;cursor:default}
+.kp-mail.bad .pm-in{border-color:#f87171}
+.pm-ok{display:flex;align-items:center;gap:10px;margin:0;padding:0 4px;color:#fff;font-weight:600;font-size:.98rem;visibility:hidden;opacity:0;transition:opacity .25s}
+.pm-tick{flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23050507' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.kp-mail.sent .pm-form{visibility:hidden;opacity:0}
+.kp-mail.sent .pm-ok{visibility:visible;opacity:1}
+.pm-err{min-height:1.4em;margin:6px 0 0 18px;color:#f87171;font-size:.8rem;line-height:1.4em}
+@media(prefers-reduced-motion:reduce){.pm-form,.pm-ok,.pm-in,.pm-btn{transition:none}}
+@media(min-width:900px){
+  .kp .kp-mail{order:2;margin-top:16px}
+  .pm-in{height:48px;font-size:.92rem;padding-right:160px}
+  .pm-btn{width:146px;font-size:.84rem}
+}

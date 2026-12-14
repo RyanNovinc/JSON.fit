@@ -4173,6 +4173,47 @@
     });
   }
 
+  /* Email me my plan (14 Dec 2026): under the app steps, never above them. One field and a button; it sends
+   * the same plan link the QR / "Add my plan to the app" carries (the share id, saved here first if the page
+   * has not saved it yet) to the sign-up API, which emails the link and asks them to confirm joining the list.
+   * The field and the success line share one grid cell and the error line keeps its room, so nothing moves. */
+  var SUBSCRIBE_API = 'https://2w2wk18qp8.execute-api.ap-southeast-2.amazonaws.com/subscribe';
+  function mailHtml() {
+    return '<div class="kp-mail rise" style="--i:4"><div class="pm-box">' +
+      '<form class="pm-form" novalidate><label class="sr-only" for="pmIn">Email address</label>' +
+      '<input class="pm-in" id="pmIn" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="your@email.com" required>' +
+      '<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">' +
+      '<button type="submit" class="pm-btn">Email me my plan</button></form>' +
+      '<p class="pm-ok" role="status" aria-hidden="true"><span class="pm-tick" aria-hidden="true"></span>Sent. Check your inbox.</p></div>' +
+      '<p class="pm-err" aria-live="polite"></p></div>';
+  }
+  function wireMail(el) {
+    var box = $('.kp-mail', el); if (!box) return;
+    var form = $('.pm-form', box), input = $('.pm-in', box), hp = $('.hp', box), btn = $('.pm-btn', box), err = $('.pm-err', box), ok = $('.pm-ok', box);
+    var LABEL = 'Email me my plan';
+    var fail = function (msg) { box.classList.add('bad'); err.textContent = msg || ''; btn.disabled = false; btn.textContent = LABEL; };
+    input.oninput = function () { box.classList.remove('bad'); err.textContent = ''; };
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      if (btn.disabled) return;
+      var val = (input.value || '').trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val)) { fail(''); input.focus(); return; }
+      btn.disabled = true; btn.textContent = 'Sending…'; err.textContent = '';
+      uploadPass().then(function (h) {
+        // text/plain keeps it a simple request (no preflight), like the cookbook page.
+        return fetch(SUBSCRIBE_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ email: val, website: hp ? hp.value : '', source: 'try_plan', plan: h.id }) })
+          .then(function (r) { return r.json().catch(function () { return null; }); }, function () { return null; })
+          .then(function (d) {
+            if (!d || !d.ok || d.email_sent === false) { fail('Could not send. Try again.'); return; }
+            try { if (window.track) window.track('try_plan_email_submitted', { phone: ON_PHONE }); } catch (x) {}
+            box.classList.add('sent'); box.classList.remove('bad'); input.blur();
+            form.setAttribute('aria-hidden', 'true'); ok.removeAttribute('aria-hidden');
+            $$('input,button', form).forEach(function (x) { x.disabled = true; x.tabIndex = -1; });
+          });
+      }, function (x) { fail(x && x.message); });
+    };
+  }
+
   function restartLink(el) {
     el.insertAdjacentHTML('beforeend', '<p class="pnote kp-new rise" style="--i:6"><button type="button" class="linkb small" id="pnew">Start a new plan</button></p>');
     $('#pnew', el).onclick = function () { forgetPass(); S.passId = null; stack = []; show(0, 1); };
@@ -4242,12 +4283,13 @@
     el.innerHTML = '<h1 class="qh kp-title rise" style="--i:0">Your plan.</h1>' +
       '<div class="kp-plan">' + planWeekHtml() + planTrainingHtml() + '</div>' +
       '<aside class="kp-hand"><div class="kp-pitch rise" style="--i:1"><h2 class="yp-h">Open this exact plan in the app.</h2><p class="yp-sub">Your answers come with it. Nothing to re-enter.</p></div>' +
-      '<div class="kp-pass"></div>' +
+      '<div class="kp-pass"></div>' + mailHtml() +
       '<ul class="adds kp-adds rise" style="--i:4">' + APP_ADDS.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></aside>';
     var c = passCard(), box = $('.kp-pass', el), hand = $('.kp-hand', el);
     if (ON_PHONE) phonePass(box, c);
     else { primary(null); desktopPass(box, c, held); }
     restartLink(hand);
+    wireMail(el);
     wireSwitchers(el);
   }
 
