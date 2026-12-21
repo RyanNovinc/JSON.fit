@@ -716,13 +716,11 @@ var ROUTE = {
     {month:45.2, weightKg:90  , bodyFatPct:13  , kind:"reveal"}
   ],
   /* One entry per phase occurrence, in order. `months` is the engine's own
-     [lo, hi] estimate where it gave one. `macros` would carry the app's
-     computeMacrosPhaseAware output for the current phase; it is left off
-     this run because that call also needs activity level and training
-     sessions/minutes, which were not recorded with the profile, so the
-     "My targets" row stays hidden rather than show a guessed number. */
+     [lo, hi] estimate where it gave one. `macros` on the current phase is
+     the app's own day target, copied from Ryan's Nutrition screen on
+     22 Dec 2026 (2,264 kcal, 177 g protein, 223 g carbs, 74 g fat). */
   phases:[
-    {kind:"trim",   from:5.6 , to:9.3 , rate:-0.4 , endKg:74  , endBf:16  , months:[3,4.4], label:"Cut &middot; 16%"},
+    {kind:"trim",   from:5.6 , to:9.3 , rate:-0.4 , endKg:74  , endBf:16  , months:[3,4.4], label:"Cut &middot; 16%", macros:{kcal:2264, protein:177, carbs:223, fat:74}},
     {kind:"build",  from:9.3 , to:21.1, rate:0.24 , endKg:83.7, endBf:18  , months:null, label:"Build &middot; 18%"},
     {kind:"trim",   from:21.1, to:22.6, rate:-0.39, endKg:81.7, endBf:16  , months:null, label:"Cut"},
     {kind:"build",  from:22.6, to:36.1, rate:0.21 , endKg:92.4, endBf:18  , months:null, label:"Build"},
