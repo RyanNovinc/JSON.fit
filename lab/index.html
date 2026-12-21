@@ -669,13 +669,18 @@ table.dt{width:100%;border-collapse:separate;border-spacing:0}
 <script>
 "use strict";
 /* ════════════════════════════════════════════════════════════════════
-   THE ROUTE: the app's own output, re-derived from the DEXA scan.
+   THE ROUTE: the app's own output, re-derived from the latest DEXA scan.
 
-   Produced by Coast's planner on this profile:
-       currentWeightKg 80.6, currentBodyFatPct 23.8, heightCm 182,
-       sex male, ageYears 28, goalWeightKg 90, goalBodyFatPct 13,
-       operating band 16-18%, phaseOrder 'cut_first', wayIn 'cut'
-   Generated 2026-09-19 from the scan of 18 Sep 2026.
+   Produced by Coast's planner (deriveRoadmap + expandPhases in
+   src/utils/roadmap.ts / phaseJourney.ts, app release/1.0.48 at 455d6fb9)
+   on this profile:
+       currentWeightKg 79.2, currentBodyFatPct 21.5, heightCm 183,
+       sex male, ageYears 29, goalWeightKg 90, goalBodyFatPct 13,
+       operating band 16-18%, phaseOrder 'cut_first', wayIn 'cut',
+       trainingState 'new', route 'balanced'
+   Generated 2026-12-21 from the scan of 18 Dec 2026 (DEXA 02). The first
+   route (2026-09-19) came from DEXA 01: 80.6 kg, 23.8%, 182 cm, age 28.
+   Script: ~/Desktop/All things Coast/Claude/scratch/dexa-02/gen-route.ts
 
    `nodes` are the seven phase boundaries the app returned, and they are
    the authoritative part of this object. The drawn line is INTERPOLATED
@@ -683,43 +688,47 @@ table.dt{width:100%;border-collapse:separate;border-spacing:0}
    array, so the line can never drift out of agreement with the nodes it
    claims to join. Edit the nodes, never the line.
 
-   Month positions: phase 1 carries the engine's own [2.8, 4.6] estimate
-   and sits at its midpoint. The later phases are spaced using the app's
-   prescribed rates (build 0.19 %BW/wk, trim 0.6 %BW/wk) applied to each
-   phase's own weight change, which is how the engine derives them. They
-   move when the next scan re-runs the route, which is the point.
+   Month positions: phase 1 carries the engine's own [3.0, 4.4] estimate
+   and sits at its midpoint. The later phases are spaced using each phase's
+   prescribed rate from the engine (the `rate` below, %BW/wk, against the
+   phase's mean weight; weeks / 4.33), applied to that phase's own weight
+   change. The reveal has no rate of its own and runs at the plan's trim
+   rate. They move when the next scan re-runs the route, which is the point.
    ════════════════════════════════════════════════════════════════════ */
 var ROUTE = {
-  generated:"2026-09-19",
+  generated:"2026-12-21",
   /* Months since DATA.startDate (1 Jul 2026) at which this projection begins. */
-  startMonth:2.6,
-  start:{weightKg:80.6,bodyFatPct:23.8},
+  startMonth:5.6,
+  start:{weightKg:79.2,bodyFatPct:21.5},
   goal:{weightKg:90,bodyFatPct:13},
   band:{bottom:16,top:18},
-  estYears:[3.2,4.4],
-  planMonths:44.8,
-  totalMonths:47.4,
+  estYears:[2.4,4.6],
+  planMonths:39.6,
+  totalMonths:45.2,
   nodes:[
-    {month:2.6 , weightKg:80.6, bodyFatPct:23.8, kind:"start"},
-    {month:6.3 , weightKg:72.9, bodyFatPct:16  , kind:"trim"},
-    {month:21.2, weightKg:82.4, bodyFatPct:18  , kind:"build"},
-    {month:22.1, weightKg:80.4, bodyFatPct:16  , kind:"trim"},
-    {month:37.0, weightKg:90.9, bodyFatPct:18  , kind:"build"},
-    {month:38.0, weightKg:88.7, bodyFatPct:16  , kind:"trim"},
-    {month:45.5, weightKg:94.4, bodyFatPct:17  , kind:"build"},
-    {month:47.4, weightKg:90  , bodyFatPct:13  , kind:"reveal"}
+    {month:5.6 , weightKg:79.2, bodyFatPct:21.5, kind:"start"},
+    {month:9.3 , weightKg:74  , bodyFatPct:16  , kind:"trim"},
+    {month:21.1, weightKg:83.7, bodyFatPct:18  , kind:"build"},
+    {month:22.6, weightKg:81.7, bodyFatPct:16  , kind:"trim"},
+    {month:36.1, weightKg:92.4, bodyFatPct:18  , kind:"build"},
+    {month:37.6, weightKg:90.2, bodyFatPct:16  , kind:"trim"},
+    {month:42.6, weightKg:94  , bodyFatPct:16.7, kind:"build"},
+    {month:45.2, weightKg:90  , bodyFatPct:13  , kind:"reveal"}
   ],
   /* One entry per phase occurrence, in order. `months` is the engine's own
-     [lo, hi] estimate where it gave one. `macros` on the current phase is the
-     app's computeMacrosPhaseAware output for this profile. */
+     [lo, hi] estimate where it gave one. `macros` would carry the app's
+     computeMacrosPhaseAware output for the current phase; it is left off
+     this run because that call also needs activity level and training
+     sessions/minutes, which were not recorded with the profile, so the
+     "My targets" row stays hidden rather than show a guessed number. */
   phases:[
-    {kind:"trim",   from:2.6 , to:6.3 , rate:-0.5 , endKg:72.9, endBf:16, months:[2.8,4.6], label:"Cut &middot; 16%", macros:{kcal:1780,protein:155,carbs:151,fat:59}},
-    {kind:"build",  from:6.3 , to:21.2, rate:0.19 , endKg:82.4, endBf:18, months:null, label:"Build &middot; 18%"},
-    {kind:"trim",   from:21.2, to:22.1, rate:-0.6 , endKg:80.4, endBf:16, months:null, label:"Cut"},
-    {kind:"build",  from:22.1, to:37.0, rate:0.19 , endKg:90.9, endBf:18, months:null, label:"Build"},
-    {kind:"trim",   from:37.0, to:38.0, rate:-0.6 , endKg:88.7, endBf:16, months:null, label:"Cut"},
-    {kind:"build",  from:38.0, to:45.5, rate:0.19 , endKg:94.4, endBf:17, months:null, label:"Build"},
-    {kind:"reveal", from:45.5, to:47.4, rate:null , endKg:90, endBf:13, months:null, label:"Reveal &middot; 13%"}
+    {kind:"trim",   from:5.6 , to:9.3 , rate:-0.4 , endKg:74  , endBf:16  , months:[3,4.4], label:"Cut &middot; 16%"},
+    {kind:"build",  from:9.3 , to:21.1, rate:0.24 , endKg:83.7, endBf:18  , months:null, label:"Build &middot; 18%"},
+    {kind:"trim",   from:21.1, to:22.6, rate:-0.39, endKg:81.7, endBf:16  , months:null, label:"Cut"},
+    {kind:"build",  from:22.6, to:36.1, rate:0.21 , endKg:92.4, endBf:18  , months:null, label:"Build"},
+    {kind:"trim",   from:36.1, to:37.6, rate:-0.37, endKg:90.2, endBf:16  , months:null, label:"Cut"},
+    {kind:"build",  from:37.6, to:42.6, rate:0.19 , endKg:94  , endBf:16.7, months:null, label:"Build"},
+    {kind:"reveal", from:42.6, to:45.2, rate:null , endKg:90  , endBf:13  , months:null, label:"Reveal &middot; 13%"}
   ]
 };
 
@@ -818,11 +827,11 @@ var DATA = {
   startDate: "2026-07-01",
   target: { weight_kg: 90, label: "Route target" },
   plan: {
-    summary: "Baselined on DEXA at <b>80.6&nbsp;kg</b> and <b>23.8%</b> body fat. The app routes me down to <b>72.9&nbsp;kg at 16%</b> first, then cycles 16 to 18% up to <b>90&nbsp;kg at 13%</b>. Plan, program and meals all from Coast.",
+    summary: "Baselined on DEXA at <b>80.6&nbsp;kg</b> and <b>23.8%</b> body fat. Re-run on the December DEXA (<b>79.2&nbsp;kg</b>, <b>21.5%</b>), the app routes me down to <b>74&nbsp;kg at 16%</b> first, then cycles 16 to 18% up to <b>90&nbsp;kg at 13%</b>. Plan, program and meals all from Coast.",
     cells: [
       { k: "Baselined", v: "18 Sep 2026 · DEXA" },
-      { k: "Now", v: "80.6 kg · 23.8% · cutting" },
-      { k: "Phase 1 ends", v: "72.9 kg at 16%" },
+      { k: "Now", v: "79.2 kg · 21.5% · cutting" },
+      { k: "Phase 1 ends", v: "74 kg at 16%" },
       { k: "Target", v: "90 kg at 13% · 7 phases" }
     ]
   },
@@ -864,6 +873,18 @@ var DATA = {
       scan:{ type:"DEXA · Medix DR", skeletal_muscle_kg:null, waist_cm:null, visceral_fat_area:60, whr:null, bmr_kcal:1808, tee_kcal:null, body_water_pct:null, bio_age:null,
              bone_mineral_kg:3.05, lean_soft_tissue_kg:58.3, t_score:1.5, z_score:0.2, bmd:1.332, fmi:5.8, lmi:17.6 },
       notes:"First DEXA, at Garran Medical Imaging. 80.6 kg, 23.8% body fat, 19.2 kg of fat and 61.4 kg of fat-free mass. The honest read: not skinny and not muscular. Lean mass index 17.6 sits just under the 18 to 21 male range, and the fat is trunk-dominant at a 1.72 trunk-to-legs ratio. Visceral fat is 60 cm² against a 99 threshold, so it's subcutaneous, not packed around the organs. Bone came back dense: T-score +1.5, 124% of the young adult reference. This is why the app opens with a cut.",
+      video:null
+    },
+    {
+      /* Second DEXA, same clinic and machine (Medix DR) as DEXA 01, so the
+         numbers compare directly. Torso = ribs + spine + pelvis lean, as before. */
+      label:"DEXA 02", date:"2026-12-18", machine:"DEXA",
+      weight_kg:79.2, bodyfat_pct:21.5, lean_mass_kg:62.2, fat_mass_kg:17.1,
+      segments_kg:{ "Arm (L)":4.13,"Arm (R)":4.09,"Torso":28.66,"Leg (L)":9.28,"Leg (R)":9.54 },
+      lifts:{ "Squat":null,"Bench":null,"Deadlift":null,"OHP":null,"Weighted pull-up (+kg)":null },
+      scan:{ type:"DEXA · Medix DR", skeletal_muscle_kg:null, waist_cm:null, visceral_fat_area:65.9, whr:null, bmr_kcal:1796, tee_kcal:null, body_water_pct:null, bio_age:null,
+             bone_mineral_kg:3.04, lean_soft_tissue_kg:59.2, t_score:1.4, z_score:0.1, bmd:1.325, fmi:5.1, lmi:17.7 },
+      notes:"Three months on, same clinic, same machine. 79.2 kg, 21.5% body fat. Fat mass is down 2.1 kg (19.2 to 17.1, -11%) and fat-free mass is up 0.8 kg (61.4 to 62.2). Honestly, this quarter was not my best: I was building the app most nights, training was patchy and my eating was well off the plan. It still moved the right way. Lean mass index is up to 17.7, and the trunk-to-legs fat ratio dropped from 1.72 to 1.44. Visceral fat ticked up from 60 to 65.9 cm², still under the 99 threshold. Bone is steady at T-score +1.4.",
       video:null
     }
   ]
