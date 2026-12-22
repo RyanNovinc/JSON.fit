@@ -194,6 +194,7 @@ Plain-text research summaries behind the training rules, each with a matching re
 - https://getcoast.fit/deload-guidance.md
 - https://getcoast.fit/fiber-guidance.md
 - https://getcoast.fit/meal-timing-guidance.md
+- https://getcoast.fit/missed-sessions-guidance.md
 - https://getcoast.fit/protein-distribution-guidance.md
 - https://getcoast.fit/rep-range-guidance.md
 - https://getcoast.fit/rest-guidance.md
