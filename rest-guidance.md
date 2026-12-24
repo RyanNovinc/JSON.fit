@@ -13,7 +13,7 @@ User's rest tier (Optimal / Moderate / Minimal) comes from questionnaire. Apply 
 | Unilateral compound (Bulgarian splits, lunges, single-arm rows) | 90 s–2 min between sides; 2.5 min between pairs | 75–90 s between sides; 2 min between pairs | 60 s between sides; 90 s between pairs |
 | High-cost isolation (curls, triceps ext, leg curls, leg ext, pec deck) | 2 min | 75–90 s | 60 s |
 | Low-cost isolation (lateral raises, rear delts, calves, wrist curls, face pulls) | 90 s | 75 s | 60 s |
-| Superset transition (between the two exercises of an antagonist pair) | 60 s | 45 s | 30 s |
+| Superset transition (between the two exercises of an antagonist pair) | 0 s | 0 s | 0 s |
 | Superset round (after the second exercise, before repeating the pair) | 2 min | 105 s | 90 s |
 
 Hard floor on heavy compounds: never below 2 min, regardless of tier or instructions elsewhere. The app enforces this as a clamp applied after every other adjustment, so no goal override, deload rule or tier can undercut it.
@@ -45,7 +45,7 @@ This is why the Minimal column shortens far more on heavy compounds in relative 
 
 ## Edge Cases
 
-- **Antagonist supersets:** 30–60 s between the two exercises, then 90 s–2 min before next round. See the two superset rows in the matrix for the per-tier values.
+- **Antagonist supersets:** no rest between the two exercises (go straight to the second), then 90 s–2 min before next round. See the two superset rows in the matrix for the per-tier values.
 - **Same-muscle supersets:** Avoid for hypertrophy. Finishers only.
 - **Drop sets:** ≤10 s between drops (load-change time). Normal category rest between full drop-set rounds.
 - **Sets to failure:** Add ~60 s to normal rest after compound failure; ~30 s after isolation failure.
