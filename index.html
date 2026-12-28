@@ -520,6 +520,14 @@ a.mcard:focus-visible{outline:2px solid var(--green-text);outline-offset:3px}
   .st-note{font-size:1rem}
 }
 
+/* two phase route chart: larger words, the part still ahead is quieter */
+#route .big{font-size:min(clamp(1.25rem,2.6vw,1.85rem),5.2vw)}
+.rchart.two .ax{font-size:12px}
+.rchart.two .nl{font-size:15px}
+.rchart.two .pl{font-size:15px;letter-spacing:.02em}
+.rchart .ahead{fill:none;stroke:#c084fc;stroke-opacity:.4;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.rchart .halo{fill:#c084fc;fill-opacity:.25}
+
 </style>
 <script src="/analytics-web.js"
         data-endpoint="https://kmgao3kfmhtqu47poior5mbqce0nyxfx.lambda-url.ap-southeast-2.on.aws/"
@@ -618,34 +626,30 @@ a.mcard:focus-visible{outline:2px solid var(--green-text);outline-offset:3px}
   </div>
 </section>
 
-<section class="sec" id="route" style="padding-top:20px;padding-bottom:0" aria-label="Your route">
+<section class="sec" id="route" style="padding-top:20px;padding-bottom:0" aria-labelledby="route-h">
   <div class="wrap">
     <div class="feat t rt rv">
       <div class="copy">
-        <p class="label v">Your route</p>
-        <h3 class="caps">Know when to cut,<br>when to build.</h3>
-        <p>Set your goal weight and body fat. The app works out how to get there.</p>
-        <ul>
-          <li>Know exactly when to stop cutting and start building</li>
-          <li>You pick the pace. The science sets the limits</li>
-          <li>Honest about how much muscle a drug-free lifter can build</li>
-        </ul>
+        <h3 id="route-h" class="caps" style="margin-top:0">Know when to cut,<br>when to build.</h3>
+        <p>Set your goal weight and body fat. Coast plans each phase and tells you when to switch.</p>
       </div>
       <div class="art">
         <div class="route big-route">
           <p class="k">Your route to your goal</p>
-          <p class="big">80.6 kg <span>&rarr;</span> 90 kg <span>at 13% BF</span></p>
-          <svg class="rchart" viewBox="0 0 450 180" role="img" aria-label="Ryan's route as a line: body fat from 23.8% down to 16%, cycling between 16 and 18% while building, then a final cut to 13%">
+          <p class="big">92 kg <span>&rarr;</span> 80 kg <span>at 13% body fat</span></p>
+          <!-- The route in images/home/cap-route.webp: 92 kg at 26%, cut to 77.7 kg at 12.4%, build to 80 kg at 13%. -->
+          <svg class="rchart two" viewBox="0 0 450 184" role="img" aria-label="A two phase route as a line: a cut from 92 kg at 26% body fat, then a build to 80 kg at 13%. You are partway through the cut.">
           <defs><linearGradient id="rfill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a855f7" stop-opacity=".28"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></linearGradient></defs>
-          <line x1="24" x2="416" y1="26.0" y2="26.0" class="g"/><text x="428" y="29.0" class="ax">24%</text><line x1="24" x2="416" y1="87.1" y2="87.1" class="g"/><text x="428" y="90.1" class="ax">18%</text><line x1="24" x2="416" y1="138.0" y2="138.0" class="g"/><text x="428" y="141.0" class="ax">13%</text>
-          <path d="M24.0 28.0 L80.0 107.5 L136.0 87.1 L192.0 107.5 L248.0 87.1 L304.0 107.5 L360.0 87.1 L416.0 138.0 L416 150 L24 150 Z" fill="url(#rfill2)" class="ar"/>
-          <path d="M24.0 28.0 L80.0 107.5 L136.0 87.1 L192.0 107.5 L248.0 87.1 L304.0 107.5 L360.0 87.1 L416.0 138.0" class="ln" pathLength="1"/>
-          <circle cx="24.0" cy="28.0" r="5" class="pt"/><circle cx="80.0" cy="107.5" r="3" class="pt"/><circle cx="136.0" cy="87.1" r="3" class="pt"/><circle cx="192.0" cy="107.5" r="3" class="pt"/><circle cx="248.0" cy="87.1" r="3" class="pt"/><circle cx="304.0" cy="107.5" r="3" class="pt"/><circle cx="360.0" cy="87.1" r="3" class="pt"/><circle cx="416.0" cy="138.0" r="5" class="end"/>
-          <text x="32.0" y="32.0" class="nl">80.6 kg</text>
-          <rect x="352" y="134" width="52" height="20" rx="10" class="endpill"/><text x="378" y="148" class="nl c">90 kg</text>
-          <text x="52.0" y="170" class="pl t">TRIM</text><text x="108.0" y="170" class="pl">BUILD</text><text x="164.0" y="170" class="pl t">TRIM</text><text x="220.0" y="170" class="pl">BUILD</text><text x="276.0" y="170" class="pl t">TRIM</text><text x="332.0" y="170" class="pl">BUILD</text><text x="388.0" y="170" class="pl r">REVEAL</text>
+          <line x1="24" x2="416" y1="28.0" y2="28.0" class="g"/><text x="429" y="32.0" class="ax">26%</text><line x1="24" x2="416" y1="133.0" y2="133.0" class="g"/><text x="429" y="137.0" class="ax">13%</text>
+          <path d="M24 28.0 L122 82.9 L122 150 L24 150 Z" fill="url(#rfill2)" class="ar"/>
+          <path d="M122 82.9 L220 137.8 L416 133.0" class="ahead"/>
+          <path d="M24 28.0 L122 82.9" class="ln" pathLength="1"/>
+          <circle cx="24" cy="28.0" r="5" class="pt"/><circle cx="220" cy="137.8" r="3" class="pt"/><circle cx="416" cy="133.0" r="5" class="end"/>
+          <circle cx="122" cy="82.9" r="13" class="halo"/><circle cx="122" cy="82.9" r="6" class="end"/>
+          <text x="34" y="20.0" class="nl">92 kg</text><text x="138" y="74.9" class="nl">You</text>
+          <rect x="356" y="99.0" width="60" height="23" rx="11.5" class="endpill"/><text x="386" y="115.5" class="nl c">80 kg</text>
+          <text x="122" y="176" class="pl t">Cut</text><text x="318" y="176" class="pl">Build</text>
         </svg>
-          <a class="link arrow" href="/lab/" style="margin-top:14px">See this route in The Lab &rarr;</a>
         </div>
       </div>
     </div>
