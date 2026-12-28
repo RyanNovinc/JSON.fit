@@ -152,6 +152,7 @@ Each with the confidence label the app shows (strong, good, or best estimate) an
 
 ## Blog posts
 
+- [Why a Bench Press Counts as Half a Set for Triceps](https://getcoast.fit/blog/half-a-set-for-triceps.html) (2026-12-29): A set works more than one muscle. The largest analysis of training volume tested three ways to count that, and counting helper muscles at half fit the results best. Coast counts the same way.
 - [What Counts as a Hard Set](https://getcoast.fit/blog/what-counts-as-a-hard-set.html) (2026-12-22): Muscle grows a little more as sets end closer to failure, going all the way adds little, and most people guess their reps left about one too low. How Coast sets the target each week.
 - [Any Rep Range Builds Muscle. So Why Is Yours 8 to 12?](https://getcoast.fit/blog/why-your-rep-range.html) (2026-12-15): Heavy and light sets grow similar muscle when the sets are hard. Rep ranges change strength, comfort and time. Here is what the studies found and how Coast picks the ranges in your plan.
 - [A Deload Week Can Be Fewer Days, Not Just Lighter Ones](https://getcoast.fit/blog/deload-fewer-days.html) (2026-12-08): Coaches agree a deload can drop training days, exercises and reps as well as sets. What a panel of coaches, 246 lifters and the few trials say, and what Coast does in week six.
