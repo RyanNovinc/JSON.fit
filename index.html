@@ -206,60 +206,12 @@ a.mcard:focus-visible{outline:2px solid var(--green-text);outline-offset:3px}
 @media(max-width:900px){.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.rgrid{grid-template-columns:minmax(0,1fr)}}
 
-/* benefits row */
-.perks{list-style:none;margin:0 auto;padding:0;max-width:1240px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.perks-sec{padding:0 20px;margin-top:10px;text-align:center}
-.perks-h{font-size:clamp(1.9rem,4.6vw,3.4rem);line-height:1;margin:34px auto 0;text-wrap:balance}
-.perks-label{margin:34px 0 14px;font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-2)}
-.perks-label.v{color:var(--violet-text)} .perks-label.g{color:var(--green-text)} .perks-label.c{color:var(--cyan)}
-.perks.v .perk i{color:var(--violet-text)} .perks.g .perk i{color:var(--green-text)}
-.perks.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.perks + .perks-label{margin-top:30px}
-.perk i{display:block;font-style:normal;font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--cyan,#22d3ee);margin-bottom:10px}
-.perks-sub a.six{color:#fff;text-decoration:underline;text-decoration-color:var(--cyan);text-decoration-thickness:2px;text-underline-offset:4px}
 /* Hover: the cyan underline floods up into a highlight, and an arrow says it opens the working-out. */
-.perks-sub a.six{background:linear-gradient(var(--cyan),var(--cyan)) no-repeat 0 100%/100% 0;border-radius:5px;padding:0 5px;margin:0 1px;transition:background-size .28s cubic-bezier(.2,.9,.25,1),color .2s,text-decoration-color .2s}
-.perks-sub a.six:hover,.perks-sub a.six:focus-visible{background-size:100% 100%;color:#0a0a0b;text-decoration-color:transparent;outline:none}
-@media (prefers-reduced-motion:reduce){.perks-sub a.six{transition:none}}
-.pillars{max-width:1240px;margin:36px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;text-align:left}
-.pillar{border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:24px 24px 18px;border-top:3px solid var(--pc)}
-.pillar.v{--pc:var(--violet-text)} .pillar.g{--pc:var(--green-text)} .pillar.c{--pc:var(--cyan)}
-.pillar .pn{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;color:var(--pc);margin:0}
-.pillar h3{font-size:1.45rem;font-weight:800;margin:4px 0 12px;color:#fff}
-.pillar ul{list-style:none;margin:0;padding:0}
-.pillar li{position:relative;padding:11px 0 11px 26px;border-top:1px solid var(--line)}
-.pillar li::before{content:"";position:absolute;left:2px;top:15px;width:12px;height:7px;border-left:2px solid var(--pc);border-bottom:2px solid var(--pc);transform:rotate(-45deg)}
-.pillar li b{display:block;font-weight:700;font-size:1rem;color:#fff}
-.pillar li span{display:block;margin-top:2px;color:var(--text-2);font-size:.9rem;line-height:1.4}
-.pillar{display:flex;flex-direction:column}
-.pillar ul{flex:1}
-.pillar .sci{display:flex;align-items:center;gap:11px;margin-top:8px;padding:14px 0 2px;border-top:1px solid var(--line);color:var(--text-2);font-size:.85rem;text-decoration:none}
-.pillar .sci b{color:#fff;font-weight:700;font-size:.92rem}
-.pillar .sci .txt{display:flex;flex-direction:column;line-height:1.25}
-.pillar .sci .cnt{color:var(--text-2);font-size:.8rem;margin-top:2px}
-.pillar .sci .seal{flex:none;width:30px;height:30px}
-.pillar .sci .seal polygon{fill:var(--pc);stroke:var(--pc);stroke-width:1.6;stroke-linejoin:round}
-.pillar .sci .seal path{fill:none;stroke:#0a0a0b;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.pillar .sci:hover{color:#fff}
-@media(max-width:900px){.pillars{grid-template-columns:minmax(0,1fr)}}
 .ul{text-decoration:underline;text-decoration-color:var(--violet-text);text-decoration-thickness:2px;text-underline-offset:4px;color:#fff}
-.perks-h .cyan{color:var(--cyan,#22d3ee)}
-.perks-sub{max-width:52ch;margin:16px auto 0;color:var(--text-2);font-size:clamp(1rem,1.4vw,1.12rem);text-wrap:balance}
-.perk{background:var(--bg);padding:26px 14px;text-align:center}
-.perk b{display:block;font-size:1.05rem;font-weight:800;line-height:1.2}
-.perk span{display:block;margin-top:8px;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;color:var(--text-2);text-transform:uppercase;line-height:1.5}
-@media(max-width:1100px){.perks{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.perks,.perks.three{grid-template-columns:repeat(2,minmax(0,1fr))}.perks.three .perk:last-child{grid-column:1/-1}.perk{padding:20px 10px}.perk b{font-size:.98rem}.perk span{font-size:.62rem}}
 
-/* lab */
-.lab{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:center}
-.lab img{border-radius:26px;width:100%;aspect-ratio:4/5;object-fit:cover}
-.lab h2{font-size:clamp(2.2rem,5vw,3.8rem);margin-top:14px}
-.lab p{color:var(--text-2);margin-top:16px;font-size:1.08rem;max-width:50ch}
 .quote{margin-top:44px;padding:26px 26px 22px;border:1px solid var(--line);border-radius:22px;background:var(--surface)}
 .quote blockquote{font-size:1.1rem;line-height:1.5}
 .quote cite{display:block;margin-top:12px;font-style:normal;font-family:var(--mono);font-size:.74rem;color:var(--text-3)}
-@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr);gap:36px}.lab img{max-width:420px}}
 
 /* faq */
 .faq{max-width:820px;margin-top:40px}
@@ -402,22 +354,11 @@ a.mcard:focus-visible{outline:2px solid var(--green-text);outline-offset:3px}
   .ctas .badge small{font-size:.56rem}
   .ctas .badge span{font-size:.9rem}
 
-  /* why it's different: the three cards swipe */
-  .perks-sec{padding:0 16px}
-  .pillars{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:24px -16px 0;padding:0 16px 6px;scrollbar-width:none}
-  .pillars::-webkit-scrollbar{display:none}
-  .pillar{flex:none;width:80%;scroll-snap-align:start;padding:16px 16px 12px}
-  .pillar li:nth-child(n+4){display:none}
-  .pillar h3{font-size:1.15rem;margin:4px 0 8px}
-  .pillar li{padding:8px 0 8px 24px}
-  .pillar li b{font-size:.92rem}
-  .pillar li span{font-size:.82rem}
-  .swipe-hint{font-family:var(--mono);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);text-align:right;margin-top:8px}
 
   /* shorter sections, no phones inside a phone */
   .sec{padding:56px 0}
-  .sec-head h2,.lab h2{font-size:2rem;line-height:1;margin-top:10px}
-  .sec-head p,.lab p{font-size:.95rem;margin-top:12px}
+  .sec-head h2{font-size:2rem;line-height:1;margin-top:10px}
+  .sec-head p{font-size:.95rem;margin-top:12px}
   .build{margin-top:24px}
   .phones,.feat .art .phone{display:none}
   .steps{gap:10px}
@@ -457,8 +398,6 @@ a.mcard:focus-visible{outline:2px solid var(--green-text);outline-offset:3px}
   .rcard p{font-size:.82rem}
 
   /* the lab: one card */
-  .lab{display:block;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px}
-  .lab img{width:72px;height:72px;aspect-ratio:1;border-radius:50%;margin-bottom:12px}
 
   .faq{margin-top:20px}
   .faq summary{font-size:.95rem;padding:14px 32px 14px 0}
@@ -554,6 +493,33 @@ a.mcard:focus-visible{outline:2px solid var(--green-text);outline-offset:3px}
   .hero .ctas .badge{height:38px}
 }
 
+/* Ryan's story and scan numbers, directly under the hero (29 Dec 2026). Numbers come from /lab/ (DEXA 01 and 02). */
+.story{padding:20px 0 40px}
+.st-top{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;align-items:center}
+.st-photo{width:240px;height:240px;border-radius:26px;object-fit:cover}
+.story h2{font-weight:900;font-size:clamp(2.2rem,4.4vw,3.6rem);line-height:1;letter-spacing:-.035em;color:#fff;text-wrap:balance}
+.st-copy p{margin-top:18px;color:var(--text-2);font-size:1.12rem;line-height:1.55;max-width:56ch}
+.st-nums{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:32px;margin:48px 0 0;padding:32px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.st-nums div{display:flex;flex-direction:column-reverse;gap:8px}
+.st-nums dd{margin:0;font-weight:800;font-size:clamp(1.7rem,3.3vw,2.7rem);line-height:1.1;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.st-nums dd i{font-style:normal;font-weight:500;font-size:.6em;letter-spacing:0;color:var(--text-2)}
+.st-nums dt{color:var(--text-2);font-size:1.05rem}
+.st-when{margin-top:18px;color:var(--text-2);font-size:.92rem}
+.st-note{margin:22px 0 20px;color:var(--text);font-size:1.08rem;line-height:1.55;max-width:60ch;text-wrap:pretty}
+.story .link{margin-top:0}
+@media(max-width:700px){
+  .story{padding:28px 0 16px}
+  .st-top{grid-template-columns:minmax(0,1fr);gap:20px}
+  .st-photo{width:112px;height:112px;border-radius:22px}
+  .story h2{font-size:2.1rem}
+  .st-copy p{font-size:1rem;margin-top:14px}
+  .st-nums{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:28px;padding:24px 0}
+  .st-nums div{gap:4px}
+  .st-nums dd{font-size:min(2.3rem,9.4vw)}
+  .st-nums dt{font-size:1rem}
+  .st-note{font-size:1rem}
+}
+
 </style>
 <script src="/analytics-web.js"
         data-endpoint="https://kmgao3kfmhtqu47poior5mbqce0nyxfx.lambda-url.ap-southeast-2.on.aws/"
@@ -633,45 +599,24 @@ a.mcard:focus-visible{outline:2px solid var(--green-text);outline-offset:3px}
   </div>
 </section>
 
-<section class="perks-sec" aria-labelledby="perks-h">
-  <h2 id="perks-h" class="perks-h caps">Better results.<br><span class="cyan">A fraction of the time.</span></h2>
-  <p class="perks-sub">Save <a class="six" href="/time/" title="See how we worked it out">6 hours a week</a> on food alone.</p>
-  <div class="pillars">
-    <article class="pillar v">
-      <p class="pn">01</p>
-      <h3>Your route</h3>
-      <ul>
-        <li><b>Your end goal</b><span>A goal weight, a body fat and a date</span></li>
-        <li><b>When to cut, when to bulk</b><span>Every phase in the right order</span></li>
-        <li><b>Your way</b><span>You pick the pace. The science sets the limits</span></li>
-      </ul>
-      <a class="sci" href="/research/#area-route"><svg class="seal" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,1.00 14.41,3.02 17.50,2.47 18.58,5.42 21.53,6.50 20.98,9.59 23.00,12.00 20.98,14.41 21.53,17.50 18.58,18.58 17.50,21.53 14.41,20.98 12.00,23.00 9.59,20.98 6.50,21.53 5.42,18.58 2.47,17.50 3.02,14.41 1.00,12.00 3.02,9.59 2.47,6.50 5.42,5.42 6.50,2.47 9.59,3.02"/><path d="M7.6 12.3l3 3 5.8-6.2"/></svg><span class="txt"><b>Backed by science</b><span class="cnt">12 sourced decisions&nbsp;&rarr;</span></span></a>
-    </article>
-    <article class="pillar g">
-      <p class="pn">02</p>
-      <h3>Your food</h3>
-      <ul>
-        <li><b>Grocery list, made</b><span>Exactly what to buy at the shops</span></li>
-        <li><b>Prep, step by step</b><span>What to cook, in what order, and how much</span></li>
-        <li><b>Built to batch</b><span>Meals curated for short prep and big batches</span></li>
-        <li><b>Each day planned</b><span>Open the app and eat what it says</span></li>
-        <li><b>Macros hit</b><span>Every day on your macros for your goal</span></li>
-        <li><b>Health covered</b><span>Fibre, sodium and key micronutrients</span></li>
-      </ul>
-      <a class="sci" href="/research/#area-meals"><svg class="seal" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,1.00 14.41,3.02 17.50,2.47 18.58,5.42 21.53,6.50 20.98,9.59 23.00,12.00 20.98,14.41 21.53,17.50 18.58,18.58 17.50,21.53 14.41,20.98 12.00,23.00 9.59,20.98 6.50,21.53 5.42,18.58 2.47,17.50 3.02,14.41 1.00,12.00 3.02,9.59 2.47,6.50 5.42,5.42 6.50,2.47 9.59,3.02"/><path d="M7.6 12.3l3 3 5.8-6.2"/></svg><span class="txt"><b>Backed by science</b><span class="cnt">6 sourced decisions&nbsp;&rarr;</span></span></a>
-    </article>
-    <article class="pillar c">
-      <p class="pn">03</p>
-      <h3>Your training</h3>
-      <ul>
-        <li><b>Exact sets</b><span>What each muscle needs each week</span></li>
-        <li><b>Rest times set</b><span>Tailored to each exercise, from the research</span></li>
-        <li><b>How hard to push</b><span>How close to failure on every set</span></li>
-      </ul>
-      <a class="sci" href="/research/#area-training"><svg class="seal" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,1.00 14.41,3.02 17.50,2.47 18.58,5.42 21.53,6.50 20.98,9.59 23.00,12.00 20.98,14.41 21.53,17.50 18.58,18.58 17.50,21.53 14.41,20.98 12.00,23.00 9.59,20.98 6.50,21.53 5.42,18.58 2.47,17.50 3.02,14.41 1.00,12.00 3.02,9.59 2.47,6.50 5.42,5.42 6.50,2.47 9.59,3.02"/><path d="M7.6 12.3l3 3 5.8-6.2"/></svg><span class="txt"><b>Backed by science</b><span class="cnt">7 sourced decisions&nbsp;&rarr;</span></span></a>
-    </article>
+<section class="story" id="story" aria-labelledby="story-h">
+  <div class="wrap">
+    <div class="st-top">
+      <img class="st-photo" src="images/me/founder.webp" width="800" height="800" alt="Ryan Novinc, who built Coast" loading="lazy">
+      <div class="st-copy">
+        <h2 id="story-h">I used to gym. Then life got busy.</h2>
+        <p>I'm Ryan. I work full time and I was training a lot less than I used to. So I built Coast to get back into it. These are my scans, three months apart.</p>
+      </div>
+    </div>
+    <dl class="st-nums">
+      <div><dt>Body fat</dt><dd>23.8% <i>to</i> 21.5%</dd></div>
+      <div><dt>Fat lost</dt><dd>2.1 kg</dd></div>
+      <div><dt>Weight</dt><dd>80.6 kg <i>to</i> 79.2 kg</dd></div>
+    </dl>
+    <p class="st-when">18 September to 18 December 2026, same clinic.</p>
+    <p class="st-note">I followed Coast's training. I was still building the food side, so this is from before I followed the meal plan.</p>
+    <a class="link arrow" href="https://getcoast.fit/lab/">See the scans &rarr;</a>
   </div>
-  <p class="swipe-hint m-only" aria-hidden="true">Swipe &rarr;</p>
 </section>
 
 <section class="sec" id="how" aria-labelledby="how-h">
@@ -840,20 +785,6 @@ a.mcard:focus-visible{outline:2px solid var(--green-text);outline-offset:3px}
       <a class="rcard" href="/research/"><span class="k">Training &middot; <span class="e">Estimate</span></span><h4>When to back off.</h4><p>A lighter week before fatigue piles up. Bell et al. 2023, 2025, expert consensus, few trials.</p></a>
       <a class="rcard" href="/research/"><span class="k">Your route &middot; <span class="e">Estimate</span></span><h4>How big, drug-free.</h4><p>Where natural muscle tops out. Kouri et al. 1995, FFMI in 157 athletes.</p></a>
       <a class="rcard" href="/research/"><span class="k">All 25 decisions</span><h4>Read the sources.</h4><p>Every decision with its confidence label and the papers behind it.</p></a>
-    </div>
-  </div>
-</section>
-
-<section class="sec" id="lab" aria-labelledby="lab-h">
-  <div class="wrap">
-    <div class="lab">
-      <img class="rv" src="images/me/founder.webp" alt="Ryan Novinc, who built Coast" loading="lazy">
-      <div class="rv">
-        <p class="label v">The Lab</p>
-        <h2 id="lab-h" class="caps">I built it<br>to run itself.</h2>
-        <p>I'm Ryan. I work full time. I want to train and eat well, but I don't want it to take over my life. I rock climb, I game, I watch sports, and I didn't want to give all that up to be fit. Turns out <span class="ul">I don't have to</span>. I scan every month, and the scans show it working.</p>
-        <a class="link arrow" href="/lab/">See the scans &rarr;</a>
-      </div>
     </div>
   </div>
 </section>
