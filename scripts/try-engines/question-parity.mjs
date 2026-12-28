@@ -26,7 +26,7 @@ const S = 'src/screens/', NQ = 'src/screens/nutrition/questionnaire/', WQ = 'src
 
 // { app: screen, file, try: /try/ id, params, over, q, choices, hints, also (other words on screen), url }
 const SPEC = [
-  { app: 'WelcomeScreen', file: 'src/onboarding/WelcomeScreen.tsx', try: 'start', over: 'Science-backed training and food', q: null, also: ['Fitness,', 'on autopilot', 'Build my plan', 'Browse meals'] },
+  { app: 'WelcomeScreen', file: 'src/onboarding/WelcomeScreen.tsx', try: 'start', over: 'Science-backed training and food', q: null, also: ['Get your', 'full-time job', 'Build my plan', 'Browse meals'] },
   { app: 'WhyDownloadQuestion', file: null, try: null, note: 'Asks why they downloaded the app: not asked of a web visitor.' },
   { app: 'RouteScreen beat 1', file: S + 'RouteScreen.tsx', try: 'weight', over: 'CURRENT WEIGHT', also: ['Continue'] },
   { app: 'RouteScreen beat 2', file: S + 'RouteScreen.tsx', try: 'sex', over: 'SEX' },

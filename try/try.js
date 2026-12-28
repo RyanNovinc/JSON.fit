@@ -107,8 +107,8 @@
       if (p < 1) requestAnimationFrame(tick);
     })(t0);
   }
-  var KIND = { trim: 'Trim', build: 'Build', recomp: 'Recomp', reveal: 'The reveal' };
-  var SHORT = { trim: 'TRIM', build: 'BUILD', recomp: 'RECOMP', reveal: 'REVEAL' };
+  var KIND = { trim: 'Cut', build: 'Build', recomp: 'Recomp', reveal: 'Cut' };
+  var SHORT = { trim: 'CUT', build: 'BUILD', recomp: 'RECOMP', reveal: 'CUT' };
   var ICONS = {
     snack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-1.5-2-5-2.2-6.5.3C4 10 5.5 17 8.5 19c1.2.8 2.3.4 3.5-.2 1.2.6 2.3 1 3.5.2 3-2 4.5-9 3-11.7C17 4.8 13.5 5 12 7z"/><path d="M12 7c0-1.5.5-3 2-4"/></svg>',
     breakfast: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1 1-1.5 1-2.5M12 7c0-1 1-1.5 1-2.5M16 7c0-1 1-1.5 1-2.5"/></svg>',
@@ -452,7 +452,7 @@
   /* ================= intro ================= */
   // A looping preview of the three results (route, meals, training), about 3.4 s a scene.
   // Fixed-height card, so nothing below it moves as the scenes change. Reduced motion: scene one, still.
-  /* ---------- WelcomeScreen: the wall, "Fitness, on autopilot.", Build my plan ----------
+  /* ---------- WelcomeScreen: the wall, the homepage's headline, Build my plan ----------
    * The app's welcome, word for word: the overline, the two lines with the green full stop, the white
    * button, Browse meals (the app's meal library; here the site's), and its trust line without
    * "No card" (no price claims on the site). "What made you download Coast?" (WhyDownloadQuestion) is
@@ -491,7 +491,7 @@
   function rStart(el) {
     el.classList.add('start');
     el.innerHTML = '<div class="wl"><p class="ov rise" style="--i:0">Science-backed training and food</p>' +
-      '<h1 class="wl-h rise" style="--i:1"><span>Fitness,</span><span>on autopilot<i>.</i></span></h1></div>';
+      '<h1 class="wl-h rise" style="--i:1"><span>Get your <span>body back,</span></span><span>around a <span>full-time job<i>.</i></span></span></h1></div>';
     primary('Build my plan', function () { startWorker(); ensureAbout().then(function () { go('weight'); }, function (e) { el.insertAdjacentHTML('beforeend', errBox(e.message)); }); });
     var below = document.getElementById('ctaBelow');
     if (below) { below.innerHTML = '<a class="wl-alt" href="/meals.html">Browse meals</a><p class="wl-trust">No account · No ads</p>'; below.hidden = false; }
@@ -988,7 +988,7 @@
         var a = S.about, at = a.bulkTo != null ? a.bulkTo : rv.defaultBulkTo;
         el.insertAdjacentHTML('beforeend', '<h1 class="rq rise" style="--i:0">How big do you get before your first cut?</h1><p class="rs rise" style="--i:1">You grow from where you are today up to this point, then cut back.</p>' +
           '<div class="rise" style="--i:2">' + journeyChart(a.bodyFatPct, rv.roadmap, { bare: true, bandOnly: true, frame: true, targetPct: at }) + '</div>' +
-          '<div class="erows rise" style="--i:3">' + edgeRow('bulk', 'Bulk up to', at, at <= rv.bulkFloor) + '</div>');
+          '<div class="erows rise" style="--i:3">' + edgeRow('bulk', 'Build up to', at, at <= rv.bulkFloor) + '</div>');
         $$('.stp', el).forEach(function (b) {
           b.onclick = function () {
             var nx = Math.max(rv.bulkFloor, Math.round((at + (+b.getAttribute('data-d')) * 0.5) * 2) / 2);
@@ -1830,7 +1830,7 @@
 
   /* ---------- N6aDessert, with DessertNights ---------- */
   var DESSERT = [
-    { v: '0', l: 'No desserts', h: 'Skip desserts entirely. Clean bulk territory.' },
+    { v: '0', l: 'No desserts', h: 'Skip desserts entirely.' },
     { v: 'once_per_week', l: 'Once a week', h: 'One night per week. An occasional treat.' },
     { v: 'few_per_week', l: 'A few nights a week', h: '2 or 3 nights. A treat, not an expectation.' },
     { v: 'most_nights', l: 'Most nights', h: '4 to 6 nights a week.' },
@@ -2197,7 +2197,7 @@
       return '<circle r="' + r + '" fill="var(--acc)" opacity="' + op + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '">' + (still ? '' : '<animateMotion dur="0.9s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".33 1 .68 1" path="M0 0 L' + (lit[1].x - lit[0].x).toFixed(1) + ' ' + (lit[1].y - lit[0].y).toFixed(1) + '"/>') + '</circle>';
     }
   }
-  var KIND_LABEL = { trim: 'Trim', build: 'Build', recomp: 'Recomp', reveal: 'The reveal' };
+  var KIND_LABEL = { trim: 'Cut', build: 'Build', recomp: 'Recomp', reveal: 'Cut' };
   var INTENT = {
     build: ['Gain weight on purpose', 'You eat above maintenance, so the scale climbs. Some of that is fat, and that is the trade. Muscle goes on faster this way.'],
     trim: ['Lose fat, keep the muscle', 'You eat below maintenance and keep lifting hard. The scale falls, and the job is making sure what leaves is fat.'],
@@ -2208,7 +2208,7 @@
   function varianceSheet(y) {
     openSheet('<p class="sh-ov">Estimate · ' + y[0] + ' to ' + y[1] + ' years</p><h2 class="sh-t">Why the range?</h2>' +
       '<p class="sh-b">People respond differently to the same training. Two lifters running the identical program can build at quite different rates, and there is no way to know which you are until you start. The fast end assumes you respond well, the slow end assumes you do not.</p>' +
-      '<p class="sh-b">How fast the scale follows your calories moves it too. Each trim is timed from the deficit your meal plan sets: the short end is exactly that pace, and the long end allows for the scale coming down more slowly than the numbers say, which it often does. It is a smaller part of the total.</p>' +
+      '<p class="sh-b">How fast the scale follows your calories moves it too. Each cut is timed from the deficit your meal plan sets: the short end is exactly that pace, and the long end allows for the scale coming down more slowly than the numbers say, which it often does. It is a smaller part of the total.</p>' +
       '<p class="sh-b">Not following the plan is not in this range. Missed sessions and off-plan weeks do not put you at the slow end. They put you outside it. The estimate assumes you train and eat as planned throughout.</p>' +
       '<button type="button" class="sh-ghost" data-close="1">Got it</button>', function (sh) { $('[data-close]', sh).onclick = function () { closeSheet(); }; });
   }
@@ -2224,7 +2224,7 @@
         var rows = '';
         if (rv.rangeMatters) {
           rows += '<button type="button" class="crow" data-to="route"><span><i>How you grow</i><b>' + esc(name + ' · ' + cutWords(rm.cuts).toLowerCase()) + '</b></span><em>Change</em></button>';
-          if (a.route === 'capped') rows += '<button type="button" class="crow" data-to="bulkto"><span><i>Bulk up to</i><b>' + (a.bulkTo != null ? a.bulkTo : rv.defaultBulkTo) + '%</b></span><em>Change</em></button>';
+          if (a.route === 'capped') rows += '<button type="button" class="crow" data-to="bulkto"><span><i>Build up to</i><b>' + (a.bulkTo != null ? a.bulkTo : rv.defaultBulkTo) + '%</b></span><em>Change</em></button>';
           if (a.route !== 'bulk' && rv.range) rows += '<button type="button" class="crow" data-to="range"><span><i>' + (a.route === 'capped' ? 'Then you sit in' : 'Your range') + '</i><b>' + rv.range.bottom + ' to ' + rv.range.top + '%</b></span><em>Change</em></button>';
           if (WHEN.wayin()) {
             var p0 = rm.phases[0], wn = WAY_IN.filter(function (x) { return x.v === a.wayIn; })[0] || WAY_IN[2];
@@ -2268,7 +2268,7 @@
           (rm.plausibility === 'beyond' ? '<p class="limit"><i></i><span><b>Past the drug-free range. </b>The plan still works, but the last stretch may not. A few kilos off your goal weight brings it back in range.</span></p>' : '') +
           (rm.holdsAtGoalBodyFat ? '<p class="holdn">You’re already at your goal body fat, so we’ll hold your weight steady while you build.</p>' : '') +
           '<div class="schart">' + phaseLine(a.bodyFatPct, rm) + '</div>' +
-          '<a class="proof rise" style="--i:4" href="/research/" target="_blank" rel="noopener"><span><b>Built on ' + (S.defaults.papers || 'the') + ' published papers</b><small>See how we worked this out</small></span><em aria-hidden="true">›</em></a>';
+          '<a class="proof rise" style="--i:4" href="/research/" target="_blank" rel="noopener"><span><b>Built on published research</b><small>See how we worked this out</small></span><em aria-hidden="true">›</em></a>';
         countUp($('.spair .f', el), Math.round(a.bodyFatPct), 750, function (v) { return Math.round(v); });
         countUp($('.spair .t', el), Math.round(first.exitBodyFatPct), 750, function (v) { return Math.round(v); });
         primary('Lock in my plan', function () { lockSheet(rv); });
@@ -2316,7 +2316,7 @@
       var fav = n.trainingState === 'new' || n.trainingState === 'returning' || (n.bf != null && n.bf >= 18);
       return { value: 'Hold steady, fat down, muscle up', title: 'What decides this', head: 'The scale is meant to sit still.', body: 'Your weight is meant to stay put. Fat comes down and muscle goes up while the scale sits still, so three weeks without movement is the plan working.\n\n' + (fav ? 'This works best for people new to lifting, coming back after a break, or carrying more body fat, which describes you, so it should move well.' : 'This works best for people new to lifting, coming back after a break, or carrying more body fat. You are past that stage, so it still works, just slowly. A cut and then a build might get you there sooner.'), src: 'Barakat et al., Strength & Conditioning Journal, 2020' };
     }
-    if (n.phase === 'bulk' || n.phase === 'lean_bulk') return { value: pace('Up'), title: 'Why not eat more?', head: 'A small surplus, deliberately.', body: 'That is the pace your body can turn into muscle, and food does not raise it. When lifters were put on a large surplus instead of a small one, the extra weight was mostly fat, and strength and muscle came out much the same.\n\nSo your target is the smallest surplus that still covers the muscle you can build. Eating more would only add fat you would have to trim off later.', src: 'Helms et al., Sports Medicine – Open, 2023' };
+    if (n.phase === 'bulk' || n.phase === 'lean_bulk') return { value: pace('Up'), title: 'Why not eat more?', head: 'A small surplus, deliberately.', body: 'That is the pace your body can turn into muscle, and food does not raise it. When lifters were put on a large surplus instead of a small one, the extra weight was mostly fat, and strength and muscle came out much the same.\n\nSo your target is the smallest surplus that still covers the muscle you can build. Eating more would only add fat you would have to cut later.', src: 'Helms et al., Sports Medicine – Open, 2023' };
     return { value: pace('Down'), title: 'What decides this', head: 'A steady deficit, on purpose.', body: 'Your route runs this phase as a cut, and this is the pace it plans for: the slower end of what is safe. At this pace lifters in the research got stronger and added muscle while losing fat; a faster group shed it in about half the time but gained neither, on a much harder diet.\n\nYour fat stores can only release so much energy a day, and the leaner you get the lower that limit goes. The pace is checked against it every time your plan is built, so it follows your body rather than a number you chose once.' +
       (m && m.raisedForEnergyAvailability ? '\n\nThe calories were raised above what that pace asked for, because a deficit that deep would not leave enough energy to run on after training. The pace shown is the one the raised target actually delivers.' : '') +
       (m && m.raisedToAbsoluteFloor ? '\n\nThe calories were raised to the minimum the app will set for an unsupervised diet. A lower target is a decision for a doctor or dietitian, not an app.' : '') +

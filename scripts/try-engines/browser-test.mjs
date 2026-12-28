@@ -71,7 +71,7 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
   await send('Network.enable'); await send('Fetch.enable', { patterns: [{ urlPattern: '*execute-api*/shares*' }, { urlPattern: '*execute-api*/subscribe*' }] }); await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
   // The intro is full screen like the questions: no site menu or footer, one viewport with no
   // page scroll and the button in view; a short viewport (a phone on its side) scrolls instead.
-  for (const [w, h, lock] of [[400, 800, true], [1280, 800, true], [800, 400, false]]) {
+  for (const [w, h, lock] of [[400, 800, true], [1280, 800, true], [800, 300, false]]) {
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 });
     await send('Page.navigate', { url: BASE + '/try/' });
     await until(`!!document.querySelector('.screen[data-screen="start"] .wl-h') && !!document.querySelector('#wall img')`);
