@@ -498,7 +498,7 @@ if (existsSync(LLMS_FULL)) {
     const intro = txt.slice(head, next).split('\n').slice(1).find((l) => l.startsWith('Each line:')) || '';
     txt = txt.slice(0, head) + `## All ${offered.length} meals\n\n${intro}\n\n${lines.join('\n')}\n` + txt.slice(next);
     writeFileSync(LLMS_FULL, txt, 'utf8');
-    console.log(`llms-full.txt: meal list regenerated (${offered.length} meals). Check the meal counts in its first lines, llms.txt and meals.html.`);
+    console.log(`llms-full.txt: meal list regenerated (${offered.length} meals). Check the Meals line under "What Coast does" in llms.txt and llms-full.txt, and the counts in meals.html.`);
   }
 }
 

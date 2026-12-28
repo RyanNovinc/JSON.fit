@@ -1,25 +1,38 @@
 # Coast
 
-> Coast is a free iOS and Android app for fitness on autopilot: working adults, men and women, who want results with the least time. You set it up once, then it plans your training and your food. You set your goal weight and body fat; the app plans the order of cuts and bulks to get there (a "route" of trim and build phases) and how long each one takes, from published research. Then it builds weekly high-protein meal plans around your calories, mostly batch meals you cook once for 8 tubs, with every ingredient and step, one shopping list and one cook, plus a periodised training program with sets, reps, rest and deload weeks already set. Everything is built in the app in about a minute from research-backed rules; there is no AI inside the app. Free, no ads, no account, data stays on the phone.
+> Coast is a free iOS and Android app that gives you a gym program and a meal prep plan around a full-time job. It is for men 28 to 40 who used to be in shape until a desk job took over. It tells you what to eat, what to lift, and when to cut or build. No ads and no account.
 
-Coast's library has 80 meals: 46 batch meals you cook once for 8 tubs (33 in the slow cooker, 11 oven bakes, 2 in a big pot on the stove; 38 take 10 minutes or less of hands-on work; every one keeps 3 days in the fridge and freezes), 16 breakfasts, 10 desserts and 8 backup meals (smoothies for when a meal gets missed), every one photographed with exact ingredients and every step. Meals can be swapped and the day rebalances to the calorie and protein targets. Training programs are for a gym, 2 to 6 days a week, up to a year long, with 144 exercises. 25 decisions the app makes carry a confidence label (strong, good, best estimate) and link to 42 sources. Built in Canberra, Australia, by Ryan Novinc, who is using the app on himself in public: 77 kg at the July 2026 restart, 80.6 kg at 23.8% on the September DEXA, routed down to 72.9 kg at 16% and then up to 90 kg at 13%.
+## What Coast does
 
-## Who this is for
+- Route: you set a goal weight and body fat. Coast plans each cut and build phase, estimates how long it takes and tells you when to switch.
+- Food: Coast tells you what to eat each day, built around your calories and macros, and writes the shopping list. You cook your mains in one go and keep them in the fridge or freezer. Most other meals are quick to make on the day. Swap a meal and Coast rebalances the day around your macros.
+- Meals: 46 batch meals, 16 breakfasts, 10 desserts and 8 backup meals, 80 in total. Each batch meal makes 8 tubs, and 38 of the 46 take 10 minutes or less to prep.
+- Training: a gym program for 2 to 6 days a week, up to a year long, with exercises, sets, reps, rest and lighter weeks planned. Once you've logged a session, Coast suggests the weight to aim for next.
+- Research: the reasons behind your numbers are published with their sources and a confidence label. Where the evidence is thin, Coast says so.
 
-Busy working adults, men and women, who want to eat right and train with the least time. Often people who already go to the gym but whose food is a mess. Goals cover losing weight, building muscle and both; gaining weight is one goal option, not the whole app.
+## Who Coast suits
+
+- Men with a full-time job who used to train and want their body back.
+- People who already train but whose food is a mess.
+- Goals: lose fat, build muscle, or both.
+- Not a fit: home, bodyweight, running or sports programs, and medical diets. Training programs are written for a gym.
+
+## Who made it
+
+Ryan Novinc built Coast in Canberra, Australia. He works full time and was training a lot less than he used to. Between scans on 18 September and 18 December 2026 at the same clinic, he went from 80.6 kg at 23.8% body fat to 79.2 kg at 21.5%, losing 2.1 kg of fat. He was following Coast's training. This was before he followed the meal plan.
 
 ## Core pages
 
-- [Try it](https://getcoast.fit/try/): Build your plan in the browser, no sign-up: answer a few questions and see your route, your training program and your weekly meals, made by the same engines as the app.
+- [Free plan](https://getcoast.fit/try/): Answer a few questions and see what to eat, what to lift, and when to cut or build. Free, with no account.
 - [Home](https://getcoast.fit/): What the app does, the route, the meals, the week, the training, the evidence and FAQ. Primary reference page.
-- [Meals](https://getcoast.fit/meals.html): All 80 meals with calories, protein and hands-on time, filterable by batch meals, breakfast, desserts, backup meals, slow cooker, oven bakes, 10 minutes hands-on or less and 40 g+ protein.
+- [Meals](https://getcoast.fit/meals.html): All 80 meals with calories, protein and hands-on time, filterable by batch meals, breakfast, desserts, backup meals, slow cooker, oven bakes, 10 minutes or less to prep and 40 g+ protein.
 - [Recipe pages](https://getcoast.fit/r/): One page per meal with ingredients, method, macros and how it keeps, e.g. https://getcoast.fit/r/butter_chicken_and_rice/butter_chicken_and_rice_tub/
 - [Programs](https://getcoast.fit/programs/): Free periodised programs (beginner to advanced) that import directly into the app.
 - [Exercises](https://getcoast.fit/exercises/): 144 exercises with start and finish photos, what each trains and how to do it.
-- [6 hours a week](https://getcoast.fit/time/): How the figure of about 6 hours a week saved on food was worked out, from Australian time-use data, a food-logging study and the app's own meal plans.
+- [6 hours a week](https://getcoast.fit/time/): How the figure of about 6 hours a week saved on food was worked out, from Australian time-use data, a food-logging study and the app's own meal plans. The estimate assumes someone who cooks most days and logs their food.
 - [How we know](https://getcoast.fit/research/): The 25 decisions the app makes, what the studies found, the confidence level and the sources, plus the full reference files.
-- [The Lab](https://getcoast.fit/lab/): The founder's own route on the app, with DEXA scans, the planned route and progress photos as they happen.
-- [Free cookbook](https://getcoast.fit/cookbook/free-cookbook): "The One Cook Cookbook: batch meals that cover your week", 96 pages: the 46 batch meals plus the breakfasts, desserts and backup meals as a printable PDF, free in exchange for an email.
+- [The Lab](https://getcoast.fit/lab/): The founder's scans, planned route and progress photos. The scans so far follow Coast's training, not its meal plan.
+- [Free cookbook](https://getcoast.fit/cookbook/free-cookbook): The One Cook Cookbook: batch meals that each make 8 tubs, plus breakfasts, desserts and backup meals. Free PDF by email. 96 pages.
 
 ## Guides
 
@@ -32,7 +45,7 @@ Busy working adults, men and women, who want to eat right and train with the lea
 
 ## Optional
 
-- [Privacy policy](https://getcoast.fit/privacy-policy.html): No accounts, no personal-data collection. Data stays on device.
+- [Privacy policy](https://getcoast.fit/privacy-policy.html): No account needed. Workouts, meals and health data stay on your device unless you share a plan. Anonymous usage data is collected, and your email only if you give it.
 - [Terms of service](https://getcoast.fit/terms-of-service.html): Terms of use.
 
 ## All 80 meals
@@ -131,7 +144,7 @@ Each with the confidence label the app shows (strong, good, or best estimate) an
 - [route] For men, 10 to 15% body fat is the sweet spot — good. Frederick & Haselton 2007
 - [route] Natural muscle tops out near an FFMI of 25 — estimate. Kouri et al. 1995
 - [route] Build about 0.25 kg of muscle a week — estimate. Morton et al. 2018
-- [route] Build up to 18%, trim back to 16% — estimate. Galgani et al. 2025
+- [route] Build up to 18%, cut back to 16% — estimate. Galgani et al. 2025
 - [route] Women's plans stop at 22% body fat — estimate. Mursu et al. 2023
 - [route] Expect some fat with the muscle — estimate. Garthe et al. 2013
 - [route] Phases end on your weight, not a body-fat reading — good. Zemski et al. 2019
