@@ -343,17 +343,9 @@ section{position:relative}
   .feat .copy p{font-size:.95rem}
   .feat .copy ul{margin-top:14px;gap:8px}
   .feat .copy li{font-size:.92rem}
-  #training .feat .copy ul{display:none}
 
 
   /* training: real exercise photos and the rules as chips */
-  .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-  .tgrid div{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-  .tgrid img{display:block;width:100%;height:78px;object-fit:cover;background:#000}
-  .tgrid b{display:block;font-size:.84rem;padding:8px 10px 0}
-  .tgrid span{display:block;font-family:var(--mono);font-size:.6rem;color:var(--text-3);padding:2px 10px 10px;text-transform:uppercase}
-  .tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-  .tchips span{font-size:.76rem;color:var(--text-2);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
 
   /* research cards swipe */
   .rgrid{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;background:none;border:0;border-radius:0;margin:24px -20px 0;padding:0 20px 6px;scrollbar-width:none;scroll-padding-inline:20px}
@@ -498,11 +490,14 @@ section{position:relative}
 .daypic{position:relative;width:min(78%,320px)}
 .feat .art .daypic .phone{width:100%;aspect-ratio:720/1258}
 .daypic .bowl{position:absolute;left:-12.5%;top:0;width:125%;max-width:none;height:auto;filter:drop-shadow(0 22px 26px rgba(0,0,0,.5))}
+.liftpic{width:min(92%,384px);height:auto}
+@media(min-width:901px){#training .feat{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}}
 @media(min-width:901px){#meals .feat{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}}
 @media(max-width:700px){
   .food .feat{gap:28px}
   .food .feat .art .phone{display:block;width:250px}
   .food .feat .art .daypic{width:250px}
+  .liftpic{width:300px}
   .food .feat .art .daypic .phone{width:100%}
 }
 
@@ -661,34 +656,14 @@ section{position:relative}
   </div>
 </section>
 
-<section class="sec" id="training" aria-labelledby="train-h" style="padding-top:40px">
+<section class="food" id="training" aria-labelledby="train-h">
   <div class="wrap">
-    <div class="sec-head rv">
-      <p class="label c">The training</p>
-      <h2 id="train-h" class="caps">Every set<br>counts.</h2>
-      <p>I'm not a PT, so I don't write the training. The app builds it from published research: how many sets each muscle needs, how hard to push, how long to rest, when to back off.</p>
-    </div>
-    <div class="feat t rv" style="border-top:0">
+    <div class="feat flip rv">
       <div class="copy">
-        <p class="label c">Already programmed</p>
-        <h3 class="caps">The right sets,<br>every muscle.</h3>
-        <p>Everything you need for every session, set by the research on muscle growth.</p>
-        <ul>
-          <li>Effective sets per muscle, per week</li>
-          <li>Rest times for each exercise</li>
-          <li>Reps that change each week for progressive overload</li>
-          <li>A reps-in-reserve target on every set for muscle growth</li>
-          <li>Machine taken? Swap to one that hits the same muscle</li>
-          <li>Form cues for your exercises, and more</li>
-        </ul>
-        <div class="tgrid m-only"><div><img src="images/exercises/barbell-bench-press/blue/end.webp" alt="" width="160" height="78" loading="lazy" decoding="async"><b>Bench press</b><span>3 × 6–8 · rest 2 min</span></div><div><img src="images/exercises/chest-supported-dumbbell-row/blue/end.webp" alt="" width="160" height="78" loading="lazy" decoding="async"><b>Supported row</b><span>3 × 8–10 · rest 90 s</span></div><div><img src="images/exercises/barbell-back-squat/blue/end.webp" alt="" width="160" height="78" loading="lazy" decoding="async"><b>Back squat</b><span>3 × 6–8 · rest 3 min</span></div><div><img src="images/exercises/romanian-deadlift/blue/end.webp" alt="" width="160" height="78" loading="lazy" decoding="async"><b>Romanian deadlift</b><span>3 × 8–10 · rest 2 min</span></div></div>
-        <div class="tchips m-only"><span>Rest per exercise</span><span>Reps that progress</span><span>Effort on every set</span><span>Machine taken? Swap it</span></div>
-        <div class="links">
-          <a class="link c arrow" href="/exercises/">See all 144 exercises &rarr;</a>
-          <a class="link c arrow" href="/programs/">Free programs &rarr;</a>
-        </div>
+        <h3 id="train-h" class="caps">Walk in knowing<br>what to lift.</h3>
+        <p>Coast plans your sessions around the days you can train. You get the exercises, sets and reps, and once you've logged a session, the weight to aim for next.</p>
       </div>
-      <div class="art"><div class="phone"><img src="images/home/cap-workout.webp" width="600" height="1403" loading="lazy" alt="A Coast workout in progress: Incline Barbell Bench Press with the target reps and reps in reserve for each set, last weights and a rest timer"></div></div>
+      <div class="art"><img class="liftpic" src="images/home/lift-squat.webp" width="800" height="1248" loading="lazy" alt="A Coast workout: Barbell Back Squat, 80 kg for 6 reps, with three working sets ticked off"></div>
     </div>
   </div>
 </section>
