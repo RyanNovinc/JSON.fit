@@ -14,20 +14,21 @@
 </script>
 <meta name="page-variant" content="home">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Get your body back, around a full-time job.</title>
+<title>Coast: Gym Program + Meal Prep Around a Full-Time Job</title>
 <meta name="description" content="Coast tells you what to eat, what to lift, and when to cut or build. Free, with no account.">
 <meta property="og:title" content="Get your body back, around a full-time job.">
 <meta property="og:description" content="Coast tells you what to eat, what to lift, and when to cut or build. Free, with no account.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://getcoast.fit/">
-<meta property="og:image" content="https://getcoast.fit/og-cover.png">
+<meta property="og:image" content="https://getcoast.fit/og-home.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Coast. Get your body back, around a full-time job.">
 <meta property="og:site_name" content="Coast">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Get your body back, around a full-time job.">
 <meta name="twitter:description" content="Coast tells you what to eat, what to lift, and when to cut or build. Free, with no account.">
-<meta name="twitter:image" content="https://getcoast.fit/og-cover.png">
+<meta name="twitter:image" content="https://getcoast.fit/og-home.png">
 <meta name="theme-color" content="#0b0b0e">
 <link rel="canonical" href="https://getcoast.fit/">
 <link rel="icon" type="image/x-icon" href="favicon-4.ico">
@@ -538,6 +539,10 @@ a.mcard:focus-visible{outline:2px solid var(--green-text);outline-offset:3px}
 @media(max-width:900px){.hero .sline{margin-left:auto;margin-right:auto}}
 /* room for the tails of f and j, which the gradient text was cutting off */
 .hero h1:not(.long) em{padding-bottom:.24em;margin-bottom:-.16em}
+/* the route picture is the top part of the real screen, so its phone is shorter and a little wider */
+.ph[data-i="0"]{top:7%;width:clamp(236px,21.5vw,325px);aspect-ratio:auto}
+.ph[data-i="0"] img{height:auto}
+.chip.a{top:79%}
 /* sized so "around a full-time job." stays on one line */
 .hero h1:not(.long){font-size:clamp(2.6rem,4.5vw,3.7rem)}
 @media(max-width:700px){
@@ -617,7 +622,7 @@ a.mcard:focus-visible{outline:2px solid var(--green-text);outline-offset:3px}
       <a class="sline" href="/research/"><svg class="seal" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,1.00 14.41,3.02 17.50,2.47 18.58,5.42 21.53,6.50 20.98,9.59 23.00,12.00 20.98,14.41 21.53,17.50 18.58,18.58 17.50,21.53 14.41,20.98 12.00,23.00 9.59,20.98 6.50,21.53 5.42,18.58 2.47,17.50 3.02,14.41 1.00,12.00 3.02,9.59 2.47,6.50 5.42,5.42 6.50,2.47 9.59,3.02"/><path d="M7.6 12.3l3 3 5.8-6.2"/></svg><span>Built on <b>42 research papers</b> &rarr;</span></a>
     </div>
     <div class="hstage" id="hstage">
-      <button type="button" class="ph" data-i="0" data-slot="c" aria-label="Show the route"><img src="images/home/cap-route.webp" width="600" height="1304" fetchpriority="high" alt="A route in Coast: trim first, then build, with the calories for this phase"></button>
+      <button type="button" class="ph" data-i="0" data-slot="c" aria-label="Show the route"><img src="images/home/cap-route.webp" width="800" height="1091" fetchpriority="high" alt="A route in Coast: cut first, then build, with the calories for this phase"></button>
       <button type="button" class="ph" data-i="1" data-slot="r" aria-label="Show a day of meals"><img src="images/home/cap-day.webp" width="600" height="1304" alt="A day of meals in Coast with each meal's time, calories and protein"></button>
       <button type="button" class="ph" data-i="2" data-slot="l" aria-label="Show a workout"><img src="images/home/cap-workout.webp" width="600" height="1403" alt="A Coast workout in progress with target reps, reps in reserve and a rest timer"></button>
       <button type="button" class="chip a on" data-i="0" style="--c:var(--violet-text)"><i style="background:var(--violet-text)"></i><b>When to cut, when to bulk</b></button>
