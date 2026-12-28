@@ -137,19 +137,19 @@ Each line: name, calories and protein per tub (batch meals, as served on the day
 
 Each with the confidence label the app shows (strong, good, or best estimate) and the lead source. Numbers in the titles are example values; the app computes yours. Full detail: https://getcoast.fit/research/
 
-- [route] Lose about 0.5 to 1% of your weight a week — strong. Garthe et al. 2011
+- [route] Lose about 0.5% of your weight a week — strong. Garthe et al. 2011
 - [route] The faster pace needs fat to spare — estimate. Alpert 2005
 - [route] Recomp keeps the deficit under 500 kcal — strong. Murphy & Koehler 2022
-- [route] Ease in at about 0.5 to 1% a week — estimate. Vargas-Molina et al. 2026
+- [route] Ease in at about 0.5% a week — estimate. Vargas-Molina et al. 2026
 - [route] For men, 10 to 15% body fat is the sweet spot — good. Frederick & Haselton 2007
 - [route] Natural muscle tops out near an FFMI of 25 — estimate. Kouri et al. 1995
-- [route] Build about 0.25 kg of muscle a week — estimate. Morton et al. 2018
-- [route] Build up to 18%, cut back to 16% — estimate. Galgani et al. 2025
+- [route] Build about 0.10 kg of muscle a week — estimate. Morton et al. 2018
+- [route] Build up to 18%, cut back to 12% — estimate. Galgani et al. 2025
 - [route] Women's plans stop at 22% body fat — estimate. Mursu et al. 2023
 - [route] Expect some fat with the muscle — estimate. Garthe et al. 2013
 - [route] Phases end on your weight, not a body-fat reading — good. Zemski et al. 2019
 - [route] Decisions wait for a month of weigh-ins — estimate. Bull et al. 2019
-- [training] 16 hard sets a week for each muscle — good. Pelland et al. 2026
+- [training] 16 hard sets a week for side delts — good. Pelland et al. 2026
 - [training] Each muscle about twice a week — good. Schoenfeld, Ogborn & Krieger 2016
 - [training] Most sets in the 5 to 15 rep range — good. Schoenfeld et al. 2017
 - [training] Stop most sets a rep or three short of failure — good. Robinson et al. 2024
@@ -157,10 +157,10 @@ Each with the confidence label the app shows (strong, good, or best estimate) an
 - [training] A lighter week every 5 weeks — estimate. Bell et al. 2023
 - [training] Your training stays the same while you cut — estimate. Roth et al. 2023
 - [meals] 170 g of protein a day — good. Morton et al. 2018
-- [meals] Eat 2,180 kcal, about 500 under maintenance — good. Murphy & Koehler 2022
-- [meals] Never below 1,800 kcal — estimate. Loucks & Thuma 2003
+- [meals] Eat 2,180 kcal, about 450 under maintenance — good. Murphy & Koehler 2022
+- [meals] Never below 1,950 kcal — estimate. Loucks & Thuma 2003
 - [meals] Maintenance of about 2,630 kcal — estimate. Mifflin et al. 1990
-- [meals] Eat about 10% above maintenance — estimate. Garthe et al. 2013
+- [meals] Eat about 5% above maintenance — estimate. Garthe et al. 2013
 - [meals] Macros worked out from weighed ingredients — good. Fukagawa et al. 2022
 
 ## Blog posts
