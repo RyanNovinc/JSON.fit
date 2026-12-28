@@ -52,4 +52,6 @@ if grep -q 'process\.env' "$SITE/try/engines.min.js"; then
   exit 1
 fi
 echo "try/engines.min.js from app $VER ($REV): $(wc -c < "$SITE/try/engines.min.js" | tr -d ' ') bytes, $(gzip -c "$SITE/try/engines.min.js" | wc -c | tr -d ' ') gzipped"
+# The website's own wording for a few sentences (words on screen only).
+node "$HERE/web-words.mjs"
 sh "$HERE/stamp.sh"

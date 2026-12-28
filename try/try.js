@@ -2399,7 +2399,7 @@
     var out = [
       fav > 0 ? { label: 'Reading your ' + fav + ' favourite' + (fav === 1 ? '' : 's'), value: fav + ' meal' + (fav === 1 ? '' : 's') } : { label: 'Choosing meals for you', value: 'from the library' },
       { label: 'Placing ' + c.meals + ' meals across ' + c.days + ' days', value: c.meals + ' / ' + c.meals },
-      { label: 'Hitting ' + n0(t.kcal) + ' kcal every day', value: kcalOff ? kcalOff + ' day' + (kcalOff === 1 ? '' : 's') + ' off' : n0(av.kcal), count: kcalOff ? null : { to: av.kcal }, warn: kcalOff > 0 },
+      { label: 'Checking your calories each day', value: kcalOff ? kcalOff + ' day' + (kcalOff === 1 ? '' : 's') + ' off' : n0(av.kcal), count: kcalOff ? null : { to: av.kcal }, warn: kcalOff > 0 },
     ];
     var b = R.batch;
     if (b) {
