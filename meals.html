@@ -441,7 +441,7 @@ searchEl.addEventListener('input',render);
       if(d && d.ok){
         if(window.track) window.track('cookbook_email_submitted', {});
         var msg=document.getElementById('capSuccess');
-        msg.textContent=(d.status==='already_subscribed' ? 'You’re already on the list. Check your inbox for the cookbook.' : 'Almost there. Check your inbox to confirm and unlock your cookbook.');
+        msg.textContent=(d.status==='already_subscribed' ? 'You’re already on the list. Check your inbox for the cookbook.' : d.status==='sent' ? 'Check your inbox for the cookbook.' : 'Almost there. Check your inbox to confirm and unlock your cookbook.');
         capForm.style.display='none';
         msg.classList.add('show');
       }else{

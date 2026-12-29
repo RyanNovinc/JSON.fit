@@ -542,7 +542,7 @@ details .a p{margin:0}
                         if (window.track) window.track('cookbook_email_submitted', { source: source, location: where });
                         var msg = d.status === 'already_subscribed'
                             ? "You're already on the list. Check your inbox for the cookbook."
-                            : "Almost there. Check your inbox to confirm and unlock your cookbook.";
+                            : d.status === 'sent' ? 'Check your inbox for the cookbook.' : "Almost there. Check your inbox to confirm and unlock your cookbook.";
                         blocks.forEach(function(b){ success(b, msg); });
                     }
                 } else {
