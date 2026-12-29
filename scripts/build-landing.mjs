@@ -186,7 +186,7 @@ function build(page, home) {
     `<script type="application/ld+json">\n${JSON.stringify(faqLd, null, 2)}\n</script>`, 'FAQ JSON-LD');
 
   r(/("applicationCategory": "HealthApplication",\s*"description": ")[^"]*"/, (m, a) => `${a}${APP_DESCRIPTION}"`, 'app JSON-LD description');
-  r(/<div class="mp-t">Weekly meals on your macros<\/div>/, '<div class="mp-t">Meals built around your macros</div>', 'preview meals line');
+  r(/<div class="mp-t">Weekly meals built around your macros<\/div>/, '<div class="mp-t">Meals built around your macros</div>', 'preview meals line');
 
   r(/(<div class="hcopy">\s*<p class="label">)[^<]*(<\/p>)/, (m, a, b) => a + page.label + b, 'hero label');
   r(/<h1 id="h1">[\s\S]*?<\/h1>/, `<h1 id="h1"${page.h1Long ? ' class="long"' : ''}>${page.h1}</h1>`, 'h1');
