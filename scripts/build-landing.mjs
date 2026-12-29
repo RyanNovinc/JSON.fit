@@ -3,8 +3,9 @@
  * build-landing.mjs
  *
  * Builds the niche landing pages (/meal-prep/, /fifo/, /protein-first/) from the home page.
- * Same design, same sections; only the message changes: title and descriptions, hero, tags,
- * one intro line, the meals paragraph, the FAQ (and its JSON-LD) and the closing line.
+ * Same design, same sections, word for word; only the page's own message changes: title and
+ * descriptions, hero, tags, the topic questions (and the FAQ JSON-LD) and the closing line.
+ * General questions are pulled from the home page FAQ ({ home: '<question>' }), so they never drift.
  *
  * Run after any change to index.html so the landing pages pick it up:
  *   node scripts/build-landing.mjs
@@ -13,7 +14,9 @@
  * "Build my free plan" to /try/?v=<variant>. appStorePpid: paste the App Store Custom Product
  * Page id for that page once it exists in App Store Connect (empty = the normal store page).
  *
- * Copy rules: no em dashes, no made-up numbers, no prescription medicine names (TGA).
+ * Copy rules: no em dashes, no made-up numbers, no prescription medicine names (TGA). Phases are
+ * "cut" and "build". Never say one cook covers the week. Never promise exact macros: say "built
+ * around your macros". The build stops if old wording gets back in (see BANNED).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,103 +29,97 @@ const SLOW_COOKER_FAQ = {
   q: 'Do I need a slow cooker?',
   a: 'For 33 of the 46 batch meals, yes. The other 13 are 11 oven bakes and 2 big pot meals. Any 5.5 L slow cooker works: <a href="https://www.bigw.com.au/product/contempo-slow-cooker-5-5l/p/263539" rel="nofollow noopener" target="_blank">this one is $24 at Big W</a>. Not sponsored, no commission.',
 };
-const SAME_THING_FAQ = {
-  q: "Won't I get sick of eating the same thing?",
-  a: 'One cook covers different meals across the week, not one dish seven times. Swap any meal for another you like and the app re-balances the day so it still lands on your macros.',
-};
-const COST_FAQ = {
-  q: 'How much does Coast cost?',
-  a: 'Coast is free: meal plans, training programs, shopping lists and meal prep, with no ads and no account.',
-};
+// General questions, word for word from the home page.
+const HOME_TRAIN = { home: 'I already train. My food is the mess.' };
+const HOME_SAME = { home: "Won't I get sick of eating the same thing?" };
+const HOME_GOAL = { home: 'Is it only for building muscle?' };
+const HOME_COST = { home: 'How much does Coast cost?' };
+
+// Hidden app description for Google on the landing pages.
+const APP_DESCRIPTION = 'Coast takes your goal weight and body fat and plans the cut and build phases to get there from published research. It plans high-protein meals built around your macros and writes the shopping list: you cook your mains in one go, and most other meals are quick to make on the day. It also plans a gym program with sets, reps and rest already set.';
 
 const PAGES = [
   {
     variant: 'meal-prep',
-    phoneLine: 'One shop, one cook, 8 tubs on your macros. About 10 minutes hands-on.', // shown under the headline on phones only (the sub-heading is hidden there)
+    phoneLine: 'Cook your mains in one go, built around your macros. Most take 10 minutes or less to prep.', // shown under the headline on phones only (the sub-heading is hidden there)
     startScene: 1, // phone preview opens on the meals scene (0 route, 1 meals, 2 training)
     appStorePpid: '', // TODO: Custom Product Page id for /meal-prep/ (App Store Connect)
-    title: 'High Protein Meal Prep on Your Macros: Cook Once a Week | Coast',
-    description: 'High protein meal prep for people who already train. One shop, one slow cooker cook, 8 tubs on your macros. Free app, no ads, no account.',
-    ogTitle: 'Cook once. Eat on your macros all week.',
-    ogDescription: 'You already train. Coast plans your food: one shop, one cook, 8 high protein tubs on your macros. Plus your route and a 1-year program. Free.',
+    title: 'High Protein Meal Prep Built Around Your Macros | Coast',
+    description: 'High protein meal prep for people who already train. Cook your mains in one go, built around your macros. Free app, no ads, no account.',
+    ogTitle: 'Cook once. Eat for days.',
+    ogDescription: 'You already train. Coast plans your food: one shopping list, mains cooked in one go and high protein meals built around your macros. Plus your route and a 1-year program. Free.',
     label: 'For people who already train',
     h1: 'You already train.<em>Your food falls apart by Wednesday.</em>',
     h1Long: true,
-    sub: 'One shop and one cook on Sunday, about 10 minutes hands-on, and the slow cooker does the rest. 8 tubs on your macros, ready for the week. Your route and a 1-year training program come with it, free.',
+    sub: 'Cook your mains in one go and keep them in the fridge or freezer. Most take 10 minutes or less to prep and make 8 tubs, built around your macros. Your route and a 1-year training program come with it, free.',
     chips: [
-      ['When to cut, when to bulk', ''],
-      ['8 tubs, one cook', 'on your macros'],
+      ['When to cut, when to build', ''],
+      ['Cook once, eat for days', ''],
       ['1-year program', 'included'],
     ],
-    perksSub: 'One cook replaces a week of deciding, shopping and cooking. That\'s about <a class="six" href="/time/" title="See how we worked it out">6 hours a week</a> back.',
-    mealsP: 'Built for slow cooker meal prep: 33 slow cooker meals, 11 oven bakes and 2 big pot meals, each cooked once for 8 tubs, most with 10 minutes or less of hands-on work. The app picks which ones, writes one shopping list and plans each day around them, so every day adds up to your macros and your protein.',
     faq: [
-      { q: 'I already train. Why is my food the problem?', a: 'Training is a few sessions a week. Food is every day: deciding, shopping, cooking and guessing the macros. Coast plans it once. One shopping list, one cook, and each day already adds up to your calories and protein.' },
-      { q: 'Is this high protein meal prep?', a: 'Yes. Your protein target comes from the research (see the <a href="/research/">42 sources</a>), and every day is planned to hit it. The batch meals are built around chicken, beef, pork, lamb, fish or plant protein.' },
+      HOME_TRAIN,
+      { q: 'Is this high protein meal prep?', a: 'Yes. Your protein target comes from <a href="/research/">published research</a>, and your days are built around it. The batch meals use chicken, beef, pork, lamb or plant protein.' },
       SLOW_COOKER_FAQ,
-      SAME_THING_FAQ,
-      { q: 'Can I use it to cut, not just bulk?', a: 'Yes. Set your goal weight and body fat and your route plans the phases: a cut, a build or both, in the right order. Your calories and meals follow the phase you are in.' },
-      COST_FAQ,
+      HOME_SAME,
+      HOME_GOAL,
+      HOME_COST,
     ],
-    finalH2: 'Cook once.<br><em>Eat well all week.</em>',
+    finalH2: 'Cook once.<br><em>Eat for days.</em>',
   },
   {
     variant: 'fifo',
-    phoneLine: 'Camp food on site. At home, one cook covers your week on your macros.', // shown under the headline on phones only (the sub-heading is hidden there)
+    phoneLine: 'Camp food on site. At home, mains cooked in one go and meals built around your macros.', // shown under the headline on phones only (the sub-heading is hidden there)
     startScene: 1, // phone preview opens on the meals scene (0 route, 1 meals, 2 training)
     appStorePpid: '', // TODO: Custom Product Page id for /fifo/ (App Store Connect)
     title: 'FIFO Meal Prep and Workout Plan for Your Home Weeks | Coast',
-    description: 'FIFO meal prep and a workout plan for your weeks at home. One cook covers your home week, on your macros. Free app, no ads, no account.',
+    description: 'FIFO meal prep and a workout plan for your weeks at home. Cook your mains in one go. Free app, no ads, no account.',
     ogTitle: 'Back from swing? Your week is already planned.',
-    ogDescription: 'For FIFO and shift workers: one shop and one cook covers your home week, on your macros, plus a gym program for your weeks at home.',
+    ogDescription: 'For FIFO and shift workers: mains cooked in one go, meals built around your macros and a gym program, all for your weeks at home.',
     label: 'For FIFO and shift workers',
     h1: 'Back from swing.<em>Your week, already planned.</em>',
     h1Long: true,
-    sub: 'On site it\'s camp food. At home, Coast has it covered: one shop and one cook on your first day back, 8 tubs on your macros, and a gym program, 2 to 6 days a week.',
+    sub: 'On site it\'s camp food. At home, cook your mains in one go on your first day back and keep them in the fridge or freezer. Your meals are built around your macros, and you get a gym program, 2 to 6 days a week.',
     chips: [
-      ['When to cut, when to bulk', ''],
-      ['8 tubs, one cook', 'for your home weeks'],
+      ['When to cut, when to build', ''],
+      ['Cook once, eat for days', 'for your home weeks'],
       ['Gym program', '2 to 6 days'],
     ],
-    perksSub: 'Your days at home are short. Spend them living, not planning: save about <a class="six" href="/time/" title="See how we worked it out">6 hours a week</a> on food alone.',
-    mealsP: 'Cook once when you get home and the fridge and freezer are sorted. Every batch meal makes 8 tubs, keeps 3 days in the fridge and freezes, and most take 10 minutes or less of hands-on work while the slow cooker or oven does the rest. The app picks which ones and builds each day around your macros.',
     faq: [
-      { q: 'Does it plan my food on site?', a: 'Not yet. On swing you eat what the camp serves. Coast plans your home weeks: one shopping list, one cook, 8 tubs on your macros. Your calorie and protein targets are in the app, so you know what to aim for at the camp mess too.' },
+      { q: 'Does it plan my food on site?', a: 'Not yet. On swing you eat what the camp serves. Coast plans your home weeks: one shopping list, mains cooked in one go and meals built around your macros. Your calorie and protein targets are in the app, so you know what to aim for at the camp mess too.' },
       { q: 'Can the training fit around my roster?', a: 'You pick 2 to 6 training days a week, and the program is built for a gym, so it fits your weeks at home.' },
       { q: "I'm only home for a week. Is batch cooking worth it?", a: 'Yes. One cook makes 8 tubs, about 4 days of lunches and dinners, and every batch meal freezes, so anything left over waits for your next week home.' },
       SLOW_COOKER_FAQ,
-      { q: 'Is it for losing weight or building muscle?', a: "Either, or both. You set the goal weight and body fat, and your route plans the phases in between: when to cut, when to build, and how long each one takes." },
-      COST_FAQ,
+      HOME_GOAL,
+      HOME_COST,
     ],
     finalH2: 'Make your home weeks<br><em>count.</em>',
   },
   {
     variant: 'protein-first',
-    phoneLine: 'High protein meals on your macros, a steady cut and strength training, planned for you.', // shown under the headline on phones only (the sub-heading is hidden there)
+    phoneLine: 'High protein meals built around your macros, a steady cut and strength training, planned for you.', // shown under the headline on phones only (the sub-heading is hidden there)
     startScene: 1, // phone preview opens on the meals scene (0 route, 1 meals, 2 training)
     appStorePpid: '', // TODO: Custom Product Page id for /protein-first/ (App Store Connect)
     title: 'High Protein Meal Plan to Keep Muscle While Losing Weight | Coast',
-    description: 'Lose weight and keep your muscle: a high protein meal plan on your macros, a steady cut and strength training. Free app, no ads, no account.',
+    description: 'Lose weight and keep your muscle: a high protein meal plan built around your macros, a steady cut and strength training. Free app, no ads, no account.',
     ogTitle: 'Lose the fat. Keep the muscle.',
-    ogDescription: 'A high protein meal plan on your macros, a cut paced to keep muscle and a strength program, all planned for you. Cook once a week. Free.',
+    ogDescription: 'A high protein meal plan built around your macros, a cut paced to keep muscle and a strength program, all planned for you. Cook your mains in one go. Free.',
     label: 'Losing weight, keeping muscle',
     h1: 'Lose the fat.<em>Keep the muscle.</em>',
     h1Long: false,
-    sub: 'A high protein meal plan built to your macros, a cut paced so you hold onto muscle, and a strength program to give it a reason to stay. Cook once a week: 8 tubs, about 10 minutes hands-on.',
+    sub: 'A high protein meal plan built around your macros, a cut paced so you hold onto muscle, and a strength program to give it a reason to stay. Cook your mains in one go. Most take 10 minutes or less to prep and make 8 tubs.',
     chips: [
       ['A steady cut', 'paced to keep muscle'],
-      ['High protein meals', 'on your macros'],
+      ['High protein meals', 'built around your macros'],
       ['Strength training', 'to keep muscle'],
     ],
-    perksSub: 'Eating enough protein shouldn\'t mean cooking every night. Save about <a class="six" href="/time/" title="See how we worked it out">6 hours a week</a> on food alone.',
-    mealsP: 'Every day is planned to your protein target, and on a cut that target goes up, as the research recommends. The batch meals are cooked once for 8 tubs, mostly in a slow cooker with 10 minutes or less of hands-on work, so hitting your protein is the easy part of the week.',
     faq: [
       { q: 'How do I keep muscle while losing weight?', a: 'Three things the research agrees on: enough protein, strength training, and not cutting too fast. Coast plans all three: your protein target, a program that keeps you lifting, and a pace of about 0.5% of your body weight a week.' },
-      { q: 'How much protein do I need?', a: 'It depends on your weight and your goal, and it is higher on a cut. The app works it out from published studies and plans every day to hit it. The studies are on the <a href="/research/">research page</a>.' },
+      { q: 'How much protein do I need?', a: 'It depends on your weight and your goal, and it is higher on a cut. The app works it out from published studies and builds your days around it. The studies are on the <a href="/research/">research page</a>.' },
       { q: "I've never lifted. Will the training work for me?", a: 'Yes. Pick 2 to 6 days a week at the gym. Every exercise shows how to do it, and the program tells you how hard to push on every set.' },
       SLOW_COOKER_FAQ,
-      SAME_THING_FAQ,
-      COST_FAQ,
+      HOME_SAME,
+      HOME_COST,
     ],
     finalH2: 'Lose the fat.<br><em>Keep what you built.</em>',
   },
@@ -140,7 +137,31 @@ function replaceOnce(src, re, to, label) {
   return src.replace(re, typeof to === 'function' ? to : () => to);
 }
 
+// The home page's own questions and answers, read from its FAQ.
+function homeFaq(home) {
+  const block = home.match(/<div class="faq">([\s\S]*?)\n    <\/div>/);
+  if (!block) throw new Error('build-landing: home FAQ not found');
+  return [...block[1].matchAll(/<details><summary>([\s\S]*?)<\/summary><div class="a">([\s\S]*?)<\/div><\/details>/g)].map((m) => ({ q: m[1], a: m[2] }));
+}
+
+// Old wording that must not come back, checked on everything a person, Google or a share preview reads.
+const BANNED = [/autopilot/i, /set (it|them) up once/i, /runs? itself/i, /\btrim/i, /\bbulk/i, /\breveal/i, /on your macros/i, /all week|whole week|for the week/i, /—|\s[–-]\s/, /og-cover|og-image|cap-welcome/];
+function readable(html) {
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const attrs = [...html.matchAll(/\s(?:alt|title|aria-label|content)="([^"]*)"/g)].map((m) => m[1]).filter((v) => !v.includes("default-src"));
+  const shots = [...html.matchAll(/images\/home\/[\w-]+/g)].map((m) => m[0]);
+  const body = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '\n');
+  return [...ld, ...attrs, ...shots, body].join('\n');
+}
+
 function build(page, home) {
+  const general = homeFaq(home);
+  const faq = page.faq.map((f) => {
+    if (!f.home) return f;
+    const hit = general.find((g) => g.q === f.home);
+    if (!hit) throw new Error(`build-landing: "${f.home}" is no longer a home page question`);
+    return hit;
+  });
   let s = home;
   const url = `${SITE}/${page.variant}/`;
   const r = (re, to, label) => { s = replaceOnce(s, re, to, label); };
@@ -159,15 +180,18 @@ function build(page, home) {
   const faqLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: page.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: text(f.a) } })),
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: text(f.a) } })),
   };
   r(/<script type="application\/ld\+json">\s*\{\s*"@context": "https:\/\/schema.org",\s*"@type": "FAQPage"[\s\S]*?<\/script>/,
     `<script type="application/ld+json">\n${JSON.stringify(faqLd, null, 2)}\n</script>`, 'FAQ JSON-LD');
 
+  r(/("applicationCategory": "HealthApplication",\s*"description": ")[^"]*"/, (m, a) => `${a}${APP_DESCRIPTION}"`, 'app JSON-LD description');
+  r(/<div class="mp-t">Weekly meals on your macros<\/div>/, '<div class="mp-t">Meals built around your macros</div>', 'preview meals line');
+
   r(/(<div class="hcopy">\s*<p class="label">)[^<]*(<\/p>)/, (m, a, b) => a + page.label + b, 'hero label');
   r(/<h1 id="h1">[\s\S]*?<\/h1>/, `<h1 id="h1"${page.h1Long ? ' class="long"' : ''}>${page.h1}</h1>`, 'h1');
-  r(/(<h1 id="h1"[^>]*>[\s\S]*?<\/h1>\s*<p class="sub">)[\s\S]*?(<\/p>)/, (m, a, b) => a + page.sub + b, 'hero sub');
-  if (page.phoneLine) r(/(<h1 id="h1"[^>]*>[\s\S]*?<\/h1>)/, (m, a) => `${a}\n      <p class="msub">${page.phoneLine}</p>`, 'phone line');
+  r(/<p class="sub">[\s\S]*?<\/p>/, `<p class="sub">${page.sub}</p>`, 'hero sub');
+  r(/<p class="msub">[\s\S]*?<\/p>/, `<p class="msub">${page.phoneLine}</p>`, 'phone line');
   if (page.startScene) {
     r(/<div class="mprev" role="img"/, `<div class="mprev" data-start="${page.startScene}" role="img"`, 'preview start');
     // Mark the lead scene in the markup too, so the first paint already shows it (no flash of the route).
@@ -184,10 +208,8 @@ function build(page, home) {
     r(re, (m, a, z) => a + `<b>${b}</b>` + (span ? `<span>${span}</span>` : '') + z, `chip ${i}`);
   });
 
-  r(/<p class="perks-sub">[\s\S]*?<\/p>/, `<p class="perks-sub">${page.perksSub}</p>`, 'perks-sub');
-  r(/(<h2 id="meals-h"[^>]*>[\s\S]*?<\/h2>\s*<p>)[\s\S]*?(<\/p>)/, (m, a, b) => a + page.mealsP + b, 'meals paragraph');
 
-  const faqHtml = page.faq.map((f) => `      <details><summary>${f.q}</summary><div class="a">${f.a}</div></details>`).join('\n');
+  const faqHtml = faq.map((f) => `      <details><summary>${f.q}</summary><div class="a">${f.a}</div></details>`).join('\n');
   r(/(<div class="faq">\n)[\s\S]*?(\n    <\/div>)/, (m, a, b) => a + faqHtml + b, 'FAQ');
   r(/<h2 id="dl-h">[\s\S]*?<\/h2>/, `<h2 id="dl-h">${page.finalH2}</h2>`, 'closing h2');
 
@@ -207,9 +229,11 @@ function build(page, home) {
   s = s.replace(/^<!DOCTYPE html>\n/i, (d) => d + banner);
 
   for (const bad of ['—', 'Ozempic', 'Wegovy', 'Mounjaro', 'semaglutide', 'tirzepatide', 'powered by AI', 'fat burning', 'meal replacement']) {
-    const visible = [page.phoneLine || '', page.title, page.description, page.ogTitle, page.ogDescription, page.label, page.h1, page.sub, page.perksSub, page.mealsP, page.finalH2, ...page.chips.flat(), ...page.faq.flatMap((f) => [f.q, f.a])].join(' ');
+    const visible = [page.phoneLine || '', page.title, page.description, page.ogTitle, page.ogDescription, page.label, page.h1, page.sub, page.finalH2, ...page.chips.flat(), ...faq.flatMap((f) => [f.q, f.a])].join(' ');
     if (visible.toLowerCase().includes(bad.toLowerCase())) throw new Error(`build-landing: "${bad}" in ${page.variant} copy`);
   }
+  const words = readable(s);
+  for (const re of BANNED) { const m = words.match(re); if (m) throw new Error(`build-landing: old wording in ${page.variant}: "${words.slice(Math.max(0, m.index - 40), m.index + 40).trim()}"`); }
   if (page.description.length > 160) throw new Error(`build-landing: ${page.variant} description is ${page.description.length} chars`);
   return s;
 }

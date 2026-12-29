@@ -39,7 +39,7 @@ async function go(url, w, h) {
 }
 
 const PAGES = [
-  { path: '/', variant: 'home', h1: 'Fitness,' },
+  { path: '/', variant: 'home', h1: 'Get your body back,' },
   { path: '/meal-prep/', variant: 'meal-prep', h1: 'You already train.' },
   { path: '/fifo/', variant: 'fifo', h1: 'Back from swing.' },
   { path: '/protein-first/', variant: 'protein-first', h1: 'Lose the fat.' },
@@ -79,7 +79,7 @@ let fails = 0; const bad = (m) => { fails++; console.log('  FAIL ' + m); };
       console.log(`${p.path} @${w}`);
       const r = await ev(`(function(){
         var imgs=[].slice.call(document.images).filter(function(i){return i.complete&&i.naturalWidth===0&&i.getAttribute('loading')!=='lazy'}).map(function(i){return i.src});
-        var tries=[].slice.call(document.querySelectorAll('a[data-try]')).map(function(a){return a.getAttribute('href')});
+        var tries=[].slice.call(document.querySelectorAll('a[data-try]:not([data-try="nav"])')).map(function(a){return a.getAttribute('href')});
         return {h1:document.getElementById('h1').textContent, over:document.documentElement.scrollWidth-window.innerWidth, imgs:imgs, tries:tries,
           meta:(document.querySelector('meta[name="page-variant"]')||{}).content, canon:document.querySelector('link[rel=canonical]').href,
           ss:sessionStorage.getItem('jf_page_variant')};
