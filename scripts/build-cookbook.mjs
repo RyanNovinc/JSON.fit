@@ -47,7 +47,7 @@ import path from 'node:path';
 import { canonicalPlate } from './meal-plate.mjs';
 
 const TITLE = 'The One Cook Cookbook';
-const SUBTITLE = 'Batch meals that cover your week';
+const SUBTITLE = 'Batch meals. Cook once, eat for days.';
 
 const ROOT = process.cwd();
 const all = Object.values(JSON.parse(readFileSync(path.join(ROOT, 'r/meals.json'), 'utf8')));
@@ -158,10 +158,10 @@ const SECTION = (m) => {
 const ORDER = ['Slow cooker', 'Oven bakes', 'Big pot', 'Breakfast', 'Desserts', 'Backup meals'];
 const BLURB = {
   'Slow cooker': 'About ten minutes of work, then the pot does the rest. One cook makes 8 tubs: the next 3 days in the fridge, the rest in the freezer. Any 5.5 L slow cooker works. Not sponsored, no commission: the Contempo 5.5 L is $24 at Big W (bigw.com.au), cheaper than one week of prepared meals.',
-  'Oven bakes': 'One dish or tray into the oven, then cut into 8 and into tubs. The same week of food, no pot to watch.',
+  'Oven bakes': 'One dish or tray into the oven, then cut into 8 and into tubs. The same 8 tubs, no pot to watch.',
   'Big pot': 'A big pot with a lid, 6 L or more, on one burner. One cook makes 8 tubs: the next 3 days in the fridge, the rest in the freezer.',
   Breakfast: 'Most take five minutes or are made once and kept. The rest are cooked fresh when you have the time.',
-  Desserts: 'Protein in the one place you were going to have something sweet anyway. Several are made once for the week.',
+  Desserts: 'Protein in the one place you were going to have something sweet anyway. Several are made once and kept.',
   'Backup meals': 'Didn\'t get to a meal? Blend one of these in about 4 minutes instead.',
 };
 const meals = all.slice();
@@ -328,9 +328,11 @@ img.framed{object-fit:cover;border-radius:3.5mm;background:#08080b}
 .recipe.xlong .notes{font-size:7.6pt}
 `;
 
+// Fraunces is pinned to v38: v40 dropped the swash v, w, b and k, which moves every heading in the book.
+const BOOK_FONTS = readFileSync(path.join(ROOT, 'scripts/print-fonts/cookbook-fonts.css'), 'utf8');
 const head = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${TITLE}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@1,9..144,500..700&family=Outfit:wght@400;500;600;700&display=swap">
+<style>${BOOK_FONTS}</style>
 <style>${css}</style></head><body>`;
 
 // The Coast wordmark (DM Serif Display italic, outlined so the PDF needs no web font).
@@ -361,7 +363,7 @@ const contents = `<section class="page text">
     ${sections.map((s, i) => `<div class="row"><span class="n">0${i + 3}</span><span class="t">${s.name}</span><span class="c">${s.meals.length} recipes</span><span class="p">${s.page}</span></div>`).join('')}
     <div class="row"><span class="n">0${sections.length + 3}</span><span class="t">Let the app build your week</span><span class="c">the same meals, planned</span><span class="p">${CLOSING_PAGE}</span></div>
   </div>
-  <div class="appnote"><img src="file://${path.join(ROOT, 'images/qr-cookbook.svg')}" alt="QR code"><span><b>Every meal here is in the Coast app.</b>Pick the ones you like and it builds your week to your macros, with one shopping list. Scan to get it.</span></div>
+  <div class="appnote"><img src="file://${path.join(ROOT, 'images/qr-cookbook.svg')}" alt="QR code"><span><b>Every meal here is in the Coast app.</b>Pick the ones you like and it builds your week around your macros, with one shopping list. Scan to get it.</span></div>
   ${foot(2 + OFF)}
 </section>`;
 
@@ -448,7 +450,7 @@ const closing = `<section class="page closing">
   <p class="mono dim">These meals are in the Coast app</p>
   <h2 class="serif">Pick the meals you like. <span class="g">Coast builds your week.</span></h2>
   <p>Every recipe in this book is in the app, ready to plan with.</p>
-  <ul><li>Choose your favourites from this book</li><li>Coast builds them into a week that hits your macros, with one shopping list and a prep guide</li><li>Swap any meal and the week rebalances</li><li>Your training and your cut or bulk plan come with it</li></ul>
+  <ul><li>Choose your favourites from this book</li><li>Coast builds them into a week built around your macros, with one shopping list and a prep guide</li><li>Swap any meal and the week rebalances</li><li>Your training and your cut or build plan come with it</li></ul>
   <div class="qr"><img src="file://${path.join(ROOT, 'images/qr-cookbook.svg')}" alt="QR code"><span><b>getcoast.fit/app</b>Point your phone's camera here, or search Coast on the App Store or Google Play.<br>No ads · No account</span></div>
   ${foot(CLOSING_PAGE)}
 </section>`;
