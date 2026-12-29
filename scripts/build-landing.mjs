@@ -27,7 +27,7 @@ const SITE = 'https://getcoast.fit';
 
 const SLOW_COOKER_FAQ = {
   q: 'Do I need a slow cooker?',
-  a: 'For 33 of the 46 batch meals, yes. The other 13 are 11 oven bakes and 2 big pot meals. Any 5.5 L slow cooker works: <a href="https://www.bigw.com.au/product/contempo-slow-cooker-5-5l/p/263539" rel="nofollow noopener" target="_blank">this one is $24 at Big W</a>. Not sponsored, no commission.',
+  a: 'For 33 of the 46 batch meals, yes. The other 13 are 11 oven bakes and 2 big pot meals. Any 5.5 L slow cooker works.',
 };
 // General questions, word for word from the home page.
 const HOME_TRAIN = { home: 'I already train. My food is the mess.' };

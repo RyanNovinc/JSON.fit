@@ -157,7 +157,7 @@ const SECTION = (m) => {
 };
 const ORDER = ['Slow cooker', 'Oven bakes', 'Big pot', 'Breakfast', 'Desserts', 'Backup meals'];
 const BLURB = {
-  'Slow cooker': 'About ten minutes of work, then the pot does the rest. One cook makes 8 tubs: the next 3 days in the fridge, the rest in the freezer. Any 5.5 L slow cooker works. Not sponsored, no commission: the Contempo 5.5 L is $24 at Big W (bigw.com.au), cheaper than one week of prepared meals.',
+  'Slow cooker': 'About ten minutes of work, then the pot does the rest. One cook makes 8 tubs: the next 3 days in the fridge, the rest in the freezer. Any 5.5 L slow cooker works.',
   'Oven bakes': 'One dish or tray into the oven, then cut into 8 and into tubs. The same 8 tubs, no pot to watch.',
   'Big pot': 'A big pot with a lid, 6 L or more, on one burner. One cook makes 8 tubs: the next 3 days in the fridge, the rest in the freezer.',
   Breakfast: 'Most take five minutes or are made once and kept. The rest are cooked fresh when you have the time.',
@@ -363,7 +363,7 @@ const contents = `<section class="page text">
     ${sections.map((s, i) => `<div class="row"><span class="n">0${i + 3}</span><span class="t">${s.name}</span><span class="c">${s.meals.length} recipes</span><span class="p">${s.page}</span></div>`).join('')}
     <div class="row"><span class="n">0${sections.length + 3}</span><span class="t">Let the app build your week</span><span class="c">the same meals, planned</span><span class="p">${CLOSING_PAGE}</span></div>
   </div>
-  <div class="appnote"><img src="file://${path.join(ROOT, 'images/qr-cookbook.svg')}" alt="QR code"><span><b>Every meal here is in the Coast app.</b>Pick the ones you like and it builds your week around your macros, with one shopping list. Scan to get it.</span></div>
+  <div class="appnote"><img src="file://${path.join(ROOT, 'images/qr-cookbook.svg')}" alt="QR code"><span><b>Most of these meals are in the Coast app.</b>Pick the ones you like and it builds your week around your macros, with one shopping list. Scan to get it.</span></div>
   ${foot(2 + OFF)}
 </section>`;
 
@@ -447,10 +447,10 @@ const recipe = (m) => {
 };
 
 const closing = `<section class="page closing">
-  <p class="mono dim">These meals are in the Coast app</p>
+  <p class="mono dim">Plan these meals in the Coast app</p>
   <h2 class="serif">Pick the meals you like. <span class="g">Coast builds your week.</span></h2>
-  <p>Every recipe in this book is in the app, ready to plan with.</p>
-  <ul><li>Choose your favourites from this book</li><li>Coast builds them into a week built around your macros, with one shopping list and a prep guide</li><li>Swap any meal and the week rebalances</li><li>Your training and your cut or build plan come with it</li></ul>
+  <p>Get your body back, around a full-time job. Most of these recipes are in the app, ready to plan with.</p>
+  <ul><li>Choose your favourites from this book</li><li>Coast builds them into a week built around your macros, with one shopping list and a prep guide</li><li>Swap any meal and Coast rebalances the day around your macros</li><li>Your training and your cut or build plan come with it</li></ul>
   <div class="qr"><img src="file://${path.join(ROOT, 'images/qr-cookbook.svg')}" alt="QR code"><span><b>getcoast.fit/app</b>Point your phone's camera here, or search Coast on the App Store or Google Play.<br>No ads · No account</span></div>
   ${foot(CLOSING_PAGE)}
 </section>`;
@@ -473,7 +473,7 @@ const FONT_DIR = path.join(ROOT, 'scripts/print-fonts');
 const printFonts = [400, 500, 600, 700, 800].map((w) => `@font-face{font-family:'Outfit';font-weight:${w};src:url('file://${FONT_DIR}/Outfit-${w}.ttf')}`).join('\n')
   + '\n' + [500, 600, 700].map((w) => `@font-face{font-family:'Fraunces';font-style:italic;font-weight:${w};src:url('file://${FONT_DIR}/Fraunces144-Italic-${w}.ttf')}`).join('\n')
   + '\n.serif{font-variation-settings:normal}\n';
-const printHead = (extraCss, fonts = '') => head.replace('&family=Fraunces:ital,opsz,wght@1,9..144,500..700&family=Outfit:wght@400;500;600;700', fonts).replace('<style>', '<style>' + printFonts).replace('</style>', extraCss + '</style>');
+const printHead = (extraCss, fonts = '') => head.replace('<style>' + BOOK_FONTS + '</style>', `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500${fonts}&display=swap">`).replace('<style>', '<style>' + printFonts).replace('</style>', extraCss + '</style>');
 // Chrome rounds the page size, so it gets a slightly bigger page and setMediaBox() trims it to the exact size.
 const PAD = 0.03;
 const printCss = `@page{size:${TRIM_W + BLEED + PAD}in ${TRIM_H + 2 * BLEED + PAD}in;margin:0}
@@ -648,11 +648,11 @@ const wrapCss = `@page{size:${WRAP_W + PAD}in ${WRAP_H + PAD}in;margin:0}
 const sections_ = sections; // (same order as the book)
 const back = `<div class="board back"><div class="in">
   <p class="mono g">${TITLE}</p>
-  <h2>Every meal here is<br>in the <span class="g">Coast app.</span></h2>
+  <h2>Most of these meals are<br>in the <span class="g">Coast app.</span></h2>
   <p>One cook on the weekend fills 8 tubs: the next 3 days in the fridge, the rest in the freezer. About 10 minutes of hands-on work, then the slow cooker or the oven does the rest. Every recipe gives the macros per tub or serve.</p>
-  <div class="sys"><div><b>1 cook</b><span>covers the week</span></div><div><b>8 tubs</b><span>fridge and freezer</span></div><div><b>~10 min</b><span>hands-on</span></div><div><b>Macros</b><span>per serve</span></div></div>
+  <div class="sys"><div><b>Cook once</b><span>eat for days</span></div><div><b>8 tubs</b><span>fridge and freezer</span></div><div><b>~10 min</b><span>hands-on</span></div><div><b>Macros</b><span>per serve</span></div></div>
   <p>${meals.length} recipes: ${batchMeals.length} big-batch meals for the slow cooker, the oven and the big pot, plus ${sections_.filter((s) => !/Slow|Oven|Big pot/.test(s.name)).map((s) => s.name.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
-  <p>Pick the meals you like from this book. Coast builds them into a week that hits your macros, with one shopping list and a prep guide.</p>
+  <p>Pick the meals you like from this book. Coast builds them into a week built around your macros, with one shopping list and a prep guide.</p>
   <div class="qr"><img src="file://${path.join(ROOT, 'images/qr-cookbook.svg')}" alt="QR code"><span><b>Scan to get Coast</b>getcoast.fit/app<br>On the App Store and Google Play</span></div>
 </div>
   <div class="mark"><img src="file://${path.join(ROOT, 'icon-180-4.png')}" alt="">${WORDMARK}</div>
